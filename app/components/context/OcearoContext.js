@@ -791,4 +791,4 @@ export const OcearoContextProvider = ({ children }) => {
 // Hook to access the Ocearo context throughout the application
 export const useOcearoContext = () => useContext(OcearoContext);
 
-export { calculateTideHeightUsingTwelfths } from './TideContext';
+export { tideHeightBetweenTurns } from './TideContext';
