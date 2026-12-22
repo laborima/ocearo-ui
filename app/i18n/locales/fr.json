@@ -972,7 +972,7 @@
       "spots": {
         "toolbar": {
           "title": "Modes et couches",
-          "text": "Modes navigation, mouillage et port, puis le thème, la mer (noire, eau 3D, carte, bathymétrie, météo), la projection de route et les laylines, et le trafic AIS. Un point sous un bouton indique qu'il est actif."
+          "text": "Modes navigation, mouillage et port, puis le thème, la base (mer, grille, carte 3D) et les couches : AIS, vent, courants, laylines, polaire, balisage. Un point sous un bouton indique qu'il est actif."
         },
         "speed": {
           "title": "Vitesse",
@@ -1033,8 +1033,8 @@
       "intro": "Avec un waypoint et vos polaires, la scène montre où vous allez et à quelle vitesse vous pourriez y arriver.",
       "spots": {
         "toggles": {
-          "title": "Anneaux polaires et laylines",
-          "text": "Le bouton compas affiche la projection de route (avec la mer noire), le bouton règle les laylines."
+          "title": "Polaire et laylines",
+          "text": "Le bouton des couches affiche la polaire avec le meilleur cap, et les laylines."
         },
         "waypoint": {
           "title": "Distance au waypoint",
@@ -1045,8 +1045,8 @@
           "text": "Le ruban à chevrons bleus mène au prochain waypoint."
         },
         "isochrones": {
-          "title": "Anneaux polaires",
-          "text": "Où vous serez dans 5, 10 et 15 minutes à chaque cap, d'après votre polaire, le vent et le courant. Le point est votre cap actuel."
+          "title": "Polaire",
+          "text": "Où chaque cap vous mène en 5, 10, 15 et 20 minutes, d'après votre polaire, le vent et le courant : rouge le plus lent, vert le plus rapide, hachuré face au vent. Le trait jaune est le meilleur cap vers le waypoint."
         },
         "laylines": {
           "title": "Laylines",

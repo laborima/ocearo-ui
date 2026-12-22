@@ -972,7 +972,7 @@
       "spots": {
         "toolbar": {
           "title": "Modes and layers",
-          "text": "Sailing, anchor watch and harbour modes, then the theme, the sea (black, 3D water, chart, bathymetry, weather), the route projection and laylines, and the AIS traffic. A dot under a button means it is on."
+          "text": "Sailing, anchor watch and harbour modes, then the theme, the base (sea, grid, 3D chart) and the layers: AIS, wind, currents, laylines, polar, buoys. A dot under a button means it is on."
         },
         "speed": {
           "title": "Speed",
@@ -1033,8 +1033,8 @@
       "intro": "With a waypoint and your polars, the scene shows where you are going and how fast you could get there.",
       "spots": {
         "toggles": {
-          "title": "Polar rings and laylines",
-          "text": "The compass button shows the route projection (with the black sea), the ruler button the laylines."
+          "title": "Polar and laylines",
+          "text": "The layers button turns on the polar with the best course, and the laylines."
         },
         "waypoint": {
           "title": "Distance to the waypoint",
@@ -1045,8 +1045,8 @@
           "text": "The blue chevron ribbon leads to the next waypoint."
         },
         "isochrones": {
-          "title": "Polar rings",
-          "text": "Where you would be in 5, 10 and 15 minutes on each heading, from your polar, the wind and the current. The dot is your present heading."
+          "title": "Polar",
+          "text": "Where each course takes you in 5, 10, 15 and 20 minutes, from your polar, the wind and the current: red the slowest, green the fastest, hatched into the wind. The yellow line is the best course to the waypoint."
         },
         "laylines": {
           "title": "Laylines",

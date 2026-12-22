@@ -1,6 +1,6 @@
 {
   "name": "ocearo-ui",
-  "version": "2.1.4",
+  "version": "2.2.0",
   "private": false,
   "description": "Open-source 3D sailing display for Signal K: the boat, the sea and the AIS traffic in real time, sail trim, rules of the road, man overboard, anchor watch, 3D bathymetry, tides and weather",
   "license": "Apache-2.0",
@@ -70,6 +70,7 @@
     "screenshots": [
       "https://raw.githubusercontent.com/laborima/ocearo-ui/main/docs/screenshots/hero.jpg",
       "https://raw.githubusercontent.com/laborima/ocearo-ui/main/docs/screenshots/bathymetry.jpg",
+      "https://raw.githubusercontent.com/laborima/ocearo-ui/main/docs/screenshots/globe-weather.jpg",
       "https://raw.githubusercontent.com/laborima/ocearo-ui/main/docs/screenshots/traffic.jpg",
       "https://raw.githubusercontent.com/laborima/ocearo-ui/main/docs/screenshots/weather.jpg",
       "https://raw.githubusercontent.com/laborima/ocearo-ui/main/docs/screenshots/chart.jpg",
