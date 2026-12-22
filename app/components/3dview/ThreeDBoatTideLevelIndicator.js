@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { vesselNow } from '../utils/VesselClock';
 
 // Constants remain the same
+/** Pixels between the height now and an end of the bar for both labels to fit */
+const LABEL_ROOM = 26;
+
 const TIDE_DISPLAY_THRESHOLDS = {
   MIN: 10,
   MAX: 90
@@ -111,6 +114,9 @@ const ThreeDBoatTideLevelIndicator = () => {
 
   const shouldShowTideLevel = tidePercentage > TIDE_DISPLAY_THRESHOLDS.MIN && 
                             tidePercentage < TIDE_DISPLAY_THRESHOLDS.MAX;
+  // The height now takes the place of the high or low water it comes close to
+  const aboveLevel = shouldShowTideLevel ? maxHeight * (1 - tidePercentage / 100) : Infinity;
+  const belowLevel = shouldShowTideLevel ? maxHeight * tidePercentage / 100 : Infinity;
 
   return (
     <div className="flex flex-col items-center rounded-xl hud-gauge px-2.5 py-2">
@@ -141,9 +147,11 @@ const ThreeDBoatTideLevelIndicator = () => {
 
         {/* Labels positioned to the right of the bar */}
         <div className="ml-4 h-full relative">
-          <span className={`absolute text-hud-secondary text-caption tabular-nums`} style={{ top: '0%' }}>
-            {Number(high).toFixed(1)}m
-          </span>
+          {aboveLevel > LABEL_ROOM && (
+            <span className="absolute text-hud-secondary text-caption tabular-nums" style={{ top: '0%' }}>
+              {Number(high).toFixed(1)}m
+            </span>
+          )}
           
           {shouldShowTideLevel && (
             <div 
@@ -157,9 +165,11 @@ const ThreeDBoatTideLevelIndicator = () => {
             </div>
           )}
           
-          <span className={`absolute text-hud-secondary text-caption tabular-nums`} style={{ bottom: '0%' }}>
-            {Number(low).toFixed(1)}m
-          </span>
+          {belowLevel > LABEL_ROOM && (
+            <span className="absolute text-hud-secondary text-caption tabular-nums" style={{ bottom: '0%' }}>
+              {Number(low).toFixed(1)}m
+            </span>
+          )}
         </div>
       </div>
 
