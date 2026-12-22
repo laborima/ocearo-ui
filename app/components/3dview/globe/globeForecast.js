@@ -4,6 +4,7 @@
  * the boat view, and with the same offline copy). Free of React and three.js.
  */
 import { cachedFetch } from '../../utils/offlineCache.js';
+import { dropPast } from '../meteo/dropPast.js';
 
 // Open-Meteo counts every point as a request, under an hourly limit
 export const COLS = 11;
@@ -32,13 +33,13 @@ export const forecastUrl = (grid) => {
         + `&hourly=wind_speed_10m,wind_direction_10m,precipitation&wind_speed_unit=ms&forecast_hours=${HOURS}&timezone=GMT`;
 };
 
-/** { ...grid, hours, u, v (m/s, blowing towards), rain (mm/h): Float32Array[hour][ROWS * COLS] } */
+/** { ...grid, start (ms), hours, u, v (m/s, blowing towards), rain (mm/h): Float32Array[hour][ROWS * COLS] } */
 export const parseForecast = (grid, data) => {
     const hours = data[0]?.hourly?.time?.length ?? 0;
     const table = (read) => Array.from({ length: hours }, (_, h) => Float32Array.from(data, (p) => read(p.hourly, h)));
     const from = (hourly, h) => (hourly.wind_direction_10m[h] ?? 0) * Math.PI / 180;
     return {
-        ...grid, hours,
+        ...grid, hours, start: Date.parse(`${data[0]?.hourly?.time?.[0]}Z`),
         u: table((p, h) => -(p.wind_speed_10m[h] ?? 0) * Math.sin(from(p, h))),
         v: table((p, h) => -(p.wind_speed_10m[h] ?? 0) * Math.cos(from(p, h))),
         rain: table((p, h) => p.precipitation[h] ?? 0),
@@ -55,13 +56,14 @@ let last = { url: null, at: 0, field: null };
 export const fetchForecast = async (boat) => {
     const grid = forecastGrid(boat);
     const url = forecastUrl(grid);
-    if (last.url === url && Date.now() - last.at < 60 * 60 * 1000) return last.field;
+    if (last.url === url && Date.now() - last.at < 60 * 60 * 1000) return dropPast(last.field);
     const res = await cachedFetch(url, { kind: 'forecast' });
     if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
     const field = parseForecast(grid, await res.json());
     if (!field.hours) throw new Error('Open-Meteo: empty forecast');
-    last = { url, at: Date.now(), field };
-    return field;
+    const ahead = dropPast(field);
+    last = { url, at: Date.now(), field: ahead };
+    return ahead;
 };
 
 const cubic = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));

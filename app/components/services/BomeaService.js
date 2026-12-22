@@ -34,7 +34,12 @@ const writeAuth = (a) => {
     try { a ? localStorage.setItem(AUTH_KEY, JSON.stringify(a)) : localStorage.removeItem(AUTH_KEY); } catch { /* private mode */ }
     window.dispatchEvent(new CustomEvent('bomea-auth'));
 };
-export const isConnected = () => !!readAuth()?.access_token;
+/** The session, on the server it was opened on only: its tokens go nowhere else */
+const session = () => {
+    const auth = readAuth();
+    return auth?.base === bomeaUrl() ? auth : null;
+};
+export const isConnected = () => !!session()?.access_token;
 export const disconnect = () => writeAuth(null);
 
 /** Where Bomea sends the owner back after approval: this very page (Ocearo is a single-page app). */
@@ -126,13 +131,15 @@ export const handleCallback = async () => {
 };
 
 const refreshToken = async () => {
-    const auth = readAuth();
+    const auth = session();
     if (!auth?.refresh_token) return null;
     const r = await fetch(`${bomeaUrl()}/api/oauth/token`, {
         method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: auth.refresh_token, client_id: auth.client_id }),
     });
-    if (!r.ok) { writeAuth({ ...auth, access_token: null, refresh_token: null }); return null; }
+    // Refused: signed out. Anything else is Bomea having trouble: try again later
+    if (r.status === 400 || r.status === 401) { writeAuth({ ...auth, access_token: null, refresh_token: null }); return null; }
+    if (!r.ok) throw new Error(`Bomea: HTTP ${r.status}`);
     const tk = await r.json();
     const next = { ...auth, access_token: tk.access_token, refresh_token: tk.refresh_token || auth.refresh_token, expires_at: Date.now() + (tk.expires_in || 3600) * 1000 };
     writeAuth(next);
@@ -141,7 +148,7 @@ const refreshToken = async () => {
 
 /** Calls the Bomea API for Ocearo, with the session's token when there is one (renewed once on 401). */
 export const api = async (path, { method = 'GET', body } = {}) => {
-    let auth = readAuth();
+    let auth = session();
     if (auth?.access_token && auth.expires_at && auth.expires_at < Date.now() + 30000) auth = await refreshToken();
     const call = (a) => fetch(`${bomeaUrl()}/api/ocearo${path}`, {
         method, headers: { ...(a?.access_token ? { authorization: `Bearer ${a.access_token}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
@@ -186,7 +193,7 @@ export const fetchModelFile = async (url, version, refresh = false) => {
         const cache = await caches.open(MODEL_CACHE);
         res = refresh ? null : await cache.match(key);
         if (!res) {
-            const auth = readAuth();
+            const auth = new URL(url, bomeaUrl()).origin === new URL(bomeaUrl()).origin ? session() : null;
             const r = await fetch(url, { headers: auth?.access_token ? { authorization: `Bearer ${auth.access_token}` } : {} });
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             await cache.put(key, r.clone());

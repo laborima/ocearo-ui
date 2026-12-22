@@ -42,6 +42,8 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
     const sailBoatRef = useRef();
     // The boat scene, no longer drawn once the globe covers it
     const localRef = useRef();
+    // Meteo: the camera pulls far out over the wind field
+    const far = states.showWind ? 60000 : 6000;
     // On since the start: the usual view; switched on now: the view climbs to it
     const [polarAtStart] = useState(states.showPolar);
     const [polarSeen, setPolarSeen] = useState(false);
@@ -71,8 +73,7 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
                 makeDefault
                 fov={60}
                 near={5}
-                // Meteo: the camera pulls far out over the wind field
-                far={states.showWind ? 60000 : 6000}
+                far={far}
                 position={HOME}
             />
             <DepthRange />
@@ -93,7 +94,7 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
                 fogColor={states.oceanMode === 'water' ? scene.skyHorizon : undefined} />
 
             {/* Zoomed out: the chart, then the whole Earth */}
-            <GlobeLayer localRef={localRef} y={-3.2} />
+            <GlobeLayer localRef={localRef} y={-3.2} far={far} />
 
             <group ref={localRef} position={[0, -3, 0]}>
                 {/* Sailboat — the map plane (-0.1) sits 0.2 above the water

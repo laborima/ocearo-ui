@@ -49,6 +49,13 @@ test('a tack, a shift and a new speed redraw it', () => {
     assert.equal(staleReason(makeFan({ ...s, sog: 0 }, polar, 42 * DEG), s), 'started');
 });
 
+test('a boat put somewhere else gets a new fan, a drifting one does not', () => {
+    const back = pointAhead(fan, 600);
+    assert.equal(staleReason(fan, { ...s, east: s.east - back.east, north: s.north - back.north }), 'moved');
+    assert.equal(staleReason(fan, { ...s, east: s.east + back.north, north: s.north - back.east }), 'moved');
+    assert.equal(staleReason(fan, after(200, { east: after(200).east + 60 })), null);
+});
+
 test('the diagram goes all round, the no-go zone marked', () => {
     assert.ok(fan.spokes.some((k) => k.noGo) && fan.spokes.some((k) => !k.noGo));
     const span = fan.spokes[fan.spokes.length - 1].course - fan.spokes[0].course;

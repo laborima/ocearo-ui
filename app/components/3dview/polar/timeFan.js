@@ -75,12 +75,20 @@ export const idealCourse = ({ heading, vmc, targetHeading, upwind }) => {
 export const progress = (fan, { east, north }) =>
     (east - fan.east) * Math.sin(fan.course) + (north - fan.north) * Math.cos(fan.course);
 
+/** Off the fan by this much the boat has not sailed there: another place (m) */
+const AWAY = 500;
+
 /**
- * Why the fan should be drawn again, null while it stands. 'reached' is
- * immediate; the others must hold for HOLD_MS (see useTimeFan).
+ * Why the fan should be drawn again, null while it stands. 'reached' and
+ * 'moved' are immediate; the others must hold for HOLD_MS (see Polar3D).
  */
 export const staleReason = (fan, s) => {
     if (!fan) return 'first';
+    // A replay moved to another time, a fix found again far away: behind the
+    // fan's origin, or off its course by more than the drift of a leg
+    const ahead = progress(fan, s);
+    const across = (s.east - fan.east) * Math.cos(fan.course) - (s.north - fan.north) * Math.sin(fan.course);
+    if (ahead < -AWAY || Math.abs(across) > Math.max(AWAY, Math.abs(ahead))) return 'moved';
     // Stopped: the curves stay put whatever the compass and the wind do
     if (s.sog < STOPPED) return null;
     if (!fan.moving) return 'started';

@@ -267,10 +267,11 @@ const ribbonGeometry = (geometry, line, width) => {
  * The globe is drawn in the boat's own frame and at the scene's scale, so the
  * coast, the boat and the traffic stay exactly where they are all the way up.
  *
- * @param {{ localRef: object, y: number }} props  localRef: the boat scene's
- *   group, hidden (not drawn) once the map covers it
+ * @param {{ localRef: object, y: number, far: number }} props  localRef: the boat
+ *   scene's group, hidden (not drawn) once the map covers it; far: the far
+ *   plane of the boat view, given back to it
  */
-const GlobeLayer = ({ localRef, y = -3.2 }) => {
+const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
     const { scene: palette, id: themeId } = useTheme();
     const { heading } = useOwnTrack();
     const values = useSignalKPaths(POSITION_PATHS);
@@ -317,6 +318,8 @@ const GlobeLayer = ({ localRef, y = -3.2 }) => {
                 // board rather than an empty map
                 const { boat, tws, twd } = live.current;
                 setForecast((f) => (f && !f.own ? f : Number.isFinite(tws) && Number.isFinite(twd) ? ownWindField(boat, tws, twd) : null));
+                // The regular refresh may have failed too: one retry, not one more
+                clearTimeout(retry);
                 retry = setTimeout(load, RETRY_MS);
             });
         load();
@@ -345,8 +348,10 @@ const GlobeLayer = ({ localRef, y = -3.2 }) => {
     useEffect(() => {
         if (!active || !forecast || forecast.own || !live.current.boat || getSeries().wind) return undefined;
         const values = windAt(forecast, live.current.boat);
-        setSeries('wind', { start: Date.now(), values, top: Math.max(...values) });
-        return () => setSeries('wind', null);
+        const mine = { start: forecast.start, values, top: Math.max(...values) };
+        setSeries('wind', mine);
+        // The boat's own layer may have been switched on meanwhile
+        return () => { if (getSeries().wind === mine) setSeries('wind', null); };
     }, [active, forecast]);
 
     // The view while the globe has the camera; `range` in metres to the focus
@@ -489,6 +494,8 @@ const GlobeLayer = ({ localRef, y = -3.2 }) => {
         const { controls } = state;
         const dt = Math.min(delta, 0.1);
         if (!boat) return;
+        // Another theme, another globe: its route and its sun are still to draw
+        if (v.globe !== globe) Object.assign(v, { globe, routeKey: '', sunAt: 0 });
 
         if (!v.active) {
             const target = controls?.target;
@@ -540,7 +547,7 @@ const GlobeLayer = ({ localRef, y = -3.2 }) => {
             camera.position.set(...pose.position).applyMatrix4(worldFromEcef);
             // Around the boat, not the water under it
             camera.position.y -= y;
-            camera.far = 6000;
+            camera.far = far;
             camera.updateProjectionMatrix();
             if (controls) {
                 controls.enabled = true;

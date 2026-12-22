@@ -11,6 +11,7 @@
  */
 
 import { cachedFetch } from '../../utils/offlineCache';
+import { dropPast } from './dropPast';
 
 export const CURRENT_GRID = 9;
 // Half-width of the grid, metres: the seabed is drawn over ±3 km, the model
@@ -66,7 +67,7 @@ export const currentFieldUrl = (lat, lon) => {
  */
 export const fetchCurrentField = async (lat, lon) => {
     const key = `${lat.toFixed(1)},${lon.toFixed(1)}`;
-    if (cache.field && cache.key === key && Date.now() - cache.at < CACHE_MS) return cache.field;
+    if (cache.field && cache.key === key && Date.now() - cache.at < CACHE_MS) return dropPast(cache.field);
     const res = await cachedFetch(currentFieldUrl(lat, lon), { kind: 'forecast' });
     if (!res.ok) throw new Error(`Open-Meteo marine ${res.status}`);
     const data = await res.json();
@@ -92,7 +93,7 @@ export const fetchCurrentField = async (lat, lon) => {
     // scale, so a weak tidal stream still spans the colours
     let max = 0;
     u.forEach((uh, h) => uh.forEach((x, k) => { max = Math.max(max, Math.hypot(x, v[h][k])); }));
-    const field = { origin: { lat, lon }, start: Date.parse(`${times[0]}Z`), hours, grid: CURRENT_GRID, half: CURRENT_HALF_M, u, v, max, source: 'open-meteo' };
+    const field = dropPast({ origin: { lat, lon }, start: Date.parse(`${times[0]}Z`), hours, grid: CURRENT_GRID, half: CURRENT_HALF_M, u, v, max, source: 'open-meteo' });
     cache = { key, at: Date.now(), field };
     return field;
 };

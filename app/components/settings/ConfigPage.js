@@ -1,5 +1,6 @@
 import OfflineSection from './OfflineSection';
 import BomeaSection from './BomeaSection';
+import Bomea from '../services/BomeaService';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -50,7 +51,8 @@ const ConfigPage = ({ onSave }) => {
 
     // Update config, check for changes, and auto-save
     const updateConfig = (updates) => {
-        const newConfig = { ...config, ...updates };
+        // From what is saved now: other sections write their own settings
+        const newConfig = { ...configService.getAll(), ...updates };
         setConfig(newConfig);
         
         // Auto-save when settings change
@@ -117,6 +119,9 @@ const ConfigPage = ({ onSave }) => {
         if (defaultConfig.language) {
             i18n.changeLanguage(defaultConfig.language);
         }
+        // The owner's Bomea account does not stay with the display
+        Bomea.disconnect();
+        Object.assign(defaultConfig, { bomeaBoats: [], bomeaBoatId: '', bomeaUrl: '', bomeaLastSync: null });
         // Save the reset configuration
         configService.saveConfig(defaultConfig);
     };

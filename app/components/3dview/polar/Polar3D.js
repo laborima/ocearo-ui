@@ -199,7 +199,7 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
             const reason = staleReason(f.next ?? fan, s);
             const now = performance.now();
             if (reason !== h.reason) { h.reason = reason; h.since = now; }
-            if (reason && (reason === 'first' || reason === 'reached' || now - h.since > HOLD_MS)) {
+            if (reason && (reason === 'first' || reason === 'reached' || reason === 'moved' || now - h.since > HOLD_MS)) {
                 const beat = (optimalUpwind(s.tws * KN_PER_MS)?.twa ?? 42) * DEG;
                 f.next = makeFan(s, (a) => polarSpeedSi(s.tws, a) ?? 0, beat);
                 h.reason = null;

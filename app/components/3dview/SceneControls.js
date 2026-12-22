@@ -26,6 +26,8 @@ const SceneControls = ({ home, homeTarget, zoomSpeed = 0.5, ...props }) => {
     // A layer may ask for the view it needs (see requestCamera)
     const glide = useRef(null);
     useEffect(() => onCameraRequest(({ position, target }) => {
+        // The globe has the camera: gliding from up there would go back to it
+        if (ref.current && !ref.current.enabled) return;
         const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         glide.current = {
             t: 0, duration: still ? 0.01 : GLIDE_S, from: camera.position.clone(), to: new Vector3(...position),

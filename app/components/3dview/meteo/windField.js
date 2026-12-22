@@ -8,6 +8,7 @@
  */
 
 import { cachedFetch } from '../../utils/offlineCache';
+import { dropPast } from './dropPast';
 
 export const GRID = 9;
 const GRID_WIND = GRID;
@@ -52,7 +53,7 @@ export const windFieldUrl = (lat, lon) => {
 export const fetchWindField = async (lat, lon) => {
     // Re-fetch when the boat has moved ~10 km or the data is 30 min old
     const key = `${lat.toFixed(1)},${lon.toFixed(1)}`;
-    if (cache.field && cache.key === key && Date.now() - cache.at < CACHE_MS) return cache.field;
+    if (cache.field && cache.key === key && Date.now() - cache.at < CACHE_MS) return dropPast(cache.field);
     const url = windFieldUrl(lat, lon);
     // Kept for offline use: at sea the last forecast downloaded is shown
     const res = await cachedFetch(url, { kind: 'forecast' });
@@ -76,7 +77,7 @@ export const fetchWindField = async (lat, lon) => {
         u.push(uh);
         v.push(vh);
     }
-    const field = { origin: { lat, lon }, start: Date.parse(`${times[0]}Z`), hours, u, v, source: 'open-meteo' };
+    const field = dropPast({ origin: { lat, lon }, start: Date.parse(`${times[0]}Z`), hours, u, v, source: 'open-meteo' });
     cache = { key, at: Date.now(), field };
     return field;
 };
