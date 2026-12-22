@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* The HUD colours as utilities, so that every form of them exists (bg-, text-,
+   border-, after:, with an opacity): a class that is not generated fails in
+   silence, and left switches without a knob and separators in plain white */
+@theme inline {
+  --color-hud: var(--hud-border);
+  --color-hud-border: var(--hud-border);
+  --color-hud-bg: var(--hud-bg);
+  --color-hud-elevated: var(--hud-bg-elevated);
+  --color-hud-main: var(--hud-text-main);
+  --color-hud-secondary: var(--hud-text-secondary);
+  --color-hud-muted: var(--hud-text-muted);
+  --color-hud-dim: var(--hud-text-dim);
+}
+
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -64,6 +78,30 @@
     --hud-text-dim: #55606a;
   }
 
+  /* Dark theme over the 3D scene: the greys made for flat panels fade away
+     over the lit water and the grid */
+  [data-scene='dark'] {
+    --hud-text-secondary: rgba(240, 244, 248, 0.86);
+    --hud-text-muted: rgba(235, 240, 245, 0.76);
+    --hud-text-dim: rgba(235, 240, 245, 0.62);
+  }
+
+  /* The labels of the boat scene are HTML over the canvas: gone with it */
+  [data-globe] div:has(> canvas) ~ div { display: none !important; }
+
+  /* Globe in the day theme: light text and dark panels over the Earth */
+  [data-scene='space'] {
+    --background: #101216;
+    --hud-bg: rgba(16, 18, 22, 0.72);
+    --hud-bg-elevated: rgba(255, 255, 255, 0.07);
+    --hud-card-bg: rgba(16, 18, 22, 0.72);
+    --hud-border: rgba(255, 255, 255, 0.09);
+    --hud-text-main: #f2f4f7;
+    --hud-text-secondary: rgba(235, 240, 245, 0.78);
+    --hud-text-muted: rgba(235, 240, 245, 0.66);
+    --hud-text-dim: rgba(235, 240, 245, 0.5);
+  }
+
 }
 
 @layer utilities {
@@ -105,7 +143,7 @@
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    grid-auto-rows: minmax(17.5rem, auto);
+    grid-auto-rows: minmax(15rem, auto);
     min-height: 100%;
   }
 
@@ -119,6 +157,18 @@
   .hud-halo svg {
     filter: drop-shadow(0 0 1px var(--background)) drop-shadow(0 0 2px var(--background));
   }
+
+  /* Shade of the theme's background behind the values laid on the 3D scene:
+     the left column and the two bottom corners. Painted once, no blur. */
+  .hud-scrim {
+    --scrim: color-mix(in srgb, var(--background) 62%, transparent);
+    background:
+      linear-gradient(to right, var(--scrim), transparent) left / min(15rem, 45%) 100% no-repeat,
+      radial-gradient(ellipse at bottom right, var(--scrim), transparent 70%) right bottom / 26rem 15rem no-repeat;
+  }
+
+  /* By day the text is already dark on blue: a lighter mist is enough */
+  [data-scene='light'] .hud-scrim { --scrim: color-mix(in srgb, var(--background) 42%, transparent); }
 
   /* Grid of tiles inside a card */
   .tile-grid {
@@ -134,6 +184,8 @@
   }
 
   .text-hud-main { color: var(--hud-text-main); }
+  .hud-gauge { background-color: color-mix(in srgb, var(--background) 72%, transparent); }
+  .bg-hud-track { background-color: color-mix(in srgb, var(--hud-text-main) 24%, transparent); }
   .text-hud-secondary { color: var(--hud-text-secondary); }
   .text-hud-muted { color: var(--hud-text-muted); }
   .text-hud-dim { color: var(--hud-text-dim); }

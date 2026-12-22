@@ -225,9 +225,6 @@
     "depletionIn": "UITPUTTING OVER {{hours}}U",
     "endurance": "AUTONOMIE: {{hours}}U",
     "nominalGrid": "NOMINAAL NET",
-    "loadDistribution": "Belastingsverdelingsanalyse",
-    "autopilotNode": "Stuurautomaat-knooppunt",
-    "telemetryArray": "Telemetrie-array",
     "voltageNode": "Spanningsknooppunt",
     "amperageLoad": "Stroomsterkte",
     "gridOutput": "Netuitgang",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Hostgegevens niet beschikbaar",
     "rpiThrottlingHeat": "Nu afgeremd — SoC te warm",
     "rpiThrottlingPower": "Nu afgeremd — onderspanning, controleer de voeding",
-    "rpiThrottlingPast": "Afgeremd sinds opstarten — warmte of voeding"
+    "rpiThrottlingPast": "Afgeremd sinds opstarten — warmte of voeding",
+    "autonomy": "Resterende tijd",
+    "lastMinute": "Laatste minuut"
   },
   "autopilot": {
     "apparentWindAngle": "Schijnbare windhoek",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Controllerconfiguratie opslaan mislukt: {{message}}",
     "providerMissing": "Geen stuurautomaat-provider geïnstalleerd op de Signal K server — deze weergave is alleen-lezen.",
     "providerMissingButDetected": "Stuurautomaat gevonden op de NMEA2000-bus, maar geen provider geïnstalleerd op de Signal K server — bediening uitgeschakeld.",
-    "noDeviceRegistered": "De stuurautomaat-API antwoordt maar er is geen apparaat geregistreerd — controleer de configuratie van de provider-plugin."
+    "noDeviceRegistered": "De stuurautomaat-API antwoordt maar er is geen apparaat geregistreerd — controleer de configuratie van de provider-plugin.",
+    "names": {
+      "auto": "auto",
+      "compass": "kompas",
+      "wind": "wind",
+      "truewind": "ware wind",
+      "windtrue": "ware wind",
+      "gps": "GPS",
+      "route": "route",
+      "dodge": "uitwijken",
+      "enabled": "aan",
+      "disabled": "uit",
+      "standby": "stand-by",
+      "offline": "offline",
+      "track": "route",
+      "nodrift": "zonder drift"
+    }
   },
   "debug": {
     "systemDebug": "Systeemdebug",
@@ -512,7 +527,8 @@
     "distance": "Afst.",
     "bearing": "Peil.",
     "compassHeading": "Kompas",
-    "signalLossHeading": "Geen koerssignaal"
+    "signalLossHeading": "Geen koerssignaal",
+    "autoRange": "Automatisch bereik"
   },
   "logbook": {
     "logbookEntries": "Logboekvermeldingen",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Bevestigen",
     "alarmSilenced": "Gedempt",
     "alarmAcknowledged": "Bevestigd",
-    "internalDebugTelemetry": "Interne diagnosegegevens"
+    "internalDebugTelemetry": "Interne diagnosegegevens",
+    "silentSensors": "Sensoren zonder gegevens",
+    "noEngineData": "Geen motorgegevens ontvangen van Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Tanken registreren",
@@ -935,5 +953,19 @@
     "disconnect": "Verbinding verbreken",
     "lastSync": "Laatste synchronisatie: {{date}}",
     "server": "Bomea-server"
+  },
+  "globe": {
+    "open": "Wereldbol tonen",
+    "boat": "Terug naar de boot",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "height": "Hoogte",
+    "wind": "Wind",
+    "rain": "Regen",
+    "voyages": "Reizen",
+    "noForecast": "Geen verwachting"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min"
   }
 }

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import configService from '../../settings/ConfigService';
 import useOwnTrack from '../fsd/useOwnTrack';
 import FlowMarkers from './FlowMarkers';
+import CurrentVeil from './CurrentVeil';
 import { sameMarkers, onScreenTest } from './markerLattice';
 import { useCurrentField, currentMarkers, DEFAULT_CURRENT_MAP, CURRENT_ARROW_WIDTH } from './useCurrentField';
 
@@ -11,8 +12,8 @@ const R = 6371000;
 
 /**
  * The current layer over the bases without a seabed (the sea, the grid):
- * the arrows alone, on the water around the boat. The 3D chart draws the
- * water column coloured by the current as well (CurrentVolume).
+ * the surface flowing with the stream, and a few arrows with its speed. The
+ * 3D chart also colours the water column (CurrentVolume).
  *
  * @param {number} y - water level in the scene
  */
@@ -49,6 +50,7 @@ const CurrentMarkers3D = ({ y = 0 }) => {
         // North-up layer turned into the boat frame; local x east, y north
         <group rotation={[0, heading, 0]} position={[0, y, 0]}>
             <group ref={layerRef} rotation={[-Math.PI / 2, 0, 0]}>
+                <CurrentVeil field={field} hour={hour} top={top} lat={lat} lon={lon} />
                 <FlowMarkers items={markers} width={CURRENT_ARROW_WIDTH} screen={1} />
             </group>
         </group>

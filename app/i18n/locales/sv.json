@@ -225,9 +225,6 @@
     "depletionIn": "URLADDNING OM {{hours}}T",
     "endurance": "UTHÅLLIGHET: {{hours}}T",
     "nominalGrid": "NOMINELLT NÄT",
-    "loadDistribution": "Belastningsfördelningsanalys",
-    "autopilotNode": "Autopilotnod",
-    "telemetryArray": "Telemetrimatris",
     "voltageNode": "Spänningsnod",
     "amperageLoad": "Strömbelastning",
     "gridOutput": "Nätutgång",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Värddata otillgängliga",
     "rpiThrottlingHeat": "Strypt nu — SoC överhettad",
     "rpiThrottlingPower": "Strypt nu — underspänning, kontrollera strömförsörjningen",
-    "rpiThrottlingPast": "Strypt sedan start — värme eller strömförsörjning"
+    "rpiThrottlingPast": "Strypt sedan start — värme eller strömförsörjning",
+    "autonomy": "Återstående tid",
+    "lastMinute": "Senaste minuten"
   },
   "autopilot": {
     "apparentWindAngle": "Skenbar vindvinkel",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Kunde inte spara kontrollerkonfiguration: {{message}}",
     "providerMissing": "Ingen autopilotleverantör installerad på Signal K-servern — vyn är skrivskyddad.",
     "providerMissingButDetected": "Autopilot upptäckt på NMEA2000-bussen, men ingen leverantör installerad på Signal K-servern — reglagen är avstängda.",
-    "noDeviceRegistered": "Autopilot-API:t svarar men ingen enhet är registrerad — kontrollera leverantörspluginets konfiguration."
+    "noDeviceRegistered": "Autopilot-API:t svarar men ingen enhet är registrerad — kontrollera leverantörspluginets konfiguration.",
+    "names": {
+      "auto": "auto",
+      "compass": "kompass",
+      "wind": "vind",
+      "truewind": "sann vind",
+      "windtrue": "sann vind",
+      "gps": "GPS",
+      "route": "rutt",
+      "dodge": "undanmanöver",
+      "enabled": "på",
+      "disabled": "av",
+      "standby": "standby",
+      "offline": "offline",
+      "track": "rutt",
+      "nodrift": "utan avdrift"
+    }
   },
   "debug": {
     "systemDebug": "Systemfelsökning",
@@ -512,7 +527,8 @@
     "distance": "Avst.",
     "bearing": "Bär.",
     "compassHeading": "Kompass",
-    "signalLossHeading": "Ingen kurssignal"
+    "signalLossHeading": "Ingen kurssignal",
+    "autoRange": "Automatisk räckvidd"
   },
   "logbook": {
     "logbookEntries": "Loggboksposter",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Kvittera",
     "alarmSilenced": "Tystat",
     "alarmAcknowledged": "Kvitterat",
-    "internalDebugTelemetry": "Interna diagnosdata"
+    "internalDebugTelemetry": "Interna diagnosdata",
+    "silentSensors": "Givare utan data",
+    "noEngineData": "Inga motordata mottagna från Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Registrera tankning",
@@ -935,5 +953,19 @@
     "disconnect": "Koppla från",
     "lastSync": "Senaste synkronisering: {{date}}",
     "server": "Bomea-server"
+  },
+  "globe": {
+    "open": "Visa jordgloben",
+    "boat": "Tillbaka till båten",
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "height": "Höjd",
+    "wind": "Vind",
+    "rain": "Regn",
+    "voyages": "Seglatser",
+    "noForecast": "Ingen prognos"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min"
   }
 }

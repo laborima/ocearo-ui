@@ -47,7 +47,7 @@ const NameTag = ({ name, color }) => {
     const ref = useRef(null);
     useHudClearance(ref);
     return (
-        <div ref={ref} className="whitespace-nowrap max-w-[9rem] truncate px-2 py-0.5 rounded-full text-caption font-semibold text-white backdrop-blur-sm"
+        <div ref={ref} data-rank="-1" className="whitespace-nowrap max-w-[9rem] truncate px-2 py-0.5 rounded-full text-caption font-semibold text-white backdrop-blur-sm"
             style={{ background: `color-mix(in srgb, ${color} 72%, transparent)` }}>
             {name}
         </div>

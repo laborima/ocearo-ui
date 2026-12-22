@@ -34,12 +34,11 @@ const ThreeDBoatSeaLevelIndicator = () => {
   useEffect(() => {
     const updateBarHeight = () => {
       const vh = window.innerHeight;
-      // For smaller screens (< 640px height), use 25% of viewport height
-      // For larger screens, use 35% of viewport height
-      // Both capped at 240px (original h-60 equivalent)
+      // A short bar, so that the gauges
+      // stay under the compass
       const newHeight = vh < 640 
-        ? Math.min(vh * 0.25, 240)
-        : Math.min(vh * 0.35, 240);
+        ? Math.min(vh * 0.2, 240)
+        : Math.min(vh * 0.13, 180);
       setBarHeight(newHeight);
     };
 
@@ -74,7 +73,7 @@ const ThreeDBoatSeaLevelIndicator = () => {
   // Progress bar element (kept as JSX, not a nested component, so it is not remounted on every depth update)
   const progressBar = (
     <div
-      className="w-1.5 bg-hud-elevated rounded-full overflow-hidden mb-2 relative"
+      className="w-2 bg-hud-track rounded-full overflow-hidden mb-2 relative"
       style={{ height: barHeight }}
       role="progressbar"
       aria-valuenow={depth}
@@ -90,9 +89,9 @@ const ThreeDBoatSeaLevelIndicator = () => {
   );
 
   return (
-    <div className="flex flex-col items-center group p-3 transition-all duration-300">
+    <div className="flex flex-col items-center rounded-xl hud-gauge px-2.5 py-2">
       {/* Label */}
-      <div className={`text-caption font-semibold uppercase tracking-[0.2em] mb-4 opacity-40 group-hover:opacity-100 transition-opacity ${textColor}`}>
+      <div className="text-caption font-semibold uppercase tracking-wider mb-2 text-hud-secondary">
         {t('indicators.depth')}
       </div>
 
@@ -101,7 +100,7 @@ const ThreeDBoatSeaLevelIndicator = () => {
 
       {/* Depth Value */}
       <div
-        className={`text-caption font-semibold tracking-widest mt-2 ${textColor} ${depth != null && depth < DEPTH_THRESHOLDS.DANGER ? 'text-oRed animate-soft-pulse' : ''}`}
+        className={`text-label font-semibold tabular-nums whitespace-nowrap ${textColor} ${depth != null && depth < DEPTH_THRESHOLDS.DANGER ? 'text-oRed animate-soft-pulse' : ''}`}
       >
         {formattedDepth(depth)}
       </div>

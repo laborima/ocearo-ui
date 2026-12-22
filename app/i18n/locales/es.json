@@ -225,9 +225,6 @@
     "depletionIn": "AGOTAMIENTO EN {{hours}}H",
     "endurance": "AUTONOMÍA: {{hours}}H",
     "nominalGrid": "RED NOMINAL",
-    "loadDistribution": "Análisis de distribución de carga",
-    "autopilotNode": "Nodo de piloto automático",
-    "telemetryArray": "Array de telemetría",
     "voltageNode": "Nodo de voltaje",
     "amperageLoad": "Carga de amperaje",
     "gridOutput": "Salida de red",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Métricas del host no disponibles",
     "rpiThrottlingHeat": "Limitación activa — SoC sobrecalentado",
     "rpiThrottlingPower": "Limitación activa — subtensión, revise la alimentación",
-    "rpiThrottlingPast": "Limitado desde el arranque — calor o alimentación"
+    "rpiThrottlingPast": "Limitado desde el arranque — calor o alimentación",
+    "autonomy": "Autonomía",
+    "lastMinute": "Último minuto"
   },
   "autopilot": {
     "apparentWindAngle": "Ángulo de viento aparente",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Error al guardar configuración del mando: {{message}}",
     "providerMissing": "No hay proveedor de piloto automático instalado en el servidor Signal K — esta vista es de solo lectura.",
     "providerMissingButDetected": "Piloto detectado en el bus NMEA2000, pero no hay proveedor de piloto automático en el servidor Signal K — mandos desactivados.",
-    "noDeviceRegistered": "La API del piloto responde pero no hay ningún dispositivo registrado — revise la configuración del plugin proveedor."
+    "noDeviceRegistered": "La API del piloto responde pero no hay ningún dispositivo registrado — revise la configuración del plugin proveedor.",
+    "names": {
+      "auto": "auto",
+      "compass": "compás",
+      "wind": "viento",
+      "truewind": "viento real",
+      "windtrue": "viento real",
+      "gps": "GPS",
+      "route": "ruta",
+      "dodge": "esquivar",
+      "enabled": "activado",
+      "disabled": "desactivado",
+      "standby": "en espera",
+      "offline": "sin conexión",
+      "track": "ruta",
+      "nodrift": "sin deriva"
+    }
   },
   "debug": {
     "systemDebug": "Depuración del sistema",
@@ -512,7 +527,8 @@
     "distance": "Dist.",
     "bearing": "Dem.",
     "compassHeading": "Compás",
-    "signalLossHeading": "Sin señal de rumbo"
+    "signalLossHeading": "Sin señal de rumbo",
+    "autoRange": "Alcance auto"
   },
   "logbook": {
     "logbookEntries": "Entradas del cuaderno",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Reconocer",
     "alarmSilenced": "Silenciada",
     "alarmAcknowledged": "Reconocida",
-    "internalDebugTelemetry": "Telemetría de diagnóstico interna"
+    "internalDebugTelemetry": "Telemetría de diagnóstico interna",
+    "silentSensors": "Sensores sin datos",
+    "noEngineData": "No se reciben datos del motor de Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Registrar repostaje",
@@ -935,5 +953,19 @@
     "disconnect": "Desconectar",
     "lastSync": "Última sincronización: {{date}}",
     "server": "Servidor Bomea"
+  },
+  "globe": {
+    "open": "Ver el globo",
+    "boat": "Volver al barco",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "height": "Altura",
+    "wind": "Viento",
+    "rain": "Lluvia",
+    "voyages": "Travesías",
+    "noForecast": "Sin previsión"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min"
   }
 }

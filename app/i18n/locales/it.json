@@ -225,9 +225,6 @@
     "depletionIn": "ESAURIMENTO IN {{hours}}H",
     "endurance": "AUTONOMIA: {{hours}}H",
     "nominalGrid": "RETE NOMINALE",
-    "loadDistribution": "Analisi distribuzione carico",
-    "autopilotNode": "Nodo pilota automatico",
-    "telemetryArray": "Array telemetria",
     "voltageNode": "Nodo tensione",
     "amperageLoad": "Carico amperaggio",
     "gridOutput": "Uscita rete",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Metriche dell'host non disponibili",
     "rpiThrottlingHeat": "Limitazione attiva — SoC in surriscaldamento",
     "rpiThrottlingPower": "Limitazione attiva — sottotensione, controllare l'alimentazione",
-    "rpiThrottlingPast": "Limitato dall'avvio — calore o alimentazione"
+    "rpiThrottlingPast": "Limitato dall'avvio — calore o alimentazione",
+    "autonomy": "Autonomia",
+    "lastMinute": "Ultimo minuto"
   },
   "autopilot": {
     "apparentWindAngle": "Angolo del vento apparente",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Salvataggio configurazione controller fallito: {{message}}",
     "providerMissing": "Nessun fornitore di pilota automatico installato sul server Signal K — questa vista è in sola lettura.",
     "providerMissingButDetected": "Pilota rilevato sul bus NMEA2000, ma nessun fornitore di pilota automatico sul server Signal K — comandi disattivati.",
-    "noDeviceRegistered": "L'API del pilota risponde ma nessun dispositivo è registrato — controllare la configurazione del plugin fornitore."
+    "noDeviceRegistered": "L'API del pilota risponde ma nessun dispositivo è registrato — controllare la configurazione del plugin fornitore.",
+    "names": {
+      "auto": "auto",
+      "compass": "bussola",
+      "wind": "vento",
+      "truewind": "vento reale",
+      "windtrue": "vento reale",
+      "gps": "GPS",
+      "route": "rotta",
+      "dodge": "evitamento",
+      "enabled": "inserito",
+      "disabled": "disinserito",
+      "standby": "in attesa",
+      "offline": "non in linea",
+      "track": "rotta",
+      "nodrift": "senza scarroccio"
+    }
   },
   "debug": {
     "systemDebug": "Debug sistema",
@@ -512,7 +527,8 @@
     "distance": "Dist.",
     "bearing": "Ril.",
     "compassHeading": "Bussola",
-    "signalLossHeading": "Nessun segnale di prua"
+    "signalLossHeading": "Nessun segnale di prua",
+    "autoRange": "Portata auto"
   },
   "logbook": {
     "logbookEntries": "Voci del giornale",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Conferma",
     "alarmSilenced": "Silenziato",
     "alarmAcknowledged": "Confermato",
-    "internalDebugTelemetry": "Telemetria diagnostica interna"
+    "internalDebugTelemetry": "Telemetria diagnostica interna",
+    "silentSensors": "Sensori senza dati",
+    "noEngineData": "Nessun dato motore ricevuto da Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Registra rifornimento",
@@ -935,5 +953,19 @@
     "disconnect": "Disconnetti",
     "lastSync": "Ultima sincronizzazione: {{date}}",
     "server": "Server Bomea"
+  },
+  "globe": {
+    "open": "Mostra il globo",
+    "boat": "Torna alla barca",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "height": "Altezza",
+    "wind": "Vento",
+    "rain": "Pioggia",
+    "voyages": "Navigazioni",
+    "noForecast": "Previsione non disponibile"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min"
   }
 }

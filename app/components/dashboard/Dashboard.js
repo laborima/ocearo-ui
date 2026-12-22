@@ -75,8 +75,8 @@ export default function Dashboard() {
           animate="show"
           className={fullscreenWidget ? 'flex h-full' : 'card-grid'}
         >
-          {/* The radar gets the room: two columns and two rows when they exist */}
-          {wrap('aisradar', <AISRadarWidget />, 'sm:col-span-2 sm:row-span-2')}
+          {/* The radar gets the room: two columns and every row beside it */}
+          {wrap('aisradar', <AISRadarWidget />, 'sm:col-span-2 sm:row-span-3')}
           {wrap('weather', <WeatherWidget />)}
           {wrap('course', (
             <NavigationContextProvider>

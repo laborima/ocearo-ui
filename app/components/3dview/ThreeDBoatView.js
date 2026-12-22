@@ -1,4 +1,4 @@
-import React, { Suspense, useRef, useMemo } from 'react';
+import React, { Suspense, useEffect, useRef, useMemo, useState } from 'react';
 import { PerspectiveCamera, Html } from '@react-three/drei';
 import SceneControls from './SceneControls';
 import WaypointPicker from './WaypointPicker';
@@ -6,6 +6,7 @@ import WaypointPicker from './WaypointPicker';
 // Home camera, where the recenter button brings the view back
 const HOME = [0, 5, 20];
 import SailBoat3D from './SailBoat3D';
+import GlobeLayer from './globe/GlobeLayer';
 import Ocean3D from './ocean/Ocean3D';
 import MapPlane3D from './ocean/MapPlane3D';
 import AISView from './ais/AISView';
@@ -39,6 +40,12 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
     const { scene, id: themeId } = useTheme();
     const isCompassLayerVisible = true; // Compass visibility
     const sailBoatRef = useRef();
+    // The boat scene, no longer drawn once the globe covers it
+    const localRef = useRef();
+    // On since the start: the usual view; switched on now: the view climbs to it
+    const [polarAtStart] = useState(states.showPolar);
+    const [polarSeen, setPolarSeen] = useState(false);
+    useEffect(() => { if (!states.showPolar) setPolarSeen(true); }, [states.showPolar]); // eslint-disable-line react-hooks/set-state-in-effect
     const replaying = useReplay().active;
     const showAxes = configService.get('debugShowAxes');
 
@@ -85,7 +92,10 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
             <SceneSetup backdrop={states.oceanMode === 'black' || states.oceanMode === 'water'} fogNear={600} fogFar={4200}
                 fogColor={states.oceanMode === 'water' ? scene.skyHorizon : undefined} />
 
-            <group position={[0, -3, 0]} >
+            {/* Zoomed out: the chart, then the whole Earth */}
+            <GlobeLayer localRef={localRef} y={-3.2} />
+
+            <group ref={localRef} position={[0, -3, 0]}>
                 {/* Sailboat — the map plane (-0.1) sits 0.2 above the water
                     plane (-0.3), so lift the hull by the same amount in map
                     modes or it floats visibly below the chart surface */}
@@ -117,13 +127,13 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
                         <MapPlane3D mode="chart" opacity={0.2} />
                     </>
                 )}
-                {/* Wind layer, Windy style: over the sea only the streaks, above the waves */}
+                {/* Wind layer: the air as a moving mass, just above the waves over the sea */}
                 {states.showWind && (
-                    states.oceanMode === 'water' ? <WindLayer3D sheet={false} y={0.8} />
+                    states.oceanMode === 'water' ? <WindLayer3D sheet={false} y={1.1} />
                         : <WindLayer3D y={states.oceanMode === 'black' ? -0.25 : 0.05} />
                 )}
 
-                {/* Current: the arrows alone over the sea and the grid (the 3D
+                {/* Current: the moving water over the sea and the grid (the 3D
                     chart colours the water column too, in Seabed3D) */}
                 {states.showCurrent && states.oceanMode !== 'depth' && (
                     <CurrentMarkers3D y={states.oceanMode === 'water' ? 0.6 : -0.25} />
@@ -145,7 +155,8 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
                 {/* Suggested course change (avoidance or VMG), advisory only */}
                 <AdvicePath3D />
 
-                {states.showPolar && <PolarProjection />}
+                {/* Where we will be in 5 to 20 minutes, laid on the sea */}
+                {states.showPolar && <PolarProjection y={states.oceanMode === 'water' ? 0.9 : 0.12} climb={!polarAtStart || polarSeen} />}
 
                 {/* AIS Boats */}
                 {/* Person overboard: drop point, drift and estimated position */}

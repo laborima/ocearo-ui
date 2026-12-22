@@ -1,3 +1,33 @@
+## [Unreleased]
+
+Zoom out of the boat and the sea becomes the Earth: chart of the region, then a globe to turn. A faster sea, values easier to read over the 3D view, and every library up to date.
+
+### Added
+
+- **Globe.** Zooming out of the boat view (wheel, pinch, or the globe button) goes on past the horizon: the 3D chart melts into the regional chart (OpenStreetMap over EMODnet's relief), then into the Earth seen from space (NASA Blue Marble), with day and night where they really are, the boat, the other vessels and the route. Drag to turn it, zoom in anywhere, and the boat button flies back on board. The Earth itself is in the app and shows offline; the finer levels need a connection. In the boat view only, not in the anchor and harbour views.
+- **Weather and voyages on the globe.** The forecast wind runs over the maps in threads, the rain shows in cells, over some two thousand kilometres around the boat and up to 47 hours ahead with the forecast slider; the voyages recorded on the display are drawn as tracks. A switch for each.
+- **Names and speeds on the nearest vessels**, and distant ones drawn large enough to be seen.
+- **Bomea boat models** from the catalogue, and the logbook kept in sync.
+
+### Changed
+
+- **Where will I be in 5, 10, 15 and 20 minutes.** The polar rings that moved with the boat are now curves laid on the water at true scale: the boat sails into them, and stopped, nothing moves. Each label counts down, with the time of arrival and the distance. Drawn again on reaching the first curve, or when the course, the wind or the speed has really changed. The view climbs when the layer is switched on.
+- **The wind is a moving mass of air**: fine threads one above the other, gusts travelling through them, a calm behind the sails, in place of stiff streaks and large arrows (kept when seen from higher up). The current is drawn the same way, on the water, with a few arrows.
+- **Nothing covers anything else on the 3D view.** The give-way banner, the forecast slider, the advice, the vessel cards, the legend, the values and the gauges share one layout, from a phone to a wide screen, and the names on the water keep clear of one another.
+- **Dashboard radar**: the range follows the traffic, names only where there is room, and a list of the vessels to watch first with distance, CPA and TCPA.
+- **Engine**: only the sensors that answer, the silent ones named together. **Battery**: large state of charge, time left when it is known, and the last minute of voltage, current and power. **Logbook**: the note on its own lines under each entry, no empty column. **Autopilot**: no buttons when no provider can take the commands. Settings take less room.
+- **Seabed in detail**: isobaths every metre down to 20 m, soundings denser near the boat, smoother slopes, sand and light on the bottom.
+- **Seabed**: a colour step at each isobath, stronger relief shading, and water in place of a void while the soundings load.
+- **Plain words** for the battery, engine, logbook and widget labels (French and English); the autopilot's modes and states are translated.
+- **Depth and tide gauges** on phones and in split view: readable, and clear of the compass.
+- **Battery: the estimated shares are gone.** The autopilot's and the electronics' shares of the consumption were not measured, only the current times a fixed factor. Voltage, current and power stay.
+- **Faster sea.** The waves read their noise from a texture instead of computing it for every pixel, and the wake is only computed where it is.
+- **Values readable over the 3D view.** A light shade of the theme's background behind the left column and the tide card, brighter labels in the dark theme, dark ones by day over the sea too.
+- **Quieter 3D chart**: the grid fades with the distance instead of piling up in bright lines at the horizon, and so do the far soundings.
+- **Fixed: the seabed moved with the boat** and jumped at each new tile; it now stays on the ground.
+- **Fixed: switches without a knob and white separators**, from colour classes that did not exist.
+- Libraries up to date (Next.js 16.5, React 19.3, three.js 0.188, i18next 27, Recharts 3.11…), checked with Signal K server 2.38.
+
 ## [2.1.4] - 2026-11-15
 
 Fixes from a full test on board, on a Raspberry Pi 5 with Signal K server 2.37 and Chromium 156: every screen and every button. A faster 3D view on the Pi, no more translation offer on kiosks, and fewer errors in the browser console.

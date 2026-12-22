@@ -14,6 +14,7 @@
  * chart tiles. The SHOM surveys from ocearo-core still come first in France.
  */
 
+import { sampleGrid } from './gridSample.js';
 import { cachedFetch } from '../../utils/offlineCache';
 
 // Half-side of the square fetched, degrees of latitude (~10 km)
@@ -156,16 +157,10 @@ export const loadRegionalSeabed = async (lat, lon) => {
     return result;
 };
 
-/** Height (m) at a lat/lon in a regional grid, bilinear; NaN where not covered */
+/** Height (m) at a lat/lon in a regional grid, smoothed; NaN where not covered */
 export const regionalHeightAt = (data, lat, lon) => {
     const { heights, width, height, nw, se } = data;
     const fx = (lon - nw.lon) / (se.lon - nw.lon) * (width - 1);
     const fy = (nw.lat - lat) / (nw.lat - se.lat) * (height - 1);
-    if (fx < 0 || fy < 0 || fx > width - 1 || fy > height - 1) return NaN;
-    const i = Math.min(width - 2, Math.floor(fx));
-    const j = Math.min(height - 2, Math.floor(fy));
-    const a = fx - i;
-    const b = fy - j;
-    const h = (x, y) => heights[y * width + x];
-    return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b;
+    return sampleGrid(heights, width, height, fx, fy);
 };

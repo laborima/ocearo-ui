@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
@@ -6,10 +6,12 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import configService from '../../settings/ConfigService';
 import { useSignalKPaths } from '../../hooks/useSignalK';
-import useOwnTrack from '../fsd/useOwnTrack';
+import useGroundMotion from '../fsd/useGroundMotion';
+import { getRenderProfile } from '../../utils/RenderProfile';
+import FlowVeil from './FlowVeil';
 import { fetchWindField, uniformField, sampleWind, windColor, HALF_EXTENT_M } from './windField';
 import { colorMapTexture, colorAt } from './colorMaps';
-import { useFieldTexture, NOISE_GLSL, FIELD_GLSL } from './fieldVolume';
+import { useFieldTexture, FIELD_RANGE } from './fieldVolume';
 import { getForecastHour, subscribeForecast, setSeries } from './forecastStore';
 import FlowMarkers from './FlowMarkers';
 import { markerLattice, sameMarkers, onScreenTest } from './markerLattice';
@@ -29,7 +31,7 @@ const SHADE_NIGHT = 0.45;
 // Speed labels: on a ground-anchored lattice, the ones on screen only
 // Wind markers (arrows with the speed): at most, size on screen (shares of
 // the distance to the camera), height (m)
-const MAX_MARKERS = 10;
+const MAX_MARKERS = 6;
 const MARKER_LENGTH = 0.14;
 const MARKER_WIDTH = 0.025;
 // Just above the waves: higher, the arrows near the boat sat at mast height
@@ -39,12 +41,8 @@ const MARKER_HEIGHT = 4;
 // grazing view of the cockpit camera)
 const STREAK_WIDTH = 3;
 const R = 6371000;
-// Air volume: the layer of air drawn above the water, metres, and the top of
-// a colour map (m/s) when one replaces Windy's scale
-const AIR_HEIGHT = 150;
+// Top of the colour scale (m/s)
 export const WIND_MAP_TOP = 20;
-// Streaks kept over the air volume: a few, for the direction at a glance
-const VOLUME_STREAKS = 150;
 
 /** Colour of a wind speed (m/s) in the chosen scale: Windy's or a colour map */
 export const windColorIn = (mapName, speed) => (mapName && mapName !== 'windy'
@@ -64,56 +62,24 @@ const windyTexture = () => {
     return t;
 };
 
-const airVertex = `
-    uniform float uScale;
-    varying vec2 vGround;
-    varying vec3 vWorld;
-    void main() {
-        vGround = position.xy / uScale;
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vWorld = w.xyz;
-        gl_Position = projectionMatrix * viewMatrix * w;
-    }
-`;
-
-const airFragment = `
-    uniform float uScale;
-    uniform float uTop;         // top of the air layer, world y
-    uniform float uTime;
-    uniform float uMaxSpeed;    // top of the colour scale, m/s
-    uniform float uOpacity;
-    uniform float uLength;      // metres of air for ~63 % of the opacity
-    uniform float uFlow;
-    uniform sampler2D uMap;
-    varying vec2 vGround;
-    varying vec3 vWorld;
-    ${NOISE_GLSL}
-    ${FIELD_GLSL}
-    void main() {
-        // Air the view ray crosses from the top of the layer down to the water
-        vec3 P = vWorld;
-        vec3 C = cameraPosition;
-        vec3 E = C.y > uTop ? C + (P - C) * ((C.y - uTop) / max(C.y - P.y, 1e-3)) : C;
-        float L = length(P - E) / uScale;
-        vec2 flow = flowAt(vGround);
-        float speed = length(flow);
-        float t = clamp(speed / uMaxSpeed, 0.0, 1.0);
-        vec3 col = texture2D(uMap, vec2(t, 0.5)).rgb;
-        // Gusty wisps carried by the wind, stretched along it
-        vec2 dir = speed > 1e-3 ? flow / speed : vec2(0.0, 1.0);
-        vec2 drift = vGround - flow * uTime * uFlow;
-        vec2 q = vec2(dot(drift, dir) / 1400.0, dot(drift, vec2(-dir.y, dir.x)) / 220.0);
-        float n = fbm(vec3(q, uTime * 0.05));
-        col *= 0.88 + 0.28 * n;
-        // A floor so the air right around the boat shows its colour, more
-        // with the depth of air crossed towards the horizon
-        float alpha = uOpacity * (0.3 + 0.7 * (1.0 - exp(-L / uLength))) * (0.25 + 1.5 * n * n);
-        alpha *= fieldMask(vGround);
-        if (alpha < 0.004) discard;
-        gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
-        #include <colorspace_fragment>
-    }
-`;
+// The air as a mass: sheets of flow one above the other, the higher the
+// faster, sliding over each other as the view moves. Heights in metres; none
+// at the height of the cockpit camera, which would see it edge-on
+const AIR_SHEETS = [
+    { z: 0, opacity: 1.3, rate: 1, thread: 3.2, mass: 0.17 },
+    { z: 3, opacity: 0.95, rate: 1.15, thread: 4.5, mass: 0.04 },
+    { z: 7, opacity: 0.7, rate: 1.3, thread: 6, mass: 0.03 },
+    { z: 26, opacity: 0.22, rate: 1.6, thread: 12, mass: 0.02 },
+];
+const AIR_SHEETS_PI = [
+    { z: 0, opacity: 1.4, rate: 1, thread: 3.6, mass: 0.15 },
+    { z: 7, opacity: 0.8, rate: 1.3, thread: 6, mass: 0.04 },
+];
+// Arrows with the speed only once the view is this high (m): around the boat
+// the HUD has the wind, and the air shows where it goes
+const MARKERS_FROM = 150;
+// The threads of air: light, tinted by the scale
+const LIGHT = { day: '#ffffff', dark: '#e4f1f8', night: '#ff9a80' };
 
 /** East / north metres of `p` from `origin` */
 const offsetM = (origin, p) => ({
@@ -122,23 +88,22 @@ const offsetM = (origin, p) => ({
 });
 
 /**
- * Windy-style wind layer (the "Wind" layer, over any base mode): the forecast
- * wind speed painted with Windy's colour scale on a translucent sheet, and
- * streaks drifting with the wind. Pull the camera out to see the winds along
- * the route; the forecast hour comes from the meteo bar. `sheet`: false over
- * the sea, where only the streaks are drawn, above the waves.
+ * The "Wind" layer, over any base mode: the air as a moving mass (FlowVeil),
+ * in the colours of the wind scale, gusts travelling through it and a calm
+ * behind the sails. `windStyle: 'sheet'` keeps the former flat Windy sheet and
+ * its streaks. The forecast hour comes from the meteo bar.
+ *
+ * `sheet`: false over the sea, where the flat style draws its streaks alone.
  */
 const WindLayer3D = ({ y = 0.05, sheet = true }) => {
-    // 'volume': the air coloured by the wind, a few streaks; 'sheet': the
-    // flat Windy sheet and its many streaks
     const style = configService.get('windStyle') || 'volume';
-    const volume = sheet && style === 'volume';
-    // The few streaks go with the volume style, over the sea as well
-    const streakCount = style === 'volume' ? VOLUME_STREAKS : PARTICLES;
+    const volume = style === 'volume';
+    const streakCount = volume ? 0 : PARTICLES;
+    const [airSheets] = useState(() => (getRenderProfile().id === 'pi' ? AIR_SHEETS_PI : AIR_SHEETS));
     const mapName = configService.get('windColorMap') || 'windy';
     const v = useSignalKPaths(PATHS);
     const position = v['navigation.position'];
-    const { heading } = useOwnTrack();
+    const { heading, step: ownStep } = useGroundMotion();
     const hour = useSyncExternalStore(subscribeForecast, getForecastHour, getForecastHour);
     const [field, setField] = useState(null);
     const { id: themeId } = useTheme();
@@ -212,27 +177,8 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
     useEffect(() => () => { particles.geo.dispose(); particles.material.dispose(); }, [particles]);
     // Air volume material
     const fieldTexture = useFieldTexture(volume ? field : null, hour);
-    const air = useMemo(() => new THREE.ShaderMaterial({
-        uniforms: {
-            uScale: { value: scale }, uTop: { value: 0 }, uTime: { value: 0 }, uMaxSpeed: { value: WIND_MAP_TOP },
-            uOpacity: { value: Number(configService.get('windOpacity')) || 0.7 }, uLength: { value: 600 }, uFlow: { value: 25 },
-            uMap: { value: null }, uField: { value: null }, uFieldHalf: { value: HALF_EXTENT_M }, uFieldRange: { value: 40 },
-        },
-        vertexShader: airVertex,
-        fragmentShader: airFragment,
-        transparent: true,
-        depthWrite: false,
-    }), [scale]);
     const airMap = useMemo(() => (mapName === 'windy' ? windyTexture() : colorMapTexture(mapName)), [mapName]);
-    useEffect(() => {
-        air.uniforms.uMap.value = airMap; // eslint-disable-line react-hooks/immutability
-        air.uniforms.uField.value = fieldTexture;
-    }, [air, airMap, fieldTexture]);
-    useEffect(() => () => { air.dispose(); airMap.dispose(); }, [air, airMap]);
-    // Fewer streaks over the air volume
-    useEffect(() => {
-        particles.geo.instanceCount = streakCount * TRAIL; // eslint-disable-line react-hooks/immutability
-    }, [particles, streakCount]);
+    useEffect(() => () => airMap.dispose(), [airMap]);
     const [markers, setMarkers] = useState([]);
     const labelClock = useRef(0);
 
@@ -253,15 +199,15 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
         if (field && Number.isFinite(lat)) boatRef.current = offsetM(field.origin, { latitude: lat, longitude: lon });
     }, [field, lat, lon]);
 
+    const windHere = useCallback(() => {
+        const { east, north } = boatRef.current;
+        return { ...sampleWind(field, east, north, hour), east, north };
+    }, [field, hour]);
+
     // Close to the boat the chart matters more than the colours: lighter sheet
     const sheetRef = useRef();
     useFrame(({ camera, size, clock, gl }, delta) => {
         if (!field) return;
-        if (volume) {
-            air.uniforms.uTime.value = clock.elapsedTime;
-            // World y of the layer's top: the sheet's height plus the air shown
-            air.uniforms.uTop.value = y + AIR_HEIGHT * scale;
-        }
         if (sheetRef.current) {
             const distM = camera.position.length() / scale;
             if (sheetRef.current) sheetRef.current.opacity = THREE.MathUtils.clamp(0.3 + (distM - 300) / 3000 * 0.3, 0.3, 0.6);
@@ -277,8 +223,8 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
         const pos = particles.geo.attributes.instanceStart.data.array;
         const col = particles.geo.attributes.instanceColorStart.data.array;
         const count = streakCount;
-        particles.state.forEach((p, k) => {
-            if (k >= count) return;
+        if (count) particles.state.forEach((p, k) => {
+
             p.age += dt;
             if (p.age > p.life || Math.abs(p.x) > radiusM || Math.abs(p.y) > radiusM) {
                 p.x = (Math.random() * 2 - 1) * radiusM;
@@ -322,8 +268,10 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
                 y = ny;
             }
         });
-        particles.geo.attributes.instanceStart.data.needsUpdate = true;
-        particles.geo.attributes.instanceColorStart.data.needsUpdate = true;
+        if (count) {
+            particles.geo.attributes.instanceStart.data.needsUpdate = true;
+            particles.geo.attributes.instanceColorStart.data.needsUpdate = true;
+        }
 
         // Wind markers, refreshed once a second on a lattice fixed to
         // the ground (they do not swim with the boat) and sized to the view
@@ -337,6 +285,10 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
         const cx = be + camLocal.x / scale;
         const cy = bn + camLocal.y / scale;
         const heightM = Math.max(5, camLocal.z / scale);
+        if (volume && heightM < MARKERS_FROM) {
+            setMarkers((prev) => (prev.length ? [] : prev));
+            return;
+        }
         const markerStep = THREE.MathUtils.clamp(Math.round(heightM * 3 / 10) * 10, 60, 4000);
         // Not too far: from the cockpit, 10 m up sits on the horizon beyond a
         // few hundred metres, and the arrows would pile up there
@@ -374,14 +326,17 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
         // North-up layer turned into the boat frame; local x east, y north
         <group rotation={[0, heading, 0]} position={[0, y, 0]}>
             <group ref={layerRef} rotation={[-Math.PI / 2, 0, 0]}>
-                {sheet && (
+                {sheet && !volume && (
                     <mesh position={[-be * scale, -bn * scale, 0]} renderOrder={1}>
                         <planeGeometry args={[size, size]} />
-                        {volume ? <primitive object={air} attach="material" />
-                            : <meshBasicMaterial ref={sheetRef} map={texture} transparent opacity={0.6} depthWrite={false} toneMapped={false} />}
+                        <meshBasicMaterial ref={sheetRef} map={texture} transparent opacity={0.6} depthWrite={false} toneMapped={false} />
                     </mesh>
                 )}
-                <primitive object={particles.object} />
+                {volume ? (
+                    <FlowVeil fieldTexture={fieldTexture} map={airMap} half={HALF_EXTENT_M} range={FIELD_RANGE} maxSpeed={WIND_MAP_TOP}
+                        sample={windHere} step={ownStep} sheets={airSheets} scale={scale} light={LIGHT[themeId] ?? LIGHT.dark}
+                        tint={themeId === 'day' ? 0.25 : 0.4} lee opacity={(Number(configService.get('windOpacity')) || 0.7) / 0.7} />
+                ) : <primitive object={particles.object} />}
                 <FlowMarkers items={markers} width={MARKER_WIDTH} screen={1} format={(kn) => String(Math.round(kn))} slackLabel="calm" maxLabels={6} />
             </group>
         </group>

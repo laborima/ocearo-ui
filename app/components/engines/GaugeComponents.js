@@ -8,6 +8,52 @@ const CSS_COLORS = {
   oGray: 'var(--color-oGray)',
 };
 
+/** Whether a sensor gives something to show */
+export const hasReading = (value) => value !== null && value !== undefined && value !== '' && value !== 'N/A'
+  && !(typeof value === 'number' && Number.isNaN(value));
+
+/**
+ * A titled group of gauges (elements with `label` and `value`): only the ones
+ * whose sensor answers, nothing at all when none does. The silent ones are
+ * named together in SilentSensors: a screen of N/A hides the readings.
+ */
+export const GaugeGroup = ({ title, icon, iconClass = 'text-oBlue', min = '11rem', children }) => {
+  const shown = React.Children.toArray(children).filter((gauge) => hasReading(gauge.props.value));
+  if (!shown.length) return null;
+  return (
+    <section>
+      {title && (
+        <h3 className="text-caption font-semibold text-hud-secondary mb-2 uppercase tracking-widest flex items-center">
+          {icon && <FontAwesomeIcon icon={icon} className={`mr-2 text-xs ${iconClass}`} />}
+          {title}
+        </h3>
+      )}
+      <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${min}, 100%), 1fr))` }}>{shown}</div>
+    </section>
+  );
+};
+
+/** @param {{ title: string, groups: Array<{ name?: string, gauges: React.ReactElement[] }> }} props */
+export const SilentSensors = ({ title, groups }) => {
+  const rows = groups.map(({ name, gauges }) => ({
+    name, labels: gauges.filter((gauge) => !hasReading(gauge.props.value)).map((gauge) => gauge.props.label),
+  })).filter((row) => row.labels.length);
+  if (!rows.length) return null;
+  return (
+    <div className="tesla-card">
+      <div className="text-caption font-semibold uppercase tracking-widest text-hud-secondary mb-2">{title}</div>
+      <ul className="space-y-1 text-caption text-hud-muted">
+        {rows.map((row) => (
+          <li key={row.name || row.labels[0]}>
+            {row.name && <span className="font-semibold text-hud-secondary">{row.name} · </span>}
+            {row.labels.join(', ')}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 /**
  * Circular gauge component for displaying numeric values with visual arc
  */

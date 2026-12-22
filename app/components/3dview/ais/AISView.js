@@ -7,7 +7,7 @@ import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import { useAIS, predictScenePosition } from './AISContext';
 import useColregs from '../../hooks/useColregs';
-import AISBoat, { AIS_MATERIALS } from './AISBoat';
+import AISBoat, { AIS_MATERIALS, aisTargetSceneLength } from './AISBoat';
 import useTheme from '../../theme/useTheme';
 import ColregMarkers from './ColregMarkers';
 
@@ -23,6 +23,12 @@ const _scratchEuler = new THREE.Euler();
 
 // Collision-risk targets drawn with their CPA geometry (closest first)
 const MAX_CPA_LINES = 5;
+// Names on the closest vessels
+const MAX_LABELS = 10;
+// Drawn at least this long, as a share of the distance to the camera: a yacht
+// half a mile away was a few pixels. Never more than MAX_GROWTH times its size
+const MIN_APPARENT = 0.03;
+const MAX_GROWTH = 5;
 // Exponential smoothing rate (1/s): ~95% of a position jump is absorbed in 0.75 s,
 // independent of the frame rate.
 const SMOOTHING_RATE = 4;
@@ -126,7 +132,7 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
         return heading ?? cog ?? 0;
     }, [skHeadingValues]);
 
-    useFrame((_, delta) => {
+    useFrame(({ camera }, delta) => {
         const alpha = 1 - Math.exp(-SMOOTHING_RATE * Math.min(delta, 0.5));
         const store = targetsRef.current;
         const motion = motionRef.current;
@@ -142,6 +148,8 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
             }
             boat.visible = true;
             updateBoatTransform(boat, data, alpha, motion, now);
+            const apparent = aisTargetSceneLength(data.length) / Math.max(1, boat.getWorldPosition(_scratchVec).distanceTo(camera.position));
+            boat.scale.setScalar(Math.min(MAX_GROWTH, Math.max(1, MIN_APPARENT / apparent)));
 
             // Colour by what the target means for us: red we must keep clear,
             // violet it must keep clear of us, orange near without risk,
@@ -195,14 +203,16 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
     }, [targetsRef]);
 
     // Render only the closest N vessels (list is already sorted by distance)
-    const boats = useMemo(() => vesselIds.slice(0, MAX_RENDERED_VESSELS).map(vessel => (
+    const boats = useMemo(() => vesselIds.slice(0, MAX_RENDERED_VESSELS).map((vessel, i) => (
         <AISBoat
             key={vessel.mmsi}
             ref={getBoatRef(vessel.mmsi)}
             boatData={vessel}
             onClick={handleBoatClick}
+            // A vessel on a collision course has its own tag (ColregMarkers)
+            label={i < MAX_LABELS && !['giveWay', 'yields'].includes(statuses[vessel.mmsi]) ? i : null}
         />
-    )), [vesselIds, handleBoatClick, getBoatRef]);
+    )), [vesselIds, handleBoatClick, getBoatRef, statuses]);
 
     // Model swaps (type/length update) remount the inner mesh: drop stale caches
     useEffect(() => { meshCache.current = {}; }, [vesselIds]);

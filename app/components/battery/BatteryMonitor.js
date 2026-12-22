@@ -4,7 +4,7 @@ import { useSignalKPaths } from '../hooks/useSignalK';
 import { estimateStateOfCharge, isBatteryCharging } from '../utils/BatteryUtils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faChargingStation, faMicrochip, faLeaf, faChartLine, faGaugeHigh, faQuestionCircle, faClock
+  faMicrochip, faLeaf, faChartLine, faGaugeHigh, faQuestionCircle, faClock
 } from '@fortawesome/free-solid-svg-icons';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -12,9 +12,12 @@ import RaspberryPiTab from './RaspberryPiTab';
 
 // Import extracted components
 import LineChart from '../charts/LineChart';
+import Sparkline from '../3dview/hud/Sparkline';
 import signalKService from '../services/SignalKService';
 
 
+// A sign on what flows: − drawn from the battery, + charging it
+const signed = (value, digits) => `${value < 0 ? '−' : value > 0 ? '+' : ''}${Math.abs(value).toFixed(digits)}`;
 const HISTORY_SAMPLES = 60;
 const emptyBatteryHistory = () => Array.from({ length: HISTORY_SAMPLES }, () => ({
   voltage: null, current: null, stateOfCharge: null, power: null, temperature: null, time: '',
@@ -52,7 +55,6 @@ const BatteryMonitor = () => {
     `electrical.batteries.${selectedBattery}.capacity.timeRemaining`,
     `electrical.batteries.${selectedBattery}.lifetimeDischarge`,
     `electrical.batteries.${selectedBattery}.lifetimeRecharge`,
-    'steering.autopilot.state',
     'navigation.lights'
   ], [selectedBattery]);
 
@@ -89,7 +91,6 @@ const BatteryMonitor = () => {
       timeRemaining: batteryValues[`electrical.batteries.${selectedBattery}.capacity.timeRemaining`],
       lifetimeDischarge: batteryValues[`electrical.batteries.${selectedBattery}.lifetimeDischarge`],
       lifetimeRecharge: batteryValues[`electrical.batteries.${selectedBattery}.lifetimeRecharge`],
-      autopilotState: batteryValues['steering.autopilot.state'] === 'auto',
       navigationLightsOn: batteryValues['navigation.lights'] || false,
     };
   }, [batteryValues, selectedBattery]);
@@ -226,6 +227,15 @@ const BatteryMonitor = () => {
   };
 
   const isCharging = isBatteryCharging(currentBatteryData.voltage);
+  const hasBattery = currentBatteryData.voltage > 0;
+  const charge = currentBatteryData.stateOfCharge;
+  const chargeColor = !hasBattery ? 'text-hud-muted' : charge < 20 ? 'text-oRed' : charge < 50 ? 'text-oYellow' : 'text-hud-main';
+  const chargeBar = charge < 20 ? 'bg-oRed' : charge < 50 ? 'bg-oYellow' : 'bg-oGreen';
+  // As the server gives it, else the energy left (nominal capacity in J x state
+  // of charge) over the power drawn; null when neither can be told
+  const draw = currentBatteryData.voltage * Math.abs(currentBatteryData.current);
+  const hoursLeft = currentBatteryData.timeRemaining ? currentBatteryData.timeRemaining / 3600
+    : currentBatteryData.nominalCapacity > 0 && draw > 0 ? currentBatteryData.nominalCapacity * charge / 100 / draw / 3600 : null;
 
   return (
     <div className="flex flex-col h-full bg-rightPaneBg overflow-hidden">
@@ -347,98 +357,58 @@ const BatteryMonitor = () => {
                 )}
               </AnimatePresence>
               
-              <div className="flex-1 flex flex-col space-y-4">
-                <div className="relative tesla-card ">
-                  <div className="mb-6 flex justify-between items-center">
-                    <span className="text-hud-secondary text-caption font-semibold uppercase tracking-[0.2em] opacity-60">{t('battery.gridNodeStatus')}</span>
-                    <div className={`px-3 py-1 rounded-sm text-caption font-semibold uppercase tracking-widest shadow-soft ${isCharging ? 'bg-oGreen/10 text-oGreen border border-oGreen/20 animate-soft-pulse' : 'bg-oRed/10 text-oRed border border-oRed/20'}`}>
-                      {isCharging ? t('battery.systemInflow') : t('battery.systemOutflow')}
-                    </div>
-                  </div>
-                  
-                  <div className="h-24 relative mt-8 flex flex-col justify-between">
-                    <div className="h-2 bg-hud-elevated relative rounded-full overflow-hidden shadow-inner">
-                      <div className="absolute inset-0 bg-gradient-to-r from-oRed/10 via-oYellow/10 to-oGreen/10 opacity-30"></div>
-                      
-                      <div 
-                        className={`h-full transition-all duration-1000 ${isCharging ? 'bg-gradient-to-r from-oGreen/60 to-oGreen shadow-[0_0_12px_var(--color-oGreen)]' : 'bg-gradient-to-r from-oRed/60 via-oYellow/60 to-oGreen/60 shadow-[0_0_12px_var(--color-oGreen)]'}`}
-                        style={{width: `${currentBatteryData.stateOfCharge}%`}}
-                      />
-                    </div>
-                    {/* Floating indicator */}
-                    <div 
-                      className="absolute top-0 flex flex-col items-center transition-all duration-1000" 
-                      style={{left: `clamp(10%, ${currentBatteryData.stateOfCharge}%, 90%)`, transform: 'translateX(-50%)', top: '-12px'}}
-                    >
-                      <div className="w-1 h-6 bg-hud-main shadow-[0_0_15px_var(--hud-text-main)] shadow-opacity-80 rounded-full"></div>
-                      <div className="mt-8 text-value font-semibold text-hud-main gliding-value tracking-tight">{currentBatteryData.stateOfCharge.toFixed(0)}%</div>
-                    </div>
-                    
-                    <div className="flex justify-center sm:justify-between items-center mt-14 text-caption font-semibold uppercase tracking-[0.2em]">
-                      <div className="hidden sm:block text-oRed opacity-40">{t('battery.criticalNode')}</div>
-                      <div className="text-hud-main bg-hud-elevated px-4 py-1.5 rounded-sm flex items-center shadow-soft border border-hud">
-                        <FontAwesomeIcon icon={isCharging ? faChargingStation : faClock} className="mr-3 text-xs text-oBlue opacity-60" />
-                        <span className="gliding-value opacity-80 tracking-widest">
-                          {isCharging 
-                            ? t('battery.acquiringFullCharge') 
-                            : currentBatteryData.timeRemaining 
-                              ? t('battery.depletionIn', { hours: (currentBatteryData.timeRemaining / 3600).toFixed(1) }) 
-                              // Energy left (nominal capacity in J × state of charge) over the power drawn
-                              : (currentBatteryData.nominalCapacity > 0 && currentBatteryData.voltage > 0 && Math.abs(currentBatteryData.current) > 0)
-                                ? t('battery.endurance', { hours: ((currentBatteryData.nominalCapacity * currentBatteryData.stateOfCharge / 100)
-                                    / (currentBatteryData.voltage * Math.abs(currentBatteryData.current)) / 3600).toFixed(1) })
-                                : t('common.na')}
-                        </span>
+              <div className="space-y-4">
+                <div className="tesla-card">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <div className="text-caption font-semibold uppercase tracking-widest text-hud-secondary">{t('battery.gridNodeStatus')}</div>
+                      <div className={`mt-1 text-hero font-medium tabular-nums ${chargeColor}`}>
+                        {hasBattery ? currentBatteryData.stateOfCharge.toFixed(0) : '--'}
+                        <span className="text-value text-hud-secondary ml-1">%</span>
                       </div>
-                      <div className="hidden sm:block text-oGreen opacity-40">{t('battery.nominalGrid')}</div>
                     </div>
+                    {hasBattery && (
+                      <div className="text-right">
+                        <span className={`inline-block px-3 py-1 rounded-full text-caption font-semibold ${isCharging ? 'bg-oGreen/15 text-oGreen' : 'bg-hud-elevated text-hud-secondary'}`}>
+                          {isCharging ? t('battery.systemInflow') : t('battery.systemOutflow')}
+                        </span>
+                        {hoursLeft !== null && !isCharging && (
+                          <div className="mt-3">
+                            <div className="text-caption text-hud-muted">{t('battery.autonomy')}</div>
+                            <div className="text-value font-semibold tabular-nums text-hud-main">{hoursLeft < 48 ? `${hoursLeft.toFixed(1)} h` : `${Math.round(hoursLeft / 24)} d`}</div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {/* The two ends that matter: under 20 % critical, under 50 % low */}
+                  <div className="relative mt-4 h-3 rounded-full bg-hud-elevated overflow-hidden" role="progressbar"
+                    aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(currentBatteryData.stateOfCharge)} aria-label={t('battery.gridNodeStatus')}>
+                    <div className={`h-full rounded-full transition-all duration-1000 ${chargeBar}`} style={{ width: `${currentBatteryData.stateOfCharge}%` }} />
+                    {[20, 50].map((at) => <span key={at} className="absolute inset-y-0 w-px bg-hud-track" style={{ left: `${at}%` }} />)}
+                  </div>
+                  <div className="relative mt-1 h-4 text-caption tabular-nums text-hud-muted">
+                    {[20, 50].map((at) => <span key={at} className="absolute -translate-x-1/2" style={{ left: `${at}%` }}>{at} %</span>)}
                   </div>
                 </div>
 
-                <div className="tesla-card flex-1 ">
-                  <div className="text-hud-secondary text-caption font-semibold uppercase tracking-[0.2em] mb-8 flex items-center opacity-60">
-                    <div className="w-1.5 h-1.5 rounded-full bg-oBlue mr-3" />
-                    {t('battery.loadDistribution')}
-                  </div>
-                  
-                  <div className="space-y-6">
-                    {[
-                      { id: 'autopilot', icon: faMicrochip, label: t('battery.autopilotNode'), color: 'bg-oBlue', value: currentBatteryData.autopilotState ? (Math.abs(currentBatteryData.current) * 0.4) : 0, state: currentBatteryData.autopilotState },
-                      { id: 'telemetry', icon: faGaugeHigh, label: t('battery.telemetryArray'), color: 'bg-oGreen', value: (Math.abs(currentBatteryData.current) * 0.3), state: true }
-                    ].map((load, idx) => (
-                      <div key={idx} className="tesla-hover p-2 rounded-sm transition-all group">
-                        <div className="flex justify-between items-center mb-3">
-                          <div className="flex items-center">
-                            <FontAwesomeIcon icon={load.icon} className="text-hud-muted mr-3 text-xs opacity-50 group-hover:opacity-100 transition-opacity" />
-                            <span className="text-hud-main text-caption font-semibold uppercase tracking-widest">{load.label}</span>
-                            {load.id === 'autopilot' && load.state && (
-                              <span className="ml-3 px-2 py-0.5 bg-oGreen/10 text-oGreen text-caption font-semibold uppercase rounded-sm animate-soft-pulse border border-oGreen/20">Sync</span>
-                            )}
-                          </div>
-                          <div className="text-caption text-hud-main font-semibold gliding-value tracking-tighter">{load.value.toFixed(1)}%</div>
-                        </div>
-                        <div className="h-1 bg-hud-elevated rounded-full overflow-hidden shadow-inner">
-                          <div 
-                            className={`h-full ${load.color} gliding-value opacity-60 group-hover:opacity-100 transition-all duration-700`} 
-                            style={{width: `${Math.min(100, load.value * 2.5)}%`}}
-                          ></div>
-                        </div>
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+                  {[
+                    { key: 'voltage', label: t('battery.voltageNode'), value: currentBatteryData.voltage.toFixed(1), unit: 'V', color: 'var(--color-oBlue)' },
+                    { key: 'current', label: t('battery.amperageLoad'), value: signed(currentBatteryData.current, 1), unit: 'A', color: 'var(--color-oYellow)' },
+                    { key: 'power', label: t('battery.gridOutput'), value: signed(currentBatteryData.voltage * currentBatteryData.current, 0), unit: 'W', color: 'var(--color-oGreen)' },
+                  ].map((stat) => (
+                    <div key={stat.key} className="tesla-card">
+                      <div className="text-caption font-semibold uppercase tracking-widest text-hud-secondary">{stat.label}</div>
+                      <div className="mt-1 text-value font-semibold tabular-nums text-hud-main">
+                        {hasBattery ? stat.value : '--'}<span className="text-label text-hud-secondary ml-1">{stat.unit}</span>
                       </div>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-4 mt-10">
-                    {[
-                      { label: t('battery.voltageNode'), value: `${currentBatteryData.voltage.toFixed(1)}V`, color: 'text-oBlue' },
-                      { label: t('battery.amperageLoad'), value: `${currentBatteryData.current.toFixed(1)}A`, color: 'text-oYellow' },
-                      { label: t('battery.gridOutput'), value: `${(currentBatteryData.voltage * currentBatteryData.current).toFixed(0)}W`, color: 'text-hud-main' }
-                    ].map((stat, idx) => (
-                      <div key={idx} className="bg-hud-elevated p-4 rounded-sm tesla-hover text-center border border-hud">
-                        <div className="text-caption text-hud-muted uppercase font-semibold tracking-widest mb-2 opacity-60">{stat.label}</div>
-                        <div className={`text-value font-semibold gliding-value tracking-tight ${stat.color}`}>{stat.value}</div>
+                      <div className="mt-3">
+                        <Sparkline fluid endDot height={44} color={stat.color} values={batteryHistory.map((sample) => sample[stat.key])} />
                       </div>
-                    ))}
-                  </div>
+                      <div className="mt-1 text-caption text-hud-muted">{t('battery.lastMinute')}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </motion.div>

@@ -225,9 +225,6 @@
     "depletionIn": "TYHJENEMINEN {{hours}}T KULUTTUA",
     "endurance": "KESTÄVYYS: {{hours}}T",
     "nominalGrid": "NIMELLINEN VERKKO",
-    "loadDistribution": "Kuormanjakoanalyysi",
-    "autopilotNode": "Autopilottisolmu",
-    "telemetryArray": "Telemetria-array",
     "voltageNode": "Jännitesolmu",
     "amperageLoad": "Virtakuorma",
     "gridOutput": "Verkon ulostulo",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Isäntäkoneen tiedot eivät saatavilla",
     "rpiThrottlingHeat": "Kuristus päällä — SoC ylikuumentunut",
     "rpiThrottlingPower": "Kuristus päällä — alijännite, tarkista virtalähde",
-    "rpiThrottlingPast": "Kuristettu käynnistyksen jälkeen — lämpö tai virtalähde"
+    "rpiThrottlingPast": "Kuristettu käynnistyksen jälkeen — lämpö tai virtalähde",
+    "autonomy": "Jäljellä oleva aika",
+    "lastMinute": "Viimeinen minuutti"
   },
   "autopilot": {
     "apparentWindAngle": "Näennäinen tuulikulma",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Ohjaimen asetusten tallennus epäonnistui: {{message}}",
     "providerMissing": "Signal K -palvelimelle ei ole asennettu autopilotin tarjoajaa — näkymä on vain luku -tilassa.",
     "providerMissingButDetected": "Autopilotti havaittu NMEA2000-väylällä, mutta Signal K -palvelimella ei ole tarjoajaa — ohjaimet poistettu käytöstä.",
-    "noDeviceRegistered": "Autopilotin API vastaa, mutta laitetta ei ole rekisteröity — tarkista tarjoajalaajennuksen asetukset."
+    "noDeviceRegistered": "Autopilotin API vastaa, mutta laitetta ei ole rekisteröity — tarkista tarjoajalaajennuksen asetukset.",
+    "names": {
+      "auto": "auto",
+      "compass": "kompassi",
+      "wind": "tuuli",
+      "truewind": "tosituuli",
+      "windtrue": "tosituuli",
+      "gps": "GPS",
+      "route": "reitti",
+      "dodge": "väistö",
+      "enabled": "päällä",
+      "disabled": "pois",
+      "standby": "valmius",
+      "offline": "ei yhteyttä",
+      "track": "reitti",
+      "nodrift": "ei sortumaa"
+    }
   },
   "debug": {
     "systemDebug": "Järjestelmän virheenkorjaus",
@@ -512,7 +527,8 @@
     "distance": "Etäs.",
     "bearing": "Suunt.",
     "compassHeading": "Kompassi",
-    "signalLossHeading": "Ei suuntasignaalia"
+    "signalLossHeading": "Ei suuntasignaalia",
+    "autoRange": "Automaattinen alue"
   },
   "logbook": {
     "logbookEntries": "Lokikirjan merkinnät",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Kuittaa",
     "alarmSilenced": "Hiljennetty",
     "alarmAcknowledged": "Kuitattu",
-    "internalDebugTelemetry": "Sisäiset diagnostiikkatiedot"
+    "internalDebugTelemetry": "Sisäiset diagnostiikkatiedot",
+    "silentSensors": "Anturit ilman tietoja",
+    "noEngineData": "Signal K ei lähetä moottoritietoja"
   },
   "fuelLog": {
     "logFuelRefill": "Rekisteröi tankkaus",
@@ -935,5 +953,19 @@
     "disconnect": "Katkaise yhteys",
     "lastSync": "Viimeisin synkronointi: {{date}}",
     "server": "Bomea-palvelin"
+  },
+  "globe": {
+    "open": "Näytä maapallo",
+    "boat": "Takaisin veneeseen",
+    "zoomIn": "Lähennä",
+    "zoomOut": "Loitonna",
+    "height": "Korkeus",
+    "wind": "Tuuli",
+    "rain": "Sade",
+    "voyages": "Purjehdukset",
+    "noForecast": "Ei ennustetta"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min"
   }
 }

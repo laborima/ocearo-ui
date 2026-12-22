@@ -12,6 +12,7 @@ import ThreeDBoatThanksIndicator from './ThreeDBoatThanksIndicator';
 import SceneScaleControl, { DEFAULT_SCENE_SCALE } from './hud/SceneScaleControl';
 import PanelSwitcher, { useHudPanels } from './hud/PanelSwitcher';
 import ViewButtons from './hud/ViewButtons';
+import GlobeHud, { GlobeZoom, useGlobeActive, useGlobeLayers } from './hud/GlobeHud';
 
 // Heavy 3D components loaded dynamically
 const ThreeDBoatView = dynamic(() => import('./ThreeDBoatView'), { ssr: false });
@@ -83,6 +84,8 @@ const FrameLimiter = ({ fps }) => {
 
 // The full-screen corner cards, in the order a tap goes through them
 const HUD_PANELS = { depth: DepthPanel, wind: WindPanel, speed: SpeedPanel, tide: TidePanel };
+// A HUD block: taps reach it, though its containers let them through
+const SOLID = 'pointer-events-auto';
 const HUD_PANEL_DEFAULTS = { left: 'depth', right: 'tide' };
 
 const ThreeDMainView = ({ active = true, fullscreen = false }) => {
@@ -115,12 +118,10 @@ const ThreeDMainView = ({ active = true, fullscreen = false }) => {
     const rich = fullscreen && !classic && roomy;
     // Phone on its side: the HUD values fill the left edge down to the bar
     const short = useMediaQuery('(max-height: 500px)');
-    // Phone held upright
-    const narrow = useMediaQuery('(max-width: 639px)');
-    // Phones and the split view: the bottom panels stack in one column, so
-    // they can never overlap one another
-    const compact = !rich && !classic;
-    const showAdvice = !states.anchorWatch && !states.parkingMode && !states.moored && !replaying;
+    // Zoomed out to the chart and the Earth
+    const globe = useGlobeActive();
+    const globeLayers = useGlobeLayers();
+    const showAdvice = !globe && !states.anchorWatch && !states.parkingMode && !states.moored && !replaying;
 
     // Get configuration directly using the configService
     useEffect(() => {
@@ -128,154 +129,149 @@ const ThreeDMainView = ({ active = true, fullscreen = false }) => {
         setShowAttitudeIndicator(config.showAttitudeIndicator !== false);
     }, []);
 
-    // The 3D chart is light by day only (the dark and night themes draw a dark
-    // chart): flip the HUD overlay text to the light-theme palette then
-    const isLightScene = theme === 'day' && states.oceanMode === 'depth';
+    // The 3D chart and the sea are light by day only (the dark and night themes
+    // draw them dark): flip the HUD overlay text to the light-theme palette then
+    const isLightScene = theme === 'day' && (states.oceanMode === 'depth' || states.oceanMode === 'water');
+    // Over the Earth and the black of space the text is white in every theme
+    const sceneTone = globe && theme === 'day' ? 'space' : isLightScene ? 'light' : theme === 'dark' ? 'dark' : undefined;
+
+    // Upright phone and split view: a column too narrow for anything to sit
+    // beside anything else
+    const stacked = !rich && !classic && !short;
+    const hasLegend = !states.parkingMode && !globe;
+    const [legendOpen, setLegendOpen] = useState(() => configService.get('sceneLegendOpen') === true);
+    const toggleLegend = () => {
+        configService.set('sceneLegendOpen', !legendOpen);
+        setLegendOpen(!legendOpen);
+    };
+    // A narrow column shows the vessel's card or the legend instead of the gauges
+    const coveredCorners = stacked && (selection || (hasLegend && legendOpen));
+    const card = selection && <InfoPanel content={selection} onClose={() => setSelection(null)} />;
+    const showMeteo = globe ? globeLayers.wind || globeLayers.rain : states.showWind || states.showCurrent;
+
+    // What we must do first, then the forecast hour and its legends
+    const notices = (
+        <div className={`flex flex-col items-center gap-2 min-w-0 ${stacked ? 'shrink-0' : 'flex-1'}`}>
+            {/* We must keep clear: unmistakable banner (the hull turns the same colour) */}
+            {!replaying && <div className={`empty:hidden max-w-full ${SOLID}`} data-hud-solid><GiveWayBanner /></div>}
+            {showMeteo && (
+                <div data-hud-solid className={`w-full max-w-[30rem] ${SOLID}`}>
+                    <MeteoBar compact={short || stacked} wind={globe ? !!globeLayers.wind : !!states.showWind} current={!globe && !!states.showCurrent} />
+                </div>
+            )}
+        </div>
+    );
+
+    // Globe, replay, harbour or course advice: bottom centre
+    const messages = (
+        <>
+            {globe && <GlobeHud />}
+            <div className="empty:hidden shrink-0 max-w-full"><ReplayBar /></div>
+            {states.parkingMode && <div className={`empty:hidden shrink-0 max-w-full ${rich || classic ? '' : 'tesla-card !p-3 !rounded-2xl'}`}><ParkingPanel /></div>}
+            {showAdvice && <div className="empty:hidden shrink-0 max-w-full"><AdvicePanel /></div>}
+            {classic && !states.anchorWatch && <ThreeDBoatRudderIndicator />}
+        </>
+    );
+
+    const gauges = {
+        depth: <div className={SOLID} data-hud-solid><ThreeDBoatSeaLevelIndicator /></div>,
+        tide: <div className={SOLID} data-hud-solid><ThreeDBoatTideLevelIndicator /></div>,
+    };
+    // One card per corner, changed with a tap (depth, wind, speed, tide), or
+    // the vertical gauges where these cards have no room
+    const panel = (side) => (
+        <div className={SOLID} data-hud-solid>
+            <PanelSwitcher side={side} panels={HUD_PANELS} defaults={HUD_PANEL_DEFAULTS} shown={hudPanels} onChange={setHudPanel} />
+        </div>
+    );
+    const corners = rich ? { left: panel('left'), right: panel('right') } : { left: gauges.depth, right: gauges.tide };
 
     return (
-        <div className="w-full h-full relative overflow-hidden" data-scene={isLightScene ? 'light' : undefined}>
+        <div className="w-full h-full relative overflow-hidden" data-scene={sceneTone} data-globe={globe || undefined}>
 
-            {/* Above the HUD (z-30): its menus (layers, APPS) open over the values,
-                the give-way banner and the vessel card */}
-            <div className="absolute top-2 left-2 right-2 z-40 flex items-center justify-between" data-hud-solid>
-                <ThreeDBoatToolbar />
-                {/* Phones: the toolbar takes the whole width */}
-                <div className="hidden sm:flex items-center space-x-4 min-w-0 shrink-0">
-                    {/* Split view: only the time, sun and UV need the full width */}
-                    <SkyClock compact={!fullscreen} />
-                    <ThreeDBoatThanksIndicator />
+            {/* The HUD is one flow, not a pile of absolute boxes: every block takes
+                its own room, so none can cover another whatever the screen size,
+                the layers on and the length of a translation. The containers let
+                the taps through to the scene; `data-hud-solid` marks what the
+                labels of the scene must keep clear of. */}
+            <div className="absolute inset-0 z-20 flex flex-col gap-1 p-2 pointer-events-none">
+                {/* Above the rest: its menus (layers) open over the values */}
+                <div className={`relative z-40 flex items-center justify-between shrink-0 ${SOLID}`} data-hud-solid>
+                    <ThreeDBoatToolbar />
+                    {/* Phones: the toolbar takes the whole width */}
+                    <div className="hidden sm:flex items-center space-x-4 min-w-0 shrink-0">
+                        {/* Split view: only the time, sun and UV need the full width */}
+                        <SkyClock compact={!fullscreen} />
+                        <ThreeDBoatThanksIndicator />
+                    </div>
                 </div>
-            </div>
 
-            <div className="absolute top-14 right-2 z-30 hidden sm:flex flex-col items-end gap-2" data-hud-solid>
-                <SceneScaleControl value={sceneScale} onChange={changeSceneScale} />
-                <ViewButtons canPlace={!states.parkingMode && !states.anchorWatch} />
-            </div>
+                {/* Upright phone and split view: the notices have a row of their own */}
+                {stacked && notices}
 
-            <div className="absolute top-14 left-2 z-30" data-hud-solid>
-                {!states.anchorWatch && <ThreeDBoatSpeedIndicator />}
-                {states.anchorWatch && <ThreeDBoatPositionDateIndicator/> }
-                {/* Depth lives in its gauge (split view) or its panel (full screen) */}
-                {/* Split view: three values, so the depth gauge below stays clear */}
-                {!classic && <ModeHud omitDepth maxItems={rich ? 4 : 3} />}
-                {/* What the ribbons and colours of the scene mean */}
-                {!states.parkingMode && <div className="mt-2"><SceneLegend /></div>}
-            </div>
-
-            {/* Attitude indicator - top right, below toolbar row */}
-            {classic && showAttitudeIndicator && (
-                <div className="absolute top-14 right-2 z-20">
-                    <ThreeDBoatAttitudeIndicator />
-                </div>
-            )}
-
-            {/* Tapped vessel: top right in full screen (classic: under the speed) */}
-            {selection && !compact && (
-                <div data-hud-solid className={`hud-stack absolute z-30 w-96 max-h-[calc(100%-5rem)] flex flex-col ${classic ? 'top-28 left-2' : 'top-14 right-3'}`}>
-                    <InfoPanel content={selection} onClose={() => setSelection(null)} />
-                </div>
-            )}
-
-            {/* One card per corner, changed with a tap: depth, wind, speed, tide */}
-            {rich && (
-                <div className="absolute left-3 bottom-3 z-20" data-hud-solid>
-                    <PanelSwitcher side="left" panels={HUD_PANELS} defaults={HUD_PANEL_DEFAULTS} shown={hudPanels} onChange={setHudPanel} />
-                </div>
-            )}
-            {rich && (
-                <div className="absolute right-3 bottom-3 z-20" data-hud-solid>
-                    <PanelSwitcher side="right" panels={HUD_PANELS} defaults={HUD_PANEL_DEFAULTS} shown={hudPanels} onChange={setHudPanel} />
-                </div>
-            )}
-
-            {/* We must keep clear: unmistakable banner (the hull turns the same colour) */}
-            {!replaying && (
-                // Phones: on the right, the HUD values fill the left edge
-                <div data-hud-solid className="absolute right-2 top-14 z-30 max-w-[calc(100%-10rem)] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 sm:max-w-[calc(100%-12rem)]">
-                    <GiveWayBanner />
-                </div>
-            )}
-
-            {/* Forecast hour and the wind / current legends */}
-            {(states.showWind || states.showCurrent) && (
-                // A phone held upright: beside the values column, compact
-                <div data-hud-solid className={`absolute top-14 z-30 ${narrow ? 'left-36 right-2' : 'left-1/2 -translate-x-1/2 w-[30rem] max-w-[calc(100%-12rem)]'}`}>
-                    <MeteoBar compact={short || narrow} wind={!!states.showWind} current={!!states.showCurrent} />
-                </div>
-            )}
-
-            {compact ? (
-                // One column from the bottom, between the depth and tide gauges:
-                // tapped vessel, replay / harbour / advice. On its side the
-                // phone keeps it on the right, clear of the HUD values, left
-                // of the two gauges.
-                <div data-hud-solid className={`hud-stack absolute bottom-2 z-30 flex flex-col gap-2 min-h-0 max-h-[calc(100%-4.5rem)] pointer-events-none [&>*]:pointer-events-auto
-                    ${short ? 'right-40 w-[min(24rem,calc(100%-21rem))]' : 'left-16 right-16 sm:left-auto sm:w-[26rem]'}`}>
-                    {selection && (
-                        <div className="min-h-0 flex flex-col">
-                            <InfoPanel content={selection} onClose={() => setSelection(null)} />
+                <div className="flex-1 min-h-0 flex gap-3">
+                    <div className="flex flex-col min-h-0 max-h-full shrink-0 overflow-hidden">
+                        <div className={SOLID} data-hud-solid>
+                            {states.anchorWatch ? <ThreeDBoatPositionDateIndicator /> : <ThreeDBoatSpeedIndicator />}
+                            {!classic && <ModeHud omitDepth maxItems={rich ? 4 : 3} />}
                         </div>
-                    )}
-                    {/* On its side the phone has room for the card alone: the
-                        rest comes back when it is closed (the banner stays) */}
-                    {!(short && selection) && (
-                        <>
-                            <div className="empty:hidden shrink-0 flex justify-center"><ReplayBar /></div>
-                            {states.parkingMode && <div className="empty:hidden shrink-0 tesla-card !p-3 !rounded-2xl"><ParkingPanel /></div>}
-                            {showAdvice && <div className="empty:hidden shrink-0 [&>*]:max-w-none"><AdvicePanel /></div>}
-                        </>
-                    )}
-                </div>
-            ) : (
-                <>
-                    {/* Voyage replay controls */}
-                    <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-30 max-w-[calc(100%-1rem)]">
-                        <ReplayBar />
+                        {hasLegend && !(stacked && legendOpen) && (
+                            <div className={`mt-2 min-h-0 flex flex-col items-start ${SOLID}`} data-hud-solid>
+                                <SceneLegend open={legendOpen} onToggle={toggleLegend} />
+                            </div>
+                        )}
                     </div>
 
-                    {/* Harbour: berth type, guidance */}
-                    {states.parkingMode && (
-                        <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-20 max-w-[calc(100%-9rem)]">
-                            <ParkingPanel />
+                    <div className="flex-1 min-w-0 min-h-0 flex flex-col">
+                        <div className="flex-1 min-h-0 flex justify-end items-start gap-3">
+                            {!stacked && notices}
+                            {/* Tapped vessel: beside the view buttons */}
+                            {selection && !stacked && !short && (
+                                <div data-hud-solid className={`hud-stack w-96 min-w-0 max-h-full flex flex-col ${SOLID}`}>{card}</div>
+                            )}
+                            {classic && showAttitudeIndicator && <div className={SOLID} data-hud-solid><ThreeDBoatAttitudeIndicator /></div>}
+                            {/* Phones: no room over the boat, but the globe needs its way back */}
+                            <div className={`shrink-0 max-h-full overflow-hidden gap-2 ${short ? 'flex-row-reverse items-start' : 'flex-col items-end'} ${globe ? 'flex' : 'hidden sm:flex'} ${SOLID}`} data-hud-solid>
+                                {globe ? <GlobeZoom /> : <SceneScaleControl value={sceneScale} onChange={changeSceneScale} />}
+                                <ViewButtons row={short} canPlace={!states.parkingMode && !states.anchorWatch} />
+                            </div>
                         </div>
-                    )}
+                        {/* Phone on its side: the values fill the left edge, the
+                            rest of the bottom belongs to the messages and gauges */}
+                        {short && (
+                            <div className="shrink-0 flex items-end justify-end gap-2">
+                                <div data-hud-solid className={`hud-stack flex-1 min-w-0 flex flex-col items-center gap-2 max-h-[11rem] ${SOLID}`}>
+                                    {selection ? card : messages}
+                                </div>
+                                {gauges.depth}
+                                {gauges.tide}
+                            </div>
+                        )}
+                    </div>
+                </div>
 
-                    {/* Course advice (avoidance / VMG) in the boat view */}
-                    {showAdvice && (
-                        // Between the two corner cards in full screen (they are 17 and 19 rem wide)
-                        <div data-hud-solid className={`hud-stack absolute left-1/2 -translate-x-1/2 z-20 ${classic ? 'bottom-24 max-w-[calc(100%-9rem)]' : 'bottom-3 max-w-[calc(100%-41rem)]'}`}>
-                            <AdvicePanel />
+                {!short && (
+                    // `@container`: the messages sit between the two corners where the
+                    // pane is wide enough, under them otherwise
+                    <div className="shrink-0 max-h-[60%] min-h-0 flex flex-col gap-2 @container">
+                        {stacked && (selection || (hasLegend && legendOpen)) && (
+                            <div data-hud-solid className={`hud-stack min-h-0 flex flex-col ${SOLID}`}>
+                                {selection ? card : <SceneLegend wide open onToggle={toggleLegend} />}
+                            </div>
+                        )}
+                        <div className="shrink-0 flex flex-wrap items-end justify-between gap-2">
+                            {!coveredCorners && corners.left}
+                            <div data-hud-solid className={`hud-stack order-last w-full flex flex-col items-center gap-2 ${coveredCorners ? '' : '@[30rem]:order-none @[30rem]:w-0 @[30rem]:flex-1'} min-w-0 ${SOLID}`}>
+                                {messages}
+                            </div>
+                            {!coveredCorners && corners.right}
                         </div>
-                    )}
-                </>
-            )}
-
-            {/* The vertical depth and tide gauges: classic HUD, and wherever the
-                full-screen depth / wind / tide cards have no room (phones, split
-                view). On its side the phone has the HUD values down the left
-                edge: both gauges then stand side by side at the bottom right. */}
-            {(classic || compact) && (short && !classic ? (
-                <div className="absolute right-2 bottom-2 z-20 flex items-end" data-hud-solid>
-                    <ThreeDBoatSeaLevelIndicator />
-                    <ThreeDBoatTideLevelIndicator />
-                </div>
-            ) : (
-                <>
-                    <div className="absolute left-2 bottom-2 z-20 flex flex-col items-center" data-hud-solid>
-                        <ThreeDBoatSeaLevelIndicator />
                     </div>
-                    <div className="absolute right-2 bottom-2 z-20 flex flex-col items-center" data-hud-solid>
-                        <ThreeDBoatTideLevelIndicator />
-                    </div>
-                </>
-            ))}
+                )}
+            </div>
 
-            {/* Rudder Angle / Heel Indicator (bottom-center slider) */}
-            {classic && !states.anchorWatch && (
-                <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 z-10">
-                    <ThreeDBoatRudderIndicator />
-                </div>
-            )}
+            {/* Under the values (z-20 and above), over the canvas */}
+            <div className="hud-scrim absolute inset-0 z-10 pointer-events-none" />
 
             {/* 3D Canvas — always visible; chart/meteo rendered as 3D planes inside the scene */}
             <div className="absolute left-1/2 transform -translate-x-1/2 w-full h-full">

@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleInfo, faXmark } from '@fortawesome/free-solid-svg-icons';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
 import { tensionToColor } from '../sail/SailTrimUtils';
 
 // The load colours of the sheets, vang and backstay (eased, medium, hard on)
@@ -94,17 +93,13 @@ export const LegendList = ({ className = 'gap-1 text-caption' }) => {
 };
 
 /**
- * Legend of the 3D scene: what each ribbon, band and colour means. Closed
- * by default (a small "Legend" chip); remembers whether it was left open.
+ * Legend of the 3D scene: what each ribbon, band and colour means. A small
+ * "Legend" chip while closed; open, it scrolls inside the room it is given.
+ *
+ * @param {{ open: boolean, onToggle: () => void, wide?: boolean }} props  wide: the width of its slot
  */
-const SceneLegend = () => {
+const SceneLegend = ({ open, onToggle: toggle, wide = false }) => {
     const { t } = useTranslation();
-    const [open, setOpen] = useState(() => configService.get('sceneLegendOpen') === true);
-
-    const toggle = () => {
-        configService.set('sceneLegendOpen', !open);
-        setOpen(!open);
-    };
 
     if (!open) {
         return (
@@ -117,10 +112,10 @@ const SceneLegend = () => {
     }
 
     return (
-        <div className="relative z-40 px-3 py-2 max-w-[19rem] max-h-[45vh] overflow-y-auto select-none rounded-2xl bg-hud-bg/90 backdrop-blur shadow-soft">
+        <div className={`tesla-card !px-3 !py-2 min-h-0 max-h-full overflow-y-auto select-none !rounded-2xl ${wide ? 'w-full' : 'max-w-[19rem]'}`}>
             <div className="flex items-center justify-between mb-1">
                 <span className="text-caption font-semibold uppercase tracking-widest text-hud-muted">{t('legend.title')}</span>
-                <button type="button" onClick={toggle} aria-label={t('common.close')} className="text-hud-muted hover:text-hud-main px-1">
+                <button type="button" onClick={toggle} aria-label={t('common.close')} className="w-11 h-11 -mr-2 -my-1 flex items-center justify-center text-hud-muted hover:text-hud-main">
                     <FontAwesomeIcon icon={faXmark} />
                 </button>
             </div>

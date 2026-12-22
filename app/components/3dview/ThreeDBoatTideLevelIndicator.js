@@ -52,12 +52,10 @@ const ThreeDBoatTideLevelIndicator = () => {
   useEffect(() => {
     const updateMaxHeight = () => {
       const vh = window.innerHeight;
-      // For smaller screens (< 640px height), use 25% of viewport height
-      // For larger screens, use 35% of viewport height
-      // Both capped at 240px (original h-60 equivalent)
+      // A short bar, so that the gauges stay under the compass
       const newHeight = vh < 640 
-        ? Math.min(vh * 0.25, 240)
-        : Math.min(vh * 0.35, 240);
+        ? Math.min(vh * 0.2, 240)
+        : Math.min(vh * 0.13, 180);
       setMaxHeight(newHeight);
     };
 
@@ -115,21 +113,21 @@ const ThreeDBoatTideLevelIndicator = () => {
                             tidePercentage < TIDE_DISPLAY_THRESHOLDS.MAX;
 
   return (
-    <div className="flex flex-col items-center group p-3 transition-all duration-300">
-      <div className={`text-caption font-semibold uppercase tracking-[0.2em] mb-1 opacity-40 group-hover:opacity-100 transition-opacity ${textColor}`}>
+    <div className="flex flex-col items-center rounded-xl hud-gauge px-2.5 py-2">
+      <div className="text-caption font-semibold uppercase tracking-wider mb-1 text-hud-secondary">
         {t('indicators.tide')}
       </div>
-      <div className={`text-caption font-semibold uppercase tracking-widest mb-4 ${textColor} flex items-center gap-1.5 opacity-60`}>
+      <div className={`text-caption font-semibold uppercase mb-2 ${textColor} flex items-center gap-1.5 tabular-nums`}>
         <span className="text-oBlue">{formatTideTime(timeHigh)}</span>
         <span className={`inline-block transform ${!isRising && 'rotate-180'} ${tideColors.TEXT} text-caption`}>
           ▲
         </span>
-        {coefficient != null && <span className="text-hud-muted">C{coefficient}</span>}
+        {coefficient != null && <span className="text-hud-secondary">C{coefficient}</span>}
       </div>
 
       <div className="relative flex flex-col w-12" style={{ height: maxHeight }}>
         {/* Progress Bar Container */}
-        <div className="absolute left-0 top-0 w-1.5 h-full bg-hud-elevated rounded-full overflow-hidden">
+        <div className="absolute left-0 top-0 w-2 h-full bg-hud-track rounded-full overflow-hidden">
           <div
             role="progressbar"
             className={`${tideColors.BACKGROUND} w-full rounded-full transition-all duration-1000 ease-in-out absolute bottom-0 left-0`}
@@ -143,7 +141,7 @@ const ThreeDBoatTideLevelIndicator = () => {
 
         {/* Labels positioned to the right of the bar */}
         <div className="ml-4 h-full relative">
-          <span className={`absolute ${textColor} text-caption font-semibold uppercase tracking-tighter opacity-30`} style={{ top: '0%' }}>
+          <span className={`absolute text-hud-secondary text-caption tabular-nums`} style={{ top: '0%' }}>
             {Number(high).toFixed(1)}m
           </span>
           
@@ -153,19 +151,19 @@ const ThreeDBoatTideLevelIndicator = () => {
               style={{ bottom: `${tidePercentage}%`, transform: 'translateY(50%)' }}
             >
               <div className={`w-2 h-[1px] ${tideColors.BACKGROUND} opacity-50`} />
-              <span className={`${textColor} text-caption font-semibold tracking-tight`}>
+              <span className={`${textColor} text-caption font-semibold tabular-nums`}>
                 {level.toFixed(2)}m
               </span>
             </div>
           )}
           
-          <span className={`absolute ${textColor} text-caption font-semibold uppercase tracking-tighter opacity-30`} style={{ bottom: '0%' }}>
+          <span className={`absolute text-hud-secondary text-caption tabular-nums`} style={{ bottom: '0%' }}>
             {Number(low).toFixed(1)}m
           </span>
         </div>
       </div>
 
-      <div className={`text-caption font-semibold uppercase tracking-widest mt-4 opacity-40 ${textColor}`}>
+      <div className="text-caption font-semibold tabular-nums mt-2 text-hud-secondary">
         {formatTideTime(timeLow)}
       </div>
     </div>

@@ -3,7 +3,7 @@
  * whether the crew has moved the camera (the recenter button shows), the
  * recenter requests, and the "tap the sea to set the destination" mode.
  */
-let state = { moved: false, placingWaypoint: false, message: null };
+let state = { moved: false, placingWaypoint: false, message: null, globe: { active: false, range: 0, satellite: false } };
 const listeners = new Set();
 const recenterListeners = new Set();
 
@@ -31,3 +31,48 @@ export const onRecenter = (listener) => {
     recenterListeners.add(listener);
     return () => recenterListeners.delete(listener);
 };
+
+const cameraListeners = new Set();
+/** Glide to a pose of the boat scene: { position: [x, y, z], target: [x, y, z] } */
+export const requestCamera = (pose) => cameraListeners.forEach((l) => l(pose));
+export const onCameraRequest = (listener) => {
+    cameraListeners.add(listener);
+    return () => cameraListeners.delete(listener);
+};
+
+/** The globe the 3D view turns into when zoomed out: on screen or not, height (m), imagery */
+export const getGlobeState = () => state.globe;
+export const setGlobeState = (globe) => {
+    const g = state.globe;
+    if (g.active !== globe.active || g.range !== globe.range || g.satellite !== globe.satellite) set({ globe });
+};
+const globeListeners = new Set();
+/** @param {{ type: 'globe'|'boat'|'zoom', factor?: number }} request */
+export const requestGlobe = (request) => globeListeners.forEach((l) => l(request));
+export const onGlobeRequest = (listener) => {
+    globeListeners.add(listener);
+    return () => globeListeners.delete(listener);
+};
+
+/** What is drawn over the globe's maps, remembered on this display */
+const LAYERS_KEY = 'ocearoGlobeLayers';
+const DEFAULT_LAYERS = { wind: true, rain: true, voyages: true };
+let globeLayers = DEFAULT_LAYERS;
+let layersRead = false;
+export const getGlobeLayers = () => {
+    if (!layersRead && typeof window !== 'undefined') {
+        layersRead = true;
+        try {
+            globeLayers = { ...DEFAULT_LAYERS, ...JSON.parse(window.localStorage.getItem(LAYERS_KEY)) };
+        } catch { /* storage refused: the defaults */ }
+    }
+    return globeLayers;
+};
+export const toggleGlobeLayer = (key) => {
+    globeLayers = { ...getGlobeLayers(), [key]: !getGlobeLayers()[key] };
+    try { window.localStorage.setItem(LAYERS_KEY, JSON.stringify(globeLayers)); } catch { /* not kept */ }
+    emit();
+};
+/** null while unknown, false when there is no forecast to show */
+export const getGlobeForecast = () => state.forecast ?? null;
+export const setGlobeForecast = (forecast) => { if (getGlobeForecast() !== forecast) set({ forecast }); };

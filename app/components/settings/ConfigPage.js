@@ -129,8 +129,8 @@ const ConfigPage = ({ onSave }) => {
     };
 
     return (
-        <div className="p-8 text-hud-main w-full relative">
-            <header className="mb-10 flex justify-between items-start sm:items-center relative min-h-[4rem]">
+        <div className="p-4 sm:p-6 text-hud-main w-full max-w-5xl mx-auto relative">
+            <header className="mb-4 flex justify-between items-start sm:items-center relative min-h-[3rem]">
                 <div>
                     <h1 className="text-value font-semibold uppercase tracking-tight mb-1">
                         {t('settings.title')}
@@ -149,7 +149,7 @@ const ConfigPage = ({ onSave }) => {
             </header>
 
             {/* Tab Navigation */}
-            <div className="flex bg-hud-bg p-1 rounded-xl border border-hud mb-8">
+            <div className="flex bg-hud-bg p-1 rounded-xl border border-hud mb-5">
                 <button
                     onClick={() => setActiveTab('system')}
                     className={`flex-1 py-3 px-6 text-caption font-semibold uppercase tracking-widest transition-all rounded-lg ${
@@ -172,21 +172,21 @@ const ConfigPage = ({ onSave }) => {
                 </button>
             </div>
 
-            <div className="space-y-8">
+            <div className="space-y-4">
                 {activeTab === 'system' ? (
-                    <div className="space-y-8 animate-in fade-in duration-500">
+                    <div className="space-y-4 animate-in fade-in duration-500">
                         {/* Offline chart, bathymetry and forecast for sailing without internet */}
                         <OfflineSection />
 
                         {/* Connection Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.connection')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="flex items-center justify-between p-4 rounded-xl bg-hud-bg tesla-hover">
+                                <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-hud-bg tesla-hover">
                                     <span className="text-label font-bold uppercase tracking-widest text-hud-secondary flex items-center">
                                         {t('settings.signalkServer')}
                                         {!signalKUrlSet && <SettingsBadge color="bg-oBlue" />}
@@ -201,7 +201,7 @@ const ConfigPage = ({ onSave }) => {
                                                 updateConfig({ signalKUrlSet: e.target.checked });
                                             }}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
 
@@ -223,14 +223,14 @@ const ConfigPage = ({ onSave }) => {
                                         <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.customEndpoint')}</label>
                                         <input
                                             type="text"
-                                            className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors font-mono"
+                                            className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors font-mono"
                                             placeholder="https://your-signalk-server.local"
                                             value={config.signalkUrl || ''}
                                             onChange={(e) => updateConfig({ signalkUrl: e.target.value })}
                                         />
                                     </div>
 
-                                    <div className="flex items-center justify-between p-4 rounded-xl bg-hud-bg tesla-hover">
+                                    <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-hud-bg tesla-hover">
                                         <span className="text-label font-bold uppercase tracking-widest text-hud-secondary flex items-center">
                                             {t('settings.authentication')}
                                             {signalKUrlSet && !useAuthentication && <SettingsBadge color="bg-oBlue" />}
@@ -245,7 +245,7 @@ const ConfigPage = ({ onSave }) => {
                                                     updateConfig({ useAuthentication: e.target.checked });
                                                 }}
                                             />
-                                            <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                            <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                         </label>
                                     </div>
 
@@ -255,7 +255,7 @@ const ConfigPage = ({ onSave }) => {
                                                 <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.username')}</label>
                                                 <input
                                                     type="text"
-                                                    className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors"
+                                                    className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors"
                                                     value={config.username || ''}
                                                     onChange={(e) => updateConfig({ username: e.target.value })}
                                                 />
@@ -264,7 +264,7 @@ const ConfigPage = ({ onSave }) => {
                                                 <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.password')}</label>
                                                 <input
                                                     type="password"
-                                                    className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors"
+                                                    className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors"
                                                     value={config.password || ''}
                                                     onChange={(e) => updateConfig({ password: e.target.value })}
                                                 />
@@ -276,7 +276,7 @@ const ConfigPage = ({ onSave }) => {
                         </section>
 
                         {/* Vessel Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.vessel')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
@@ -286,7 +286,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="space-y-2">
                                     <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.activeProfile')}</label>
                                     <select
-                                        className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
+                                        className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.selectedBoat || ''}
                                         onChange={handleBoatChange}
                                     >
@@ -317,7 +317,7 @@ const ConfigPage = ({ onSave }) => {
                         }} />
 
                         {/* Advanced Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.advanced')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
@@ -346,7 +346,7 @@ const ConfigPage = ({ onSave }) => {
                                             updateConfig(updates);
                                         }}
                                     />
-                                    <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                    <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                 </label>
                             </div>
                         </section>
@@ -358,7 +358,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="h-[1px] flex-grow bg-oRed/5 mx-4" />
                             </div>
                             
-                            <div className="flex items-center justify-between p-4 rounded-xl bg-oRed/5 border border-oRed/10">
+                            <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-oRed/5 border border-oRed/10">
                                 <div className="space-y-1">
                                     <span className="text-label font-bold uppercase tracking-widest text-oRed/80">{t('settings.factoryReset')}</span>
                                     <p className="text-caption text-oRed/40 font-medium uppercase tracking-wider">{t('settings.factoryResetDesc')}</p>
@@ -373,9 +373,9 @@ const ConfigPage = ({ onSave }) => {
                         </section>
                     </div>
                 ) : (
-                    <div className="space-y-8 animate-in fade-in duration-500">
+                    <div className="space-y-4 animate-in fade-in duration-500">
                         {/* Appearance Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.appearance')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
@@ -443,7 +443,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="space-y-4">
                                     <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.uiAccents')}</label>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <div className="flex items-center justify-between p-4 rounded-xl bg-hud-bg tesla-hover self-end h-[60px]">
+                                        <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-hud-bg tesla-hover self-end h-[60px]">
                                             <span className="text-label font-bold uppercase tracking-widest text-hud-secondary">{t('settings.metallic')}</span>
                                             <label className="relative inline-flex items-center cursor-pointer">
                                                 <input
@@ -452,7 +452,7 @@ const ConfigPage = ({ onSave }) => {
                                                     checked={config.metallicEffect || false}
                                                     onChange={(e) => updateConfig({ metallicEffect: e.target.checked })}
                                                 />
-                                                <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                                <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                             </label>
                                         </div>
                                         <div className="p-2 rounded-xl bg-hud-bg border border-hud flex items-center space-x-4">
@@ -470,7 +470,7 @@ const ConfigPage = ({ onSave }) => {
                         </section>
 
                         {/* Language Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.language')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
@@ -501,7 +501,7 @@ const ConfigPage = ({ onSave }) => {
                         </section>
 
                         {/* Navigation & HUD Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.navigationHud')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
@@ -522,7 +522,7 @@ const ConfigPage = ({ onSave }) => {
                                             checked={config.compassNorthUp || false}
                                             onChange={(e) => updateConfig({ compassNorthUp: e.target.checked })}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
                                 <div className="p-4 rounded-xl bg-hud-bg tesla-hover border border-hud">
@@ -539,7 +539,7 @@ const ConfigPage = ({ onSave }) => {
                                             checked={config.hide3DCompass || false}
                                             onChange={(e) => updateConfig({ hide3DCompass: e.target.checked })}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
 
@@ -557,7 +557,7 @@ const ConfigPage = ({ onSave }) => {
                                             checked={config.hideTrueWind || false}
                                             onChange={(e) => updateConfig({ hideTrueWind: e.target.checked })}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
 
@@ -575,7 +575,7 @@ const ConfigPage = ({ onSave }) => {
                                             checked={config.showAttitudeIndicator !== false}
                                             onChange={(e) => updateConfig({ showAttitudeIndicator: e.target.checked })}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
 
@@ -593,7 +593,7 @@ const ConfigPage = ({ onSave }) => {
                                             checked={config.showSailTrimSliders !== false}
                                             onChange={(e) => updateConfig({ showSailTrimSliders: e.target.checked })}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
 
@@ -611,7 +611,7 @@ const ConfigPage = ({ onSave }) => {
                                             checked={config.showRigging !== false}
                                             onChange={(e) => updateConfig({ showRigging: e.target.checked })}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
 
@@ -630,7 +630,7 @@ const ConfigPage = ({ onSave }) => {
                                             checked={config.showSeamarks3D !== false}
                                             onChange={(e) => updateConfig({ showSeamarks3D: e.target.checked })}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
 
@@ -649,7 +649,7 @@ const ConfigPage = ({ onSave }) => {
                                             checked={config.seamarksOverpass !== false}
                                             onChange={(e) => updateConfig({ seamarksOverpass: e.target.checked })}
                                         />
-                                        <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
                             </div>
@@ -666,7 +666,7 @@ const ConfigPage = ({ onSave }) => {
                                 </div>
                                 <input
                                     type="range"
-                                    className="w-full h-1.5 bg-hud-bg-elevated rounded-lg appearance-none cursor-pointer accent-oBlue"
+                                    className="w-full h-1.5 bg-hud-track rounded-lg appearance-none cursor-pointer accent-oBlue"
                                     min="0.1"
                                     max="2.0"
                                     step="0.1"
@@ -679,7 +679,7 @@ const ConfigPage = ({ onSave }) => {
                         </section>
 
                         {/* Units & Values Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.unitsValues')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
@@ -689,7 +689,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="space-y-2">
                                     <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.distanceUnits')}</label>
                                     <select
-                                        className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
+                                        className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.distanceUnits || 'nm'}
                                         onChange={(e) => updateConfig({ distanceUnits: e.target.value })}
                                     >
@@ -702,7 +702,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="space-y-2">
                                     <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.depthUnits')}</label>
                                     <select
-                                        className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
+                                        className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.depthUnits || 'm'}
                                         onChange={(e) => updateConfig({ depthUnits: e.target.value })}
                                     >
@@ -715,7 +715,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="space-y-2">
                                     <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.speedUnits')}</label>
                                     <select
-                                        className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
+                                        className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.speedUnits || 'kn'}
                                         onChange={(e) => updateConfig({ speedUnits: e.target.value })}
                                     >
@@ -731,7 +731,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="space-y-2">
                                     <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.temperatureUnits')}</label>
                                     <select
-                                        className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
+                                        className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.temperatureUnits || 'C'}
                                         onChange={(e) => updateConfig({ temperatureUnits: e.target.value })}
                                     >
@@ -743,7 +743,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="space-y-2">
                                     <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.positionFormat')}</label>
                                     <select
-                                        className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
+                                        className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.positionFormat || 'DD'}
                                         onChange={(e) => updateConfig({ positionFormat: e.target.value })}
                                     >
@@ -756,7 +756,7 @@ const ConfigPage = ({ onSave }) => {
                                 <div className="space-y-2">
                                     <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.preferTrueValues')}</label>
                                     <select
-                                        className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
+                                        className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.preferTrueValues !== false ? 'true' : 'false'}
                                         onChange={(e) => updateConfig({ preferTrueValues: e.target.value === 'true' })}
                                     >
@@ -768,7 +768,7 @@ const ConfigPage = ({ onSave }) => {
                         </section>
 
                         {/* Preferred Paths Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.preferredPaths')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
@@ -835,7 +835,7 @@ const ConfigPage = ({ onSave }) => {
                         </section>
 
                         {/* External Links Settings */}
-                        <section className="tesla-card space-y-6">
+                        <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.externalLinks')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
@@ -857,7 +857,7 @@ const ConfigPage = ({ onSave }) => {
                                             showCustomUrls: e.target.checked
                                         })}
                                     />
-                                    <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                    <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                 </label>
                             </div>
 
@@ -880,7 +880,7 @@ const ConfigPage = ({ onSave }) => {
                                                 <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{urlConfig.label}</label>
                                                 <input
                                                     type="text"
-                                                    className="w-full bg-hud-bg border border-hud rounded-xl p-4 text-label text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors font-mono"
+                                                    className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-label text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors font-mono"
                                                     placeholder={urlConfig.placeholder}
                                                     value={(config.customExternalUrls?.[urlConfig.id]) || ''}
                                                     onChange={(e) => {

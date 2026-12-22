@@ -225,9 +225,6 @@
     "depletionIn": "WYCZERPANIE ZA {{hours}}H",
     "endurance": "WYTRZYMAŁOŚĆ: {{hours}}H",
     "nominalGrid": "SIEĆ NOMINALNA",
-    "loadDistribution": "Analiza rozkładu obciążenia",
-    "autopilotNode": "Węzeł autopilota",
-    "telemetryArray": "Tablica telemetrii",
     "voltageNode": "Węzeł napięcia",
     "amperageLoad": "Obciążenie prądowe",
     "gridOutput": "Wyjście sieci",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Dane hosta niedostępne",
     "rpiThrottlingHeat": "Dławienie teraz — przegrzany SoC",
     "rpiThrottlingPower": "Dławienie teraz — za niskie napięcie, sprawdź zasilanie",
-    "rpiThrottlingPast": "Dławiony od uruchomienia — temperatura lub zasilanie"
+    "rpiThrottlingPast": "Dławiony od uruchomienia — temperatura lub zasilanie",
+    "autonomy": "Pozostały czas",
+    "lastMinute": "Ostatnia minuta"
   },
   "autopilot": {
     "apparentWindAngle": "Kąt wiatru pozornego",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Nie udało się zapisać konfiguracji kontrolera: {{message}}",
     "providerMissing": "Na serwerze Signal K nie zainstalowano dostawcy autopilota — widok tylko do odczytu.",
     "providerMissingButDetected": "Wykryto autopilota na magistrali NMEA2000, ale na serwerze Signal K brak dostawcy — sterowanie wyłączone.",
-    "noDeviceRegistered": "API autopilota odpowiada, ale nie zarejestrowano żadnego urządzenia — sprawdź konfigurację wtyczki dostawcy."
+    "noDeviceRegistered": "API autopilota odpowiada, ale nie zarejestrowano żadnego urządzenia — sprawdź konfigurację wtyczki dostawcy.",
+    "names": {
+      "auto": "auto",
+      "compass": "kompas",
+      "wind": "wiatr",
+      "truewind": "wiatr rzeczywisty",
+      "windtrue": "wiatr rzeczywisty",
+      "gps": "GPS",
+      "route": "trasa",
+      "dodge": "unikanie",
+      "enabled": "włączony",
+      "disabled": "wyłączony",
+      "standby": "czuwanie",
+      "offline": "offline",
+      "track": "trasa",
+      "nodrift": "bez dryfu"
+    }
   },
   "debug": {
     "systemDebug": "Debugowanie systemu",
@@ -512,7 +527,8 @@
     "distance": "Dyst.",
     "bearing": "Namiar",
     "compassHeading": "Kompas",
-    "signalLossHeading": "Brak sygnału kursu"
+    "signalLossHeading": "Brak sygnału kursu",
+    "autoRange": "Zasięg auto"
   },
   "logbook": {
     "logbookEntries": "Wpisy dziennika",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Potwierdź",
     "alarmSilenced": "Wyciszony",
     "alarmAcknowledged": "Potwierdzony",
-    "internalDebugTelemetry": "Wewnętrzne dane diagnostyczne"
+    "internalDebugTelemetry": "Wewnętrzne dane diagnostyczne",
+    "silentSensors": "Czujniki bez danych",
+    "noEngineData": "Brak danych silnika z Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Zarejestruj tankowanie",
@@ -935,5 +953,19 @@
     "disconnect": "Rozłącz",
     "lastSync": "Ostatnia synchronizacja: {{date}}",
     "server": "Serwer Bomea"
+  },
+  "globe": {
+    "open": "Pokaż globus",
+    "boat": "Wróć do łodzi",
+    "zoomIn": "Przybliż",
+    "zoomOut": "Oddal",
+    "height": "Wysokość",
+    "wind": "Wiatr",
+    "rain": "Deszcz",
+    "voyages": "Rejsy",
+    "noForecast": "Brak prognozy"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min"
   }
 }

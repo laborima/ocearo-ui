@@ -22,10 +22,8 @@ const BaseWidget = ({
     return (
       <Card title={title} icon={headerIcon} iconClass={iconColorClass} className={`h-full overflow-hidden ${className}`}>
         <div className="flex-1 flex items-center justify-center min-h-0">
-          <div className="text-center">
-            <div className="text-hero font-medium text-hud-dim mb-2">N/A</div>
-            <div className="text-caption font-semibold uppercase text-hud-muted">{noDataMessage}</div>
-          </div>
+          {/* A sentence, not a giant N/A louder than the readings beside it */}
+          <p className="max-w-[16rem] text-center text-label text-hud-muted">{noDataMessage}</p>
         </div>
       </Card>
     );

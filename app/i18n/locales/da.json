@@ -225,9 +225,6 @@
     "depletionIn": "UDTØMNING OM {{hours}}T",
     "endurance": "UDHOLDENHED: {{hours}}T",
     "nominalGrid": "NOMINELT NET",
-    "loadDistribution": "Belastningsfordelingsanalyse",
-    "autopilotNode": "Autopilotknude",
-    "telemetryArray": "Telemetriarray",
     "voltageNode": "Spændingsknude",
     "amperageLoad": "Strømbelastning",
     "gridOutput": "Netudgang",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Værtsdata utilgængelige",
     "rpiThrottlingHeat": "Neddrosling nu — SoC overophedet",
     "rpiThrottlingPower": "Neddrosling nu — underspænding, tjek strømforsyningen",
-    "rpiThrottlingPast": "Neddroslet siden opstart — varme eller strømforsyning"
+    "rpiThrottlingPast": "Neddroslet siden opstart — varme eller strømforsyning",
+    "autonomy": "Rækketid",
+    "lastMinute": "Seneste minut"
   },
   "autopilot": {
     "apparentWindAngle": "Tilsyneladende vindvinkel",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Kunne ikke gemme controllerkonfiguration: {{message}}",
     "providerMissing": "Ingen autopilotudbyder installeret på Signal K-serveren — denne visning er skrivebeskyttet.",
     "providerMissingButDetected": "Autopilot fundet på NMEA2000-bussen, men ingen udbyder installeret på Signal K-serveren — betjening deaktiveret.",
-    "noDeviceRegistered": "Autopilot-API'et svarer, men ingen enhed er registreret — tjek konfigurationen af udbyder-plugin'et."
+    "noDeviceRegistered": "Autopilot-API'et svarer, men ingen enhed er registreret — tjek konfigurationen af udbyder-plugin'et.",
+    "names": {
+      "auto": "auto",
+      "compass": "kompas",
+      "wind": "vind",
+      "truewind": "sand vind",
+      "windtrue": "sand vind",
+      "gps": "GPS",
+      "route": "rute",
+      "dodge": "undvigelse",
+      "enabled": "til",
+      "disabled": "fra",
+      "standby": "standby",
+      "offline": "offline",
+      "track": "rute",
+      "nodrift": "uden afdrift"
+    }
   },
   "debug": {
     "systemDebug": "Systemfejlsøgning",
@@ -512,7 +527,8 @@
     "distance": "Afst.",
     "bearing": "Pejl.",
     "compassHeading": "Kompas",
-    "signalLossHeading": "Intet kurssignal"
+    "signalLossHeading": "Intet kurssignal",
+    "autoRange": "Auto-rækkevidde"
   },
   "logbook": {
     "logbookEntries": "Logbogsposter",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Kvittér",
     "alarmSilenced": "Lydløs",
     "alarmAcknowledged": "Kvitteret",
-    "internalDebugTelemetry": "Interne diagnosedata"
+    "internalDebugTelemetry": "Interne diagnosedata",
+    "silentSensors": "Sensorer uden data",
+    "noEngineData": "Ingen motordata modtaget fra Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Registrer tankning",
@@ -935,5 +953,19 @@
     "disconnect": "Afbryd",
     "lastSync": "Seneste synkronisering: {{date}}",
     "server": "Bomea-server"
+  },
+  "globe": {
+    "open": "Vis globen",
+    "boat": "Tilbage til båden",
+    "zoomIn": "Zoom ind",
+    "zoomOut": "Zoom ud",
+    "height": "Højde",
+    "wind": "Vind",
+    "rain": "Regn",
+    "voyages": "Sejladser",
+    "noForecast": "Ingen prognose"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min"
   }
 }

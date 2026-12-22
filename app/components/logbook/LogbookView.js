@@ -6,6 +6,7 @@ import {
    faCompass, faTachometerAlt, faCloudSun,
       faUser, faStickyNote,
   faTimes, faTrophy, faRoute } from '@fortawesome/free-solid-svg-icons';
+import { formatCoordinate } from '../3dview/InfoPanel';
 import configService from '../settings/ConfigService';
 import { msToKnots, toDegrees, convertPressure } from '../utils/UnitConversions';
 import {
@@ -424,7 +425,7 @@ const LogbookView = () => {
     if (entry.wind) {
       const wind = [];
       if (Number.isFinite(entry.wind.speed)) {
-        wind.push(`${entry.wind.speed}kt`);
+        wind.push(`${entry.wind.speed} kn`);
       }
       if (Number.isFinite(entry.wind.direction)) {
         wind.push(`${entry.wind.direction}°`);
@@ -444,7 +445,7 @@ const LogbookView = () => {
         weather.push(t('logbook.visibilityShort', { value: entry.observations.visibility + 1 }));
       }
     }
-    // Compact, one line: "12 kt 180° · sea 2 · ☁ 3/8 · vis 8"
+    // Compact, one line: "12 kn 180° · sea 2 · ☁ 3/8 · vis 8"
     return weather.join(' · ');
   };
 
@@ -466,10 +467,26 @@ const LogbookView = () => {
   /**
    * Render logbook table view
    */
+  // `narrow`: left out when the table has no room; the whole entry is a tap away
+  const COLUMNS = [
+    { key: 'time', label: 'logbook.time', value: (e) => dateFormats.row.format(e.date), className: 'text-hud-secondary' },
+    { key: 'course', label: 'logbook.courseCol', value: getCourse },
+    { key: 'sog', label: 'logbook.sog', value: (e) => fmt(e.speed?.sog, ' kn') },
+    { key: 'weather', label: 'logbook.weatherCol', value: getWeather },
+    { key: 'baro', label: 'logbook.baro', value: (e) => fmt(e.barometer), className: 'text-hud-secondary', narrow: 'hidden @[36rem]:table-cell' },
+    { key: 'depth', label: 'logbook.depth', value: (e) => fmt(e.depth, ' m'), narrow: 'hidden @[26rem]:table-cell' },
+    { key: 'position', label: 'logbook.position', className: 'text-hud-secondary', narrow: 'hidden @[36rem]:table-cell',
+      value: (e) => (Number.isFinite(e.point?.latitude) ? `${formatCoordinate(e.point.latitude, true)} ${formatCoordinate(e.point.longitude, false)}` : '') },
+    { key: 'log', label: 'logbook.log', value: (e) => fmt(e.log, ' NM') },
+    { key: 'engine', label: 'logbook.eng', value: (e) => fmt(e.engine?.hours, ' h') },
+    { key: 'by', label: 'logbook.by', value: (e) => e.author || 'auto', className: 'text-hud-muted', narrow: 'hidden @[44rem]:table-cell' },
+  ];
+  const columns = COLUMNS.filter((c) => c.key === 'time' || entries.some((e) => c.value(e)));
+
   const renderLogbookTable = () => (
     <div className="p-4 flex flex-col h-full overflow-hidden">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-caption font-semibold text-hud-main uppercase tracking-widest flex items-center">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <h3 className="text-caption font-semibold text-hud-main uppercase tracking-widest flex items-center min-w-0">
           <FontAwesomeIcon icon={faBook} className="mr-2 text-oBlue text-xs" />
           {t('logbook.logbookEntries')}
         </h3>
@@ -501,46 +518,31 @@ const LogbookView = () => {
         </div>
       )}
 
-      <div className="tesla-card flex-1 overflow-auto ">
-        <table className="w-full text-caption font-semibold uppercase tracking-tight">
-          <thead className="sticky top-0 bg-hud-bg backdrop-blur-md z-10">
-            <tr className="text-hud-secondary border-b border-hud">
-              <th className="p-3 text-left">{t('logbook.time')}</th>
-              <th className="p-3 text-left">{t('logbook.courseCol')}</th>
-              <th className="p-3 text-left">{t('logbook.sog')}</th>
-              <th className="p-3 text-left">{t('logbook.weatherCol')}</th>
-              <th className="p-3 text-left">{t('logbook.baro')}</th>
-              <th className="p-3 text-left">{t('logbook.depth')}</th>
-              <th className="p-3 text-left">{t('logbook.position')}</th>
-              <th className="p-3 text-left">{t('logbook.log')}</th>
-              <th className="p-3 text-left">{t('logbook.eng')}</th>
-              <th className="p-3 text-left">{t('logbook.by')}</th>
-              <th className="p-3 text-left">{t('logbook.noteCol')}</th>
+      <div className="tesla-card @container flex-1 overflow-auto ">
+        {/* Only the columns some entry fills; the note has a line of its own, in full */}
+        <table className="w-full text-caption tabular-nums">
+          <thead>
+            <tr className="text-hud-muted uppercase tracking-wider">
+              {columns.map((c) => <th key={c.key} className={`px-2 @[36rem]:px-3 py-2 text-left font-semibold whitespace-nowrap ${c.narrow || ''}`}>{t(c.label)}</th>)}
             </tr>
           </thead>
-          <tbody className="divide-y divide-hud">
-            {entries.map((entry, index) => (
-              <tr 
-                key={entry.datetime || index} 
-                onClick={() => editEntry(entry)}
-                className="tesla-hover cursor-pointer text-hud-main"
-              >
-                <td className="p-3 whitespace-nowrap opacity-60">
-                  {dateFormats.row.format(entry.date)}
-                </td>
-                <td className="p-3 gliding-value">{getCourse(entry)}</td>
-                <td className="p-3 gliding-value">{fmt(entry.speed?.sog, 'kt')}</td>
-                <td className="p-3 text-hud-secondary font-bold normal-case whitespace-nowrap">{getWeather(entry)}</td>
-                <td className="p-3 gliding-value opacity-60">{fmt(entry.barometer)}</td>
-                <td className="p-3 gliding-value">{fmt(entry.depth, 'm')}</td>
-                <td className="p-3 text-caption text-hud-muted font-mono tracking-tighter">{entry.point ? entry.point.toString() : 'n/a'}</td>
-                <td className="p-3 gliding-value">{fmt(entry.log, 'NM')}</td>
-                <td className="p-3 gliding-value">{fmt(entry.engine?.hours, 'h')}</td>
-                <td className="p-3 text-oBlue opacity-80">{entry.author || 'auto'}</td>
-                <td className="p-3 normal-case font-bold text-hud-secondary truncate max-w-xs">{entry.text}</td>
+          {entries.map((entry, index) => (
+            <tbody key={entry.datetime || index} onClick={() => editEntry(entry)}
+              className="border-t border-hud tesla-hover cursor-pointer text-hud-main">
+              <tr>
+                {columns.map((c) => (
+                  <td key={c.key} className={`px-2 @[36rem]:px-3 pt-2.5 ${c.narrow || ''} ${entry.text ? 'pb-1' : 'pb-2.5'} whitespace-nowrap ${c.className || 'font-semibold'}`}>{c.value(entry)}</td>
+                ))}
               </tr>
-            ))}
-          </tbody>
+              {entry.text && (
+                <tr>
+                  <td colSpan={columns.length} className="px-2 @[36rem]:px-3 pb-2.5 text-hud-secondary leading-snug">
+                    <span className="line-clamp-2 max-w-[75ch]">{entry.text}</span>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          ))}
         </table>
       </div>
     </div>
@@ -571,11 +573,11 @@ const LogbookView = () => {
     const course = getCourse(entry);
     if (course) stats.push({ label: t('logbook.courseCol'), value: course });
     if (Number.isFinite(entry.speed?.sog)) {
-      stats.push({ label: t('logbook.speed'), value: `${entry.speed.sog}kt` });
+      stats.push({ label: t('logbook.speed'), value: `${entry.speed.sog} kn` });
     }
     if (Number.isFinite(entry.wind?.speed)) {
       const dir = Number.isFinite(entry.wind.direction) ? ` ${entry.wind.direction}°` : '';
-      stats.push({ label: t('logbook.weatherCol'), value: `${entry.wind.speed}kt${dir}` });
+      stats.push({ label: t('logbook.weatherCol'), value: `${entry.wind.speed} kn${dir}` });
     }
     if (Number.isFinite(entry.barometer)) {
       stats.push({ label: t('logbook.baro'), value: `${entry.barometer}` });
