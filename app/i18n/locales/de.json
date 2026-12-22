@@ -59,7 +59,7 @@
     "parkingMode": "Parkmodus",
     "nightMode": "Nachtmodus",
     "seaState": "Seegang",
-    "polarView": "Polaransicht",
+    "polarView": "Polare und bester Kurs",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS-Radar",
     "oceanBlack": "Raster (ohne Meer)",
@@ -225,9 +225,6 @@
     "depletionIn": "ERSCHÖPFUNG IN {{hours}}H",
     "endurance": "AUSDAUER: {{hours}}H",
     "nominalGrid": "NOMINALES NETZ",
-    "loadDistribution": "Lastverteilungsanalyse",
-    "autopilotNode": "Autopilot-Knoten",
-    "telemetryArray": "Telemetrie-Array",
     "voltageNode": "Spannungsknoten",
     "amperageLoad": "Stromstärkelast",
     "gridOutput": "Netzausgang",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Host-Messwerte nicht verfügbar",
     "rpiThrottlingHeat": "Drosselung aktiv — SoC überhitzt",
     "rpiThrottlingPower": "Drosselung aktiv — Unterspannung, Stromversorgung prüfen",
-    "rpiThrottlingPast": "Seit dem Start gedrosselt — Hitze oder Stromversorgung"
+    "rpiThrottlingPast": "Seit dem Start gedrosselt — Hitze oder Stromversorgung",
+    "autonomy": "Restlaufzeit",
+    "lastMinute": "Letzte Minute"
   },
   "autopilot": {
     "apparentWindAngle": "Scheinbarer Windwinkel",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Controller-Konfiguration konnte nicht gespeichert werden: {{message}}",
     "providerMissing": "Kein Autopilot-Anbieter auf dem Signal K Server installiert — diese Ansicht ist schreibgeschützt.",
     "providerMissingButDetected": "Pilot am NMEA2000-Bus erkannt, aber kein Autopilot-Anbieter auf dem Signal K Server installiert — Bedienung deaktiviert.",
-    "noDeviceRegistered": "Die Autopilot-API antwortet, aber kein Gerät ist registriert — Konfiguration des Anbieter-Plugins prüfen."
+    "noDeviceRegistered": "Die Autopilot-API antwortet, aber kein Gerät ist registriert — Konfiguration des Anbieter-Plugins prüfen.",
+    "names": {
+      "auto": "Auto",
+      "compass": "Kompass",
+      "wind": "Wind",
+      "truewind": "wahrer Wind",
+      "windtrue": "wahrer Wind",
+      "gps": "GPS",
+      "route": "Route",
+      "dodge": "Ausweichen",
+      "enabled": "ein",
+      "disabled": "aus",
+      "standby": "Standby",
+      "offline": "offline",
+      "track": "Route",
+      "nodrift": "ohne Abdrift"
+    }
   },
   "debug": {
     "systemDebug": "System-Debug",
@@ -512,7 +527,8 @@
     "distance": "Dist.",
     "bearing": "Peil.",
     "compassHeading": "Kompass",
-    "signalLossHeading": "Kein Kurssignal"
+    "signalLossHeading": "Kein Kurssignal",
+    "autoRange": "Bereich automatisch"
   },
   "logbook": {
     "logbookEntries": "Logbucheinträge",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Quittieren",
     "alarmSilenced": "Stummgeschaltet",
     "alarmAcknowledged": "Quittiert",
-    "internalDebugTelemetry": "Interne Diagnosedaten"
+    "internalDebugTelemetry": "Interne Diagnosedaten",
+    "silentSensors": "Sensoren ohne Daten",
+    "noEngineData": "Keine Motordaten von Signal K empfangen"
   },
   "fuelLog": {
     "logFuelRefill": "Betankung erfassen",
@@ -784,7 +802,9 @@
   },
   "laylines": {
     "tack": "Wende",
-    "gybe": "Halse"
+    "gybe": "Halse",
+    "port": "Backbordbug",
+    "starboard": "Steuerbordbug"
   },
   "advice": {
     "avoid": "Ausweichen: {{deg}}° nach {{side}}",
@@ -856,8 +876,9 @@
     "advice": "Vorgeschlagene Kursänderung (nur Hinweis)",
     "trim": "Holepunkte und Pinne (Akzentfarbe): Stellungen zum Ablesen",
     "loads": "Schoten, Baumniederholer und Achterstag: Last, grün (gefiert) bis rot (dicht)",
-    "isochrones": "Isochronen: wo Sie in 5, 10, 15 Min auf jedem Kurs sind (Polare, Wind, Strom); Punkt: aktueller Kurs",
-    "yields": "Violettes Fahrzeug: Kollisionsgefahr, es muss Ihnen ausweichen (Pfeil: erwartete Kursänderung)"
+    "isochrones": "Polare um das Boot: wohin jeder Kurs in 5, 10, 15 und 20 Min führt, vom langsamsten (rot) zum schnellsten (grün), gegen den Wind schraffiert. Herausgezoomt im Maßstab der Karte.",
+    "yields": "Violettes Fahrzeug: Kollisionsgefahr, es muss Ihnen ausweichen (Pfeil: erwartete Kursänderung)",
+    "sailFlow": "Windebene, Luftfäden um die Segel: gebremst (orange), freier Wind (hell), beschleunigt (grün); dahinter die von den Segeln gebremste, verwirbelte Luft. Berechnet, nicht gemessen"
   },
   "replay": {
     "title": "Wiedergabe",
@@ -875,7 +896,13 @@
     "forecast": "Vorhersage",
     "slack": "Stauwasser",
     "calm": "Flaute",
-    "now": "Jetzt"
+    "now": "Jetzt",
+    "sails": "Segel",
+    "fullMain": "volles Groß",
+    "reefs": "Reff {{n}}",
+    "spi": "Spi",
+    "staysail": "Fock",
+    "apparent": "Scheinbar"
   },
   "manual": {
     "unavailable": "Die Handbücher können nicht geladen werden.",
@@ -912,5 +939,49 @@
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturn"
+  },
+  "bomea": {
+    "intro": "Bomea ist eine freie Enzyklopädie der Boote mit 3D-Modellen und ein Logbuch für Eigner. Zeigen Sie Ihr Bootsmodell in der 3D-Ansicht und bewahren Sie die an Bord aufgezeichneten Törns und Tankfüllungen im Logbuch Ihres Bootes auf.",
+    "findModel": "Ihr Bootsmodell finden",
+    "findPlaceholder": "Dufour 310, First 27, Lagoon 42…",
+    "search": "Suchen",
+    "noResult": "Kein Boot mit diesem Namen gefunden.",
+    "use": "Verwenden",
+    "no3d": "Noch kein 3D-Modell",
+    "imported": "{{name}} ist jetzt das Boot in der 3D-Ansicht.",
+    "myBoat": "Mein Boot auf Bomea",
+    "connectWhy": "Verbinden Sie sich, um die an Bord aufgezeichneten Törns, Tankfüllungen und Motorstunden in das Logbuch Ihres Bootes auf Bomea zu senden.",
+    "connect": "Mit Bomea verbinden",
+    "connected": "Mit Bomea verbunden",
+    "connectedAs": "Verbunden als {{name}}",
+    "whichBoat": "Welches Boot ist das?",
+    "syncNow": "Jetzt synchronisieren",
+    "synced": "Gesendet: {{trips}} Törns, {{fuel}} Tankfüllungen.",
+    "openLogbook": "Logbuch öffnen",
+    "useMyModel": "3D-Modell meines Bootes verwenden",
+    "disconnect": "Trennen",
+    "lastSync": "Letzte Synchronisierung: {{date}}",
+    "server": "Bomea-Server"
+  },
+  "globe": {
+    "open": "Globus anzeigen",
+    "boat": "Zurück zum Boot",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "height": "Höhe",
+    "wind": "Wind",
+    "rain": "Regen",
+    "voyages": "Törns",
+    "noForecast": "Keine Vorhersage: an Bord gemessener Wind"
+  },
+  "timeFan": {
+    "minutes": "{{count}} Min.",
+    "ideal": "Bester Kurs",
+    "toStarboard": "{{deg}}° nach Steuerbord",
+    "toPort": "{{deg}}° nach Backbord",
+    "onCourse": "auf Kurs",
+    "waypoint": "zum Wegpunkt",
+    "upwind": "am Wind",
+    "downwind": "vor dem Wind"
   }
 }

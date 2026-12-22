@@ -21,7 +21,7 @@ const ToggleRow = ({ label, description, checked, onChange }) => (
                 )}
             </div>
             <input type="checkbox" className="sr-only peer" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-            <div className="relative w-11 h-6 bg-hud-bg-elevated peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oYellow"></div>
+            <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oYellow"></div>
         </label>
     </div>
 );
@@ -190,7 +190,7 @@ const DebugView = () => {
                                 </div>
                                 <input
                                     type="range"
-                                    className="w-full h-1.5 bg-hud-bg-elevated rounded-lg appearance-none cursor-pointer accent-oYellow"
+                                    className="w-full h-1.5 bg-hud-track rounded-lg appearance-none cursor-pointer accent-oYellow"
                                     min="0" max="60" step="0.5"
                                     value={overrideSpeed}
                                     onChange={(e) => handleSpeedChange(parseFloat(e.target.value))}
@@ -203,7 +203,7 @@ const DebugView = () => {
                                 </div>
                                 <input
                                     type="range"
-                                    className="w-full h-1.5 bg-hud-bg-elevated rounded-lg appearance-none cursor-pointer accent-oYellow"
+                                    className="w-full h-1.5 bg-hud-track rounded-lg appearance-none cursor-pointer accent-oYellow"
                                     min="0" max="359" step="1"
                                     value={overrideDirection}
                                     onChange={(e) => handleDirectionChange(parseInt(e.target.value, 10))}

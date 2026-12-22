@@ -59,7 +59,7 @@
     "parkingMode": "Pysäköintitila",
     "nightMode": "Yötila",
     "seaState": "Merenkäynti",
-    "polarView": "Polaarinäkymä",
+    "polarView": "Polaari ja paras suunta",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS-tutka",
     "oceanBlack": "Ruudukko (ilman merta)",
@@ -225,9 +225,6 @@
     "depletionIn": "TYHJENEMINEN {{hours}}T KULUTTUA",
     "endurance": "KESTÄVYYS: {{hours}}T",
     "nominalGrid": "NIMELLINEN VERKKO",
-    "loadDistribution": "Kuormanjakoanalyysi",
-    "autopilotNode": "Autopilottisolmu",
-    "telemetryArray": "Telemetria-array",
     "voltageNode": "Jännitesolmu",
     "amperageLoad": "Virtakuorma",
     "gridOutput": "Verkon ulostulo",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Isäntäkoneen tiedot eivät saatavilla",
     "rpiThrottlingHeat": "Kuristus päällä — SoC ylikuumentunut",
     "rpiThrottlingPower": "Kuristus päällä — alijännite, tarkista virtalähde",
-    "rpiThrottlingPast": "Kuristettu käynnistyksen jälkeen — lämpö tai virtalähde"
+    "rpiThrottlingPast": "Kuristettu käynnistyksen jälkeen — lämpö tai virtalähde",
+    "autonomy": "Jäljellä oleva aika",
+    "lastMinute": "Viimeinen minuutti"
   },
   "autopilot": {
     "apparentWindAngle": "Näennäinen tuulikulma",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Ohjaimen asetusten tallennus epäonnistui: {{message}}",
     "providerMissing": "Signal K -palvelimelle ei ole asennettu autopilotin tarjoajaa — näkymä on vain luku -tilassa.",
     "providerMissingButDetected": "Autopilotti havaittu NMEA2000-väylällä, mutta Signal K -palvelimella ei ole tarjoajaa — ohjaimet poistettu käytöstä.",
-    "noDeviceRegistered": "Autopilotin API vastaa, mutta laitetta ei ole rekisteröity — tarkista tarjoajalaajennuksen asetukset."
+    "noDeviceRegistered": "Autopilotin API vastaa, mutta laitetta ei ole rekisteröity — tarkista tarjoajalaajennuksen asetukset.",
+    "names": {
+      "auto": "auto",
+      "compass": "kompassi",
+      "wind": "tuuli",
+      "truewind": "tosituuli",
+      "windtrue": "tosituuli",
+      "gps": "GPS",
+      "route": "reitti",
+      "dodge": "väistö",
+      "enabled": "päällä",
+      "disabled": "pois",
+      "standby": "valmius",
+      "offline": "ei yhteyttä",
+      "track": "reitti",
+      "nodrift": "ei sortumaa"
+    }
   },
   "debug": {
     "systemDebug": "Järjestelmän virheenkorjaus",
@@ -512,7 +527,8 @@
     "distance": "Etäs.",
     "bearing": "Suunt.",
     "compassHeading": "Kompassi",
-    "signalLossHeading": "Ei suuntasignaalia"
+    "signalLossHeading": "Ei suuntasignaalia",
+    "autoRange": "Automaattinen alue"
   },
   "logbook": {
     "logbookEntries": "Lokikirjan merkinnät",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Kuittaa",
     "alarmSilenced": "Hiljennetty",
     "alarmAcknowledged": "Kuitattu",
-    "internalDebugTelemetry": "Sisäiset diagnostiikkatiedot"
+    "internalDebugTelemetry": "Sisäiset diagnostiikkatiedot",
+    "silentSensors": "Anturit ilman tietoja",
+    "noEngineData": "Signal K ei lähetä moottoritietoja"
   },
   "fuelLog": {
     "logFuelRefill": "Rekisteröi tankkaus",
@@ -784,7 +802,9 @@
   },
   "laylines": {
     "tack": "Vastakäännös",
-    "gybe": "Myötäkäännös"
+    "gybe": "Myötäkäännös",
+    "port": "Vasen halssi",
+    "starboard": "Oikea halssi"
   },
   "advice": {
     "avoid": "Väistä: {{deg}}° {{side}}",
@@ -856,8 +876,9 @@
     "advice": "Ehdotettu suunnanmuutos (vain neuvo)",
     "trim": "Skuuttivaunut ja ruorinvarsi (korostusväri): luettavat asennot",
     "loads": "Skuutit, puomin alasveto ja peräharus: kuorma, vihreästä (löysätty) punaiseen (kireä)",
-    "isochrones": "Isokronit: missä olet 5, 10, 15 min kuluttua kullakin suunnalla (polaari, tuuli, virta); piste: nykyinen suunta",
-    "yields": "Violetti alus: yhteentörmäyksen vaara, sen on väistettävä sinua (nuoli: odotettu liike)"
+    "isochrones": "Polaari veneen ympärillä: minne kukin suunta vie 5, 10, 15 ja 20 minuutissa, hitaimmasta (punainen) nopeimpaan (vihreä), vastatuuli viivoitettu. Kartan mittakaavassa, kun näkymä on loitonnettu.",
+    "yields": "Violetti alus: yhteentörmäyksen vaara, sen on väistettävä sinua (nuoli: odotettu liike)",
+    "sailFlow": "Tuulitaso, ilmavirrat purjeiden ympärillä: hidastunut (oranssi), vapaa tuuli (vaalea), kiihtynyt (vihreä); takana purjeiden hidastama ja pyörteinen ilma. Laskettu, ei mitattu"
   },
   "replay": {
     "title": "Toisto",
@@ -875,7 +896,13 @@
     "forecast": "Ennuste",
     "slack": "Virtauksen käänne",
     "calm": "Tyyni",
-    "now": "Nyt"
+    "now": "Nyt",
+    "sails": "Purjeet",
+    "fullMain": "täysi isopurje",
+    "reefs": "reivi {{n}}",
+    "spi": "spinnaker",
+    "staysail": "sisäfokka",
+    "apparent": "Näennäinen"
   },
   "manual": {
     "unavailable": "Käsikirjoja ei voi ladata.",
@@ -912,5 +939,49 @@
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturnus"
+  },
+  "bomea": {
+    "intro": "Bomea on vapaa venetietosanakirja 3D-malleineen ja lokikirja veneenomistajille. Näytä venemallisi 3D-näkymässä ja säilytä aluksella tallennetut matkat ja tankkaukset veneesi lokikirjassa.",
+    "findModel": "Etsi venemallisi",
+    "findPlaceholder": "Dufour 310, First 27, Lagoon 42…",
+    "search": "Hae",
+    "noResult": "Tällä nimellä ei löytynyt venettä.",
+    "use": "Käytä",
+    "no3d": "Ei vielä 3D-mallia",
+    "imported": "{{name}} on nyt 3D-näkymän vene.",
+    "myBoat": "Veneeni Bomeassa",
+    "connectWhy": "Yhdistä lähettääksesi aluksella tallennetut matkat, tankkaukset ja moottoritunnit veneesi lokikirjaan Bomeassa.",
+    "connect": "Yhdistä Bomeaan",
+    "connected": "Yhdistetty Bomeaan",
+    "connectedAs": "Yhdistetty käyttäjänä {{name}}",
+    "whichBoat": "Mikä vene tämä on?",
+    "syncNow": "Synkronoi nyt",
+    "synced": "Lähetetty: {{trips}} matkaa, {{fuel}} tankkausta.",
+    "openLogbook": "Avaa lokikirja",
+    "useMyModel": "Käytä veneeni 3D-mallia",
+    "disconnect": "Katkaise yhteys",
+    "lastSync": "Viimeisin synkronointi: {{date}}",
+    "server": "Bomea-palvelin"
+  },
+  "globe": {
+    "open": "Näytä maapallo",
+    "boat": "Takaisin veneeseen",
+    "zoomIn": "Lähennä",
+    "zoomOut": "Loitonna",
+    "height": "Korkeus",
+    "wind": "Tuuli",
+    "rain": "Sade",
+    "voyages": "Purjehdukset",
+    "noForecast": "Ei ennustetta: veneessä mitattu tuuli"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min",
+    "ideal": "Paras suunta",
+    "toStarboard": "{{deg}}° oikealle",
+    "toPort": "{{deg}}° vasemmalle",
+    "onCourse": "suunnassa",
+    "waypoint": "reittipisteelle",
+    "upwind": "vastatuuleen",
+    "downwind": "myötätuuleen"
   }
 }

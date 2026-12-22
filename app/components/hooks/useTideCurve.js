@@ -5,70 +5,7 @@ import { useSignalKPaths } from './useSignalK';
 import configService from '../settings/ConfigService';
 import useTheme from '../theme/useTheme';
 import { vesselNow } from '../utils/VesselClock';
-
-/**
- * Estimate tide height using the Rule of Twelfths.
- * The rule states that in each sixth of the tidal cycle, the tide changes by
- * 1/12, 2/12, 3/12, 3/12, 2/12, 1/12 of the total range.
- * @param {number} highHeight - High tide height in meters
- * @param {number} lowHeight - Low tide height in meters
- * @param {Date} targetTime - Time to estimate height for
- * @param {Date} highTime - Time of high tide
- * @param {Date} lowTime - Time of low tide
- * @returns {number} Estimated tide height
- */
-const HALF_CYCLE_MS = 6.21 * 60 * 60 * 1000;
-
-/**
- * Build an array of alternating tide events (high/low) covering a 24h window.
- * Uses the known next high and next low times, then extrapolates previous/next
- * events using the average semi-diurnal period (~6h12m).
- */
-const buildTideEvents = (highHeight, lowHeight, highTime, lowTime) => {
-  const highMs = highTime.getTime();
-  const lowMs = lowTime.getTime();
-  const heightOf = (type) => (type === 'high' ? highHeight : lowHeight);
-  const other = (type) => (type === 'high' ? 'low' : 'high');
-  // The known pair in time order (high then low: the tide is rising now)
-  const first = highMs < lowMs ? { time: highMs, type: 'high' } : { time: lowMs, type: 'low' };
-  const second = highMs < lowMs ? { time: lowMs, type: 'low' } : { time: highMs, type: 'high' };
-
-  // Five half-cycles (~31 h) each side: the known pair can be late in the
-  // evening and the curve still has to start at 00:00 (three left it flat
-  // until mid-morning)
-  const events = [];
-  for (let k = 5; k >= 1; k--) {
-    const type = k % 2 ? other(first.type) : first.type;
-    events.push({ time: first.time - k * HALF_CYCLE_MS, height: heightOf(type), type });
-  }
-  events.push({ ...first, height: heightOf(first.type) }, { ...second, height: heightOf(second.type) });
-  for (let k = 1; k <= 5; k++) {
-    const type = k % 2 ? other(second.type) : second.type;
-    events.push({ time: second.time + k * HALF_CYCLE_MS, height: heightOf(type), type });
-  }
-  return events;
-};
-
-const estimateTideHeight = (highHeight, lowHeight, targetTime, highTime, lowTime) => {
-  const targetMs = targetTime.getTime();
-  const events = buildTideEvents(highHeight, lowHeight, highTime, lowTime);
-
-  // Find the two surrounding events
-  for (let i = 0; i < events.length - 1; i++) {
-    if (targetMs >= events[i].time && targetMs <= events[i + 1].time) {
-      const startHeight = events[i].height;
-      const endHeight = events[i + 1].height;
-      const cycleDuration = events[i + 1].time - events[i].time;
-      if (cycleDuration <= 0) return (highHeight + lowHeight) / 2;
-
-      const progress = (targetMs - events[i].time) / cycleDuration;
-      const cosineProgress = (1 - Math.cos(progress * Math.PI)) / 2;
-      return parseFloat((startHeight + (endHeight - startHeight) * cosineProgress).toFixed(2));
-    }
-  }
-
-  return (highHeight + lowHeight) / 2;
-};
+import { estimateTideHeight, isTideRising } from '../utils/Tide';
 
 /**
  * Format an ISO timestamp or HH:MM string to display time
@@ -109,8 +46,8 @@ const parseTideTime = (timeValue) => {
 
 /**
  * Tide now and over the day: Signal K values (signalk-tides) with the
- * TideContext REST fallback, and a 24 h curve every 30 minutes (rule of
- * twelfths between the known high and low). Shared by the tide widget and
+ * TideContext REST fallback, and a 24 h curve every 30 minutes (a cosine
+ * between the known high and low). Shared by the tide widget and
  * the full-screen 3D tide panel.
  */
 const useTideCurve = () => {
@@ -144,7 +81,7 @@ const useTideCurve = () => {
   const lowDate = useMemo(() => parseTideTime(timeLow), [timeLow]);
 
 
-  // Generate tide curve data points using Rule of Twelfths
+  // Generate tide curve data points
   const chartData = useMemo(() => {
     const safeHigh = high || 4.2;
     const safeLow = low || 0.8;
@@ -170,15 +107,13 @@ const useTideCurve = () => {
     return data;
   }, [high, low, highDate, lowDate]);
 
-  // Rising when the next high water comes before the next low water; without
-  // both times, from the slope of the curve now
-  const isRising = useMemo(() => {
-    if (highDate && lowDate) return highDate.getTime() < lowDate.getTime();
+  // Read on the tide now, so it cannot disagree with the curve
+  const slope = () => {
     const now = vesselNow().getTime();
     const i = chartData.findIndex(p => p.ms > now);
-    if (i <= 0) return false;
-    return chartData[i].height > chartData[i - 1].height;
-  }, [highDate, lowDate, chartData]);
+    return i > 0 && chartData[i].height > chartData[i - 1].height;
+  };
+  const isRising = highDate && lowDate ? isTideRising(vesselNow(), highDate, lowDate) : slope();
   const tideColor = isRising ? tokens.ok : tokens.accent;
 
   return { hasData, level, high, low, timeHigh, timeLow, coefficient, isRising, tideColor, chartData };

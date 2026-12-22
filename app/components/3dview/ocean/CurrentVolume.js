@@ -4,9 +4,11 @@ import * as THREE from 'three';
 import configService from '../../settings/ConfigService';
 import { colorMapTexture } from '../meteo/colorMaps';
 import FlowMarkers from '../meteo/FlowMarkers';
+import { uncrowd } from './gridSample';
+import CurrentVeil from '../meteo/CurrentVeil';
 import { sameMarkers, onScreenTest } from '../meteo/markerLattice';
 import { useCurrentField, currentMarkers, DEFAULT_CURRENT_MAP, CURRENT_ARROW_WIDTH } from '../meteo/useCurrentField';
-import { useFieldTexture, NOISE_GLSL, FIELD_GLSL } from '../meteo/fieldVolume';
+import { useFieldTexture, FIELD_GLSL } from '../meteo/fieldVolume';
 
 export { DEFAULT_CURRENT_MAP };
 const CURRENT_RANGE = 4; // m/s stored in the field texture
@@ -15,8 +17,8 @@ const MIN_ARROW_DEPTH = 1.5; // metres of water
 /** Water depth (m) at a point of the seabed mesh (local x, y), bilinear; NaN outside */
 const depthAt = (geometry, x, y) => {
     const { width, widthSegments: n } = geometry.parameters;
-    const fx = (x + width / 2) / width * n;
-    const fy = (width / 2 - y) / width * n;
+    const fx = (uncrowd(x / (width / 2)) + 1) / 2 * n;
+    const fy = (1 - uncrowd(y / (width / 2))) / 2 * n;
     if (fx < 0 || fy < 0 || fx >= n || fy >= n) return NaN;
     const i = Math.floor(fx);
     const j = Math.floor(fy);
@@ -48,17 +50,14 @@ const vertexShader = `
 const fragmentShader = `
     uniform vec3 uCam;          // camera in the mesh frame (x east, y north, z up)
     uniform float uScale;       // scene units per metre
-    uniform float uTime;
     uniform float uMax;         // speed at the top of the colour map, m/s
     uniform float uOpacity;     // opacity of a deep column
     uniform float uDepthScale;  // metres of water for ~63 % of it
-    uniform float uFlow;        // drift of the pattern, times the current
     uniform sampler2D uMap;
     varying float vDepth;
     varying vec2 vGround;
     varying vec3 vLocal;
     varying vec3 vWorld;
-    ${NOISE_GLSL}
     ${FIELD_GLSL}
 
     void main() {
@@ -74,17 +73,9 @@ const fragmentShader = `
         vec2 flow = flowAt(vGround);
         float t = clamp(length(flow) * 0.875 / uMax, 0.0, 1.0);
         vec3 col = texture2D(uMap, vec2(t, 0.5)).rgb;
-        // A soft pattern drifting with the stream (sped up so it shows) and
-        // stretched along it: the direction reads without a single line
-        float fl = length(flow);
-        vec2 dir = fl > 1e-3 ? flow / fl : vec2(0.0, 1.0);
-        vec2 drift = vGround - flow * uTime * uFlow;
-        vec2 q = vec2(dot(drift, dir) / 240.0, dot(drift, vec2(-dir.y, dir.x)) / 36.0);
-        float n = fbm(vec3(q, uTime * 0.04));
-        float streak = mix(1.0, 0.6 + 0.8 * n, smoothstep(0.02, 0.25, t));
-        col *= 0.85 + 0.3 * n * smoothstep(0.02, 0.25, t);
-        // Slack water stays light: the veil thickens with the speed too
-        float alpha = uOpacity * (1.0 - exp(-L / uDepthScale)) * streak * mix(0.3, 1.0, t);
+        // Slack water stays light: the tint thickens with the speed too. The
+        // surface above it carries the movement (CurrentVeil)
+        float alpha = uOpacity * (1.0 - exp(-L / uDepthScale)) * mix(0.2, 1.0, t);
         alpha *= fieldMask(vGround) * (1.0 - smoothstep(1500.0, 2100.0, length(vWorld.xz)));
         if (alpha < 0.004) discard;
         gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
@@ -97,15 +88,16 @@ const fragmentShader = `
  * current (Grid Viewer's colour maps): drawn on the seabed mesh, each pixel
  * is as opaque as the water the view ray crosses down to the bottom, so the
  * shallows stay light over the relief and the deep channels take the full
- * colour. A soft pattern drifts with the stream, and a few arrows drawn the
+ * colour. The surface above flows with the stream, and a few arrows drawn the
  * way chart plotters draw tidal streams give its direction, its speed in
  * knots and whether it is building or easing. Over the translucent chart,
  * so the colours keep their strength.
  *
  * @param {THREE.BufferGeometry} geometry - the seabed mesh (aDepth, aGround)
+ * @param {React.RefObject<{x: number, z: number}>} drift - how far the mesh has slid past the boat
  */
-const CurrentVolume = ({ geometry }) => {
-    const { field, hour, top } = useCurrentField();
+const CurrentVolume = ({ geometry, drift }) => {
+    const { field, hour, top, lat, lon } = useCurrentField();
     const scale = configService.get('aisLengthScalingFactor') || 0.7;
     const mapName = configService.get('currentColorMap') || DEFAULT_CURRENT_MAP;
 
@@ -114,11 +106,9 @@ const CurrentVolume = ({ geometry }) => {
         uniforms: {
             uCam: { value: new THREE.Vector3() },
             uScale: { value: scale },
-            uTime: { value: 0 },
             uMax: { value: 1 },
-            uOpacity: { value: Number(configService.get('currentOpacity')) || 0.75 },
+            uOpacity: { value: Number(configService.get('currentOpacity')) || 0.6 },
             uDepthScale: { value: 8 },
-            uFlow: { value: 12 },
             uMap: { value: null },
             uField: { value: null },
             uFieldHalf: { value: 1 },
@@ -144,16 +134,17 @@ const CurrentVolume = ({ geometry }) => {
     }, [material, mapTexture, fieldTexture, field, top]);
 
     const meshRef = useRef();
+    const ground = useRef();
     const cam = useMemo(() => new THREE.Vector3(), []);
     const [markers, setMarkers] = useState([]);
     const tick = useRef(1);
-    useFrame(({ camera, clock, gl }, delta) => {
+    useFrame(({ camera, gl }, delta) => {
         const mesh = meshRef.current;
         if (!mesh) return;
+        ground.current.position.set(drift.current.x, 0, drift.current.z);
         mesh.updateWorldMatrix(true, false);
         const camLocal = mesh.worldToLocal(cam.copy(camera.position));
         material.uniforms.uCam.value.copy(camLocal);
-        material.uniforms.uTime.value = clock.elapsedTime;
 
         // Markers fixed to the ground, about evenly spread on screen,
         // refreshed once a second
@@ -177,10 +168,16 @@ const CurrentVolume = ({ geometry }) => {
     if (!field) return null;
     return (
         <>
-            <mesh ref={meshRef} rotation={[-Math.PI / 2, 0, 0]} geometry={geometry} material={material} renderOrder={2} />
-            {/* Same frame as the mesh: x east, y north, z up */}
+            <group ref={ground}>
+                <mesh ref={meshRef} rotation={[-Math.PI / 2, 0, 0]} geometry={geometry} material={material} renderOrder={2} />
+                {/* Same frame as the mesh: x east, y north, z up */}
+                <group rotation={[-Math.PI / 2, 0, 0]}>
+                    <FlowMarkers items={markers} width={CURRENT_ARROW_WIDTH} screen={1} />
+                </group>
+            </group>
+            {/* The surface follows the boat and slides by itself */}
             <group rotation={[-Math.PI / 2, 0, 0]}>
-                <FlowMarkers items={markers} width={CURRENT_ARROW_WIDTH} screen={1} />
+                <CurrentVeil field={field} hour={hour} top={top} lat={lat} lon={lon} z={0.12} mass={false} />
             </group>
         </>
     );

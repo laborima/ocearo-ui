@@ -13,17 +13,25 @@ const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bot
 const labels = new Set();
 let timer = null;
 
+const rank = (ref) => Number(ref.current?.dataset.rank ?? 100);
+const GAP = 3; // px between two labels
+
 const checkAll = () => {
     const zones = [...document.querySelectorAll('[data-hud-solid]')]
         .filter(zone => zone.offsetParent !== null)
         .map(zone => zone.getBoundingClientRect());
     const changes = [];
-    labels.forEach((ref) => {
+    const taken = [];
+    // Where two labels meet the lowest rank stays: collision courses, traffic by
+    // distance, the time marks ahead, then the streams and the wind
+    [...labels].sort((a, b) => rank(a) - rank(b)).forEach((ref) => {
         const el = ref.current;
         if (!el) return;
         // A label hidden with visibility keeps its box: no need to show it to measure it
         const rect = el.getBoundingClientRect();
-        const visibility = zones.some(zone => overlaps(rect, zone)) ? 'hidden' : 'visible';
+        const hidden = zones.some(zone => overlaps(rect, zone)) || taken.some(other => overlaps(rect, other));
+        if (!hidden) taken.push({ left: rect.left - GAP, right: rect.right + GAP, top: rect.top - GAP, bottom: rect.bottom + GAP });
+        const visibility = hidden ? 'hidden' : 'visible';
         if (el.style.visibility !== visibility) changes.push([el, visibility]);
     });
     changes.forEach(([el, visibility]) => { el.style.visibility = visibility; });
@@ -33,7 +41,8 @@ const checkAll = () => {
  * Hides a label drawn over the 3D scene (drei <Html>) while it would sit on a
  * HUD element: anything marked `data-hud-solid` (values, banner, cards,
  * toolbar). Checked a few times a second; the label comes back as soon as it
- * is clear.
+ * is clear. The labels do not overlap one another either: the lowest
+ * `data-rank` stays (100 without one).
  * @param {React.RefObject<HTMLElement>} ref - the label element
  */
 const useHudClearance = (ref) => {

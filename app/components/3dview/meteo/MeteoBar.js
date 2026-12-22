@@ -5,23 +5,44 @@ import { getForecastHour, setForecastHour, subscribeForecast, getSeries, subscri
 import { WINDY_SCALE } from './windField';
 import { cssGradient } from './colorMaps';
 import configService from '../../settings/ConfigService';
+import useForecastSailWind from '../../hooks/useForecastSailWind';
+import { chooseSails } from '../boats/racer/rig';
 import { DEFAULT_CURRENT_MAP } from './useCurrentField';
 import { WIND_MAP_TOP } from './WindLayer3D';
 import { getCurrentScale, subscribeCurrentScale } from './currentField';
 
 const KN = 1.943844;
+const DEG = 180 / Math.PI;
+// Boats drawn with a sail plan of their own (see SailPlan)
+const SAIL_PLAN = ['racer', 'catamaran', 'bomea'];
 const MAX_HOURS = 47;
 
 /** Polyline points of a series over 0..MAX_HOURS (x) and 0..1 (y, top at 0) */
 const curve = (values, top) => values.slice(0, MAX_HOURS + 1)
     .map((v, h) => `${h},${(1 - Math.min(1, v / (top || 1)) * 0.9).toFixed(3)}`).join(' ');
 
+/** The sails drawn are those of the forecast hour: which ones, and for what wind */
+const SailsThen = () => {
+    const { t } = useTranslation();
+    const wind = useForecastSailWind();
+    if (!wind) return null;
+    const boat = configService.getSelectedBoat();
+    const sails = !boat || SAIL_PLAN.includes(boat.modelPath) ? chooseSails(wind.tws, wind.twa, configService.get('sailPlanOverride')) : null;
+    const headsail = sails && (['spi', 'staysail'].includes(sails.headsail) ? t(`meteo.${sails.headsail}`) : sails.headsail);
+    return (
+        <div role="status" className="flex items-center justify-between gap-2 text-caption text-hud-secondary tabular-nums">
+            {sails && <span className="truncate">{t('meteo.sails')} <span className="font-semibold text-hud-main">{headsail} · {sails.reef ? t('meteo.reefs', { n: sails.reef }) : t('meteo.fullMain')}</span></span>}
+            <span className="whitespace-nowrap shrink-0">{t('meteo.apparent')} <span className="font-semibold text-hud-main">~{Math.round(Math.abs(wind.awa) * DEG)}° · {Math.round(wind.aws * KN)} kn</span></span>
+        </div>
+    );
+};
+
 /**
  * Forecast controls: the forecast hour (now .. +47 h), shared by the wind and
  * current layers, the speed at the boat over the two days for each layer
  * shown (its own scale: the shape of the tide or of a front, at a glance),
  * and the legend of each layer (knots). `compact` (a phone on its side): the
- * slider and the curves only, the arrows carry the speeds.
+ * slider, the curves and the sails only, the arrows carry the speeds.
  */
 const MeteoBar = ({ wind = true, current = false, compact = false }) => {
     const { t } = useTranslation();
@@ -65,6 +86,7 @@ const MeteoBar = ({ wind = true, current = false, compact = false }) => {
                     </div>
                 </div>
             )}
+            {wind && <SailsThen />}
             {wind && !compact && (
                 <div className="flex items-center gap-2">
                     {current && <span className="text-caption text-hud-muted w-14 shrink-0">{t('toolbar.layerWind')}</span>}

@@ -18,7 +18,7 @@
 
 ![Under spinnaker leaving La Rochelle: realistic sea from the true wind, sail trim stripes and telltales, compass and tide](docs/screenshots/hero.jpg)
 
-> Every image on this page is a screenshot of the app, fed with real data for La Rochelle on 4 October 2026: wind from Open-Meteo, tides, the SHOM 20 m bathymetry and scripted AIS traffic.
+> Every image on this page is a screenshot of Ocearo 2.2 with a simulated boat, wind, current and AIS traffic, mostly off La Rochelle; the charts, the seabed, the tides, the sun and the stars are the real ones.
 
 ▶ **Video tour (2:33):** [in English](https://youtu.be/ZDUoifu3cdI) · [en français](https://youtu.be/gu08pE906Ms) — leaving La Rochelle, the rules of the road, man overboard, bathymetry, weather, engine and logbook.
 
@@ -45,8 +45,9 @@
 
 - **A boat you can trim from the screen.** Main, headsails and asymmetric spinnaker drawn from the wind (camber, twist, reefs, sail changes), with draft stripes, telltales and the traveller and jib cars where they should be.
 - **The sea around you, in layers.** Three bases — a realistic sea built from the true wind (or measured by a motion sensor), a clean FSD-style grid for racing, or the 3D chart with the seabed in relief — and layers on top: AIS traffic, the wind and currents forecast, laylines, the polar, buoys and beacons in 3D, and the real night sky. NOAA charts in US waters, a finer seabed worldwide.
+- **From the cockpit to the globe.** Zoom out and the sea becomes the regional chart, then the Earth, with the forecast wind and rain and the voyages you have recorded. Zoom back in to be on board.
 - **Traffic you can read at a glance.** AIS targets drawn as real ship types and sizes, moving smoothly between reports, coloured by who must give way under COLREG — with the manoeuvre to make.
-- **Tactics.** Laylines to the waypoint, isochrones from your polars (where you will be in 5, 10 and 15 minutes), VMG advice and a polar-speed ghost boat.
+- **Tactics.** Laylines to the waypoint, the polar laid on the water all around the boat (where each course takes you in 5, 10, 15 and 20 minutes), the best course to steer and a polar-speed ghost boat.
 - **Safety first.** Man-overboard marker with drift prediction, anchor watch with the real swing track, shallow-water warnings against your draft.
 - **Everything else on board.** Dashboard, engine and maintenance, energy, tanks, logbook with voyage replay, autopilot, media and documents — in 12 languages, metric, imperial or nautical units, day, dark and red night themes.
 - **Built for the boat.** Works offline once the area is downloaded, adapts to a Raspberry Pi, reads standard Signal K paths only.
@@ -60,17 +61,23 @@ The heart of Ocearo is a live 3D scene centred on your boat. One button picks th
 | | |
 |---|---|
 | ![3D chart: the seabed in relief with the chart over it](docs/screenshots/bathymetry.jpg) | ![Currents: the water coloured by the current, chart-plotter arrows](docs/screenshots/currents.jpg) |
-| **3D chart.** The seabed in relief, coloured by depth, with the chart over it in transparency: isobaths, soundings at the current tide, a sounder line from the keel, and water too shallow for your draft hatched in orange. 5–20 m SHOM surveys in France, EMODnet (~115 m) in Europe, NOAA grids elsewhere (a few metres along the US coasts). | **Currents.** The water from the surface to the seabed coloured by the current (Mercator forecast through Open-Meteo, tides included): light in slack water and over the shallows, the full colour where it runs. Arrows in the chart-plotter style give the direction and the speed in knots, with a red border when it builds and a blue one when it eases. |
-| ![Wind forecast in 3D: arrows with the speed and the 48-hour curve](docs/screenshots/weather.jpg) | ![Isochrones and laylines](docs/screenshots/polars.jpg) |
-| **Wind.** The 48-hour forecast around the boat (Open-Meteo) in Windy colours: the air tinted by the wind, a few streaks and arrows with the speed in knots. The forecast bar has a time slider and the wind and current at the boat over the two days. | **Polars and laylines.** Where the polars put you in 5, 10 and 15 minutes on every heading, the laylines to the waypoint and the VMG to steer. |
+| **3D chart.** The seabed in relief, coloured by depth, with the chart over it in transparency: isobaths, soundings at the current tide, a sounder line from the keel, and water too shallow for your draft hatched in orange. 5–20 m SHOM surveys in France, EMODnet (~115 m) in Europe, NOAA grids elsewhere (a few metres along the US coasts). | **Currents.** The water from the surface to the seabed coloured by the current (Mercator forecast through Open-Meteo, tides included): light in slack water and over the shallows, the full colour where it runs. Fine threads show the way it runs, and a few arrows in the chart-plotter style give the direction and the speed in knots, with a red border when it builds and a blue one when it eases. |
+| ![Wind forecast in 3D: threads of air over the sea and the 48-hour curve](docs/screenshots/weather.jpg) | ![The polar on the water around the boat, with the best course to the waypoint](docs/screenshots/polars.jpg) |
+| **Wind.** The 48-hour forecast around the boat (Open-Meteo) in Windy colours: a moving mass of air, in fine threads one above the other, and cat's-paws running over the water. The forecast bar has a time slider and the wind and current at the boat over the two days; move it, and the sails are trimmed, reefed or changed for the wind of that hour. | **Polar and laylines.** How far each course takes you in 5, 10, 15 and 20 minutes, from the slowest (red) to the fastest (green), hatched into the wind; the best course to the waypoint with the turn to make, and the laylines with the time of the tack. |
+| ![The air around the sails: threads slowed to windward, hurried to leeward](docs/screenshots/sails.jpg) | ![The regional chart with the forecast wind and rain and the recorded voyages](docs/screenshots/globe-weather.jpg) |
+| **The wind around the sails.** Threads of air follow both faces of the sails: slowed to windward (amber), hurried to leeward (green), then the slow, stirred air left behind. Worked out from the sails as drawn and the apparent wind, so it changes with the trim, the reefs and the point of sail. Computed, not measured. | **Zoomed out.** Past the horizon the 3D view melts into the regional chart: the forecast wind in threads, the rain in cells, over some two thousand kilometres and up to 47 hours ahead, and the voyages recorded on the display. A switch for each. |
 | ![NOAA nautical chart over the seabed at the Narrows, New York](docs/screenshots/chart.jpg) | ![Layers menu, forecast bar and corner cards](docs/screenshots/layers.jpg) |
 | **Charts.** In US waters the official NOAA nautical chart (depths, buoys, lights, bridge clearances); OpenStreetMap with OpenSeaMap buoyage elsewhere, or your own MBTiles through a Signal K chart provider. | **Layers and cards.** The layers menu turns AIS, wind, currents, laylines, the polar and buoys on or off over any base. In full screen, one card in each bottom corner — depth, wind, speed or tide, changed with a tap — with its last 10 minutes. |
-| ![Night sky: the Moon, Mars, Jupiter, Procyon and Sirius over the entrance to La Rochelle, buoy lights flashing](docs/screenshots/night-sky.jpg) | ![Cardinal buoys at dusk, light flashing](docs/screenshots/seamarks.jpg) |
-| **Night sky.** The 57 navigational stars and Polaris, Venus, Mars, Jupiter, Saturn and the Moon with its phase, where they really are from your position and the GPS time (within a few arc minutes); the brightest are named. 2 November 2026, 02:00, off La Rochelle. | **Buoys and beacons.** Cardinal, lateral, isolated danger, safe water and special marks in 3D from OpenSeaMap, with their colours, topmark and light flashing its real rhythm at night, and the AIS aids to navigation received (virtual ones as a ghost), also on the radar. Downloaded once, kept offline; can be turned off. |
+| ![Night sky: the Moon and Mars over the entrance to La Rochelle, buoy lights flashing](docs/screenshots/night-sky.jpg) | ![Cardinal buoys at dusk, light flashing](docs/screenshots/seamarks.jpg) |
+| **Night sky.** The 57 navigational stars and Polaris, Venus, Mars, Jupiter, Saturn and the Moon with its phase, where they really are from your position and the GPS time (within a few arc minutes); the brightest are named. 5 October 2026, 02:45, off La Rochelle. | **Buoys and beacons.** Cardinal, lateral, isolated danger, safe water and special marks in 3D from OpenSeaMap, with their colours, topmark and light flashing its real rhythm at night, and the AIS aids to navigation received (virtual ones as a ghost), also on the radar. Downloaded once, kept offline; can be turned off. |
+
+![The Earth from space, day and night where they are, with the boat](docs/screenshots/globe.jpg)
+
+**Globe.** Further out still, the Earth, with day and night where they really are, the boat, the other vessels and the route. Drag to turn it, zoom in anywhere, and the boat button flies back on board. The Earth itself is in the app and shows offline; the finer levels need a connection.
 
 The **sea** itself is generated from the true wind: wave height, length and direction of a coastal wind sea plus a swell, whitecaps from about 7 knots, the sky's reflection and the sun where it really is, and your own wake following the track you actually sailed. With a motion sensor in Signal K (for instance [ocean-imu](https://github.com/bareboat-necessities/ocean-imu)), the waves take the measured height and period, and the boat rolls, pitches and heaves with it. The sails are drawn from the apparent wind with their trim: draft stripes with the depth and position of maximum camber, telltales on the luff and leech, and the sheet cars on their tracks.
 
-Boats: a 10.8 m racer (default), a 14 m catamaran and simpler models, chosen in the settings.
+Boats: a 10.8 m racer (default), a 14 m catamaran and simpler models, chosen in the settings, or a 3D model of your own type of boat from the [Bomea](https://bomea.app) catalogue where there is one.
 
 ---
 
@@ -79,9 +86,9 @@ Boats: a 10.8 m racer (default), a 14 m catamaran and simpler models, chosen in 
 | | |
 |---|---|
 | ![We must give way to a fishing vessel](docs/screenshots/colregs.jpg) | ![A port-tack yacht must keep clear of us](docs/screenshots/standon.jpg) |
-| **Our move.** A vessel engaged in fishing crosses ahead: under rule 18 the sailing yacht keeps clear. The boat and the banner turn orange-red, the advice names the rule and the alteration (“Avoid: 15° to port”). | **Their move.** A port-tack yacht closing from starboard must keep clear (rule 12): it turns violet with the manoeuvre expected of it. If it does not act, rule 17(b) advice appears. |
-| ![Busy water: a ferry, a cargo ship, a fishing vessel, yachts and a catamaran, each with its role](docs/screenshots/traffic.jpg) | ![Under engine, a cargo ship on the starboard side: rule 15, alter to starboard](docs/screenshots/crossing.jpg) |
-| **Busy water.** Every target carries its role and the rule: the ferry and the cargo ship must keep clear of a yacht under sail (18), the catamaran is to windward on the same tack (12 a-ii), the fishing vessel has right of way. When no single alteration clears everyone, the advice says so and asks to slow down. | **Under engine.** Motoring, the yacht is a power-driven vessel: a cargo ship on the starboard side has right of way (rule 15). The advice passes astern of her (“Avoid: 75° to starboard”) and the dashed line marks the closest point of approach. |
+| **Our move.** A vessel engaged in fishing crosses ahead: under rule 18 the sailing yacht keeps clear. The boat and the banner turn orange-red, the target turns red with the dashed lines to the closest point of approach, and the advice names the rule and the manoeuvre. | **Their move.** A port-tack yacht closing on us must keep clear (rule 12): it turns violet with the manoeuvre expected of it. If it does not act, rule 17(b) advice appears. |
+| ![Busy water: a fishing vessel, a cargo ship and yachts, each with its role](docs/screenshots/traffic.jpg) | ![Under engine, a cargo ship on the starboard side: rule 15, alter to starboard](docs/screenshots/crossing.jpg) |
+| **Busy water.** Every target carries its role and the rule: the cargo ship must keep clear of a yacht under sail (18) and so must the yacht to windward on the same tack (12 a-ii), both in violet; the fishing vessel, in red, has right of way. When no single alteration clears everyone, the advice says so and asks to slow down. | **Under engine.** Motoring, the yacht is a power-driven vessel: a cargo ship on the starboard side has right of way (rule 15). The advice passes astern of her (“Avoid: 80° to starboard”) and the dashed line marks the closest point of approach. |
 
 **The rules Ocearo applies**, from the AIS status and ship type of each target and from our own (a yacht with its engine running is power-driven):
 
@@ -122,7 +129,7 @@ Colours mean the same thing everywhere: **red** — risk of collision and it is 
 | ![Engine](docs/screenshots/engine.jpg) | ![Energy](docs/screenshots/energy.jpg) |
 | **Engine.** Speed, hours, temperatures, pressures, gear and alarms (the 24 NMEA 2000 engine notifications), plus a maintenance schedule. | **Energy.** Batteries, charge and consumption, solar, and the health of the Raspberry Pi running the stack. |
 | ![Logbook](docs/screenshots/logbook.jpg) | ![Settings](docs/screenshots/settings.jpg) |
-| **Logbook.** Automatic and manual entries, mission timeline, and recorded voyages you can replay in the 3D view. | **Settings.** Boat, units, language, themes, 3D quality (including a Raspberry Pi profile), alarm thresholds and offline data. |
+| **Logbook.** Automatic and manual entries, mission timeline, and recorded voyages you can replay in the 3D view or see as tracks on the globe. | **Settings.** Boat, units, language, themes, 3D quality (including a Raspberry Pi profile), alarm thresholds and offline data. |
 
 ![Night theme](docs/screenshots/dashboard-night.jpg)
 
@@ -212,7 +219,8 @@ Tide tables for offline use live in `public/tides/<harbour>/<MM>_<yyyy>.json`.
 
 - Charts © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL); buoyage © [OpenSeaMap](https://openseamap.org) (CC BY-SA).
 - Bathymetry: [SHOM](https://data.shom.fr) digital elevation models (Licence Ouverte Etalab 2.0), served by ocearo-core; global relief from the [Terrarium tiles](https://registry.opendata.aws/terrain-tiles/) on AWS Open Data (GEBCO, ETOPO, SRTM and others).
-- Wind forecast: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+- Globe: [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) with shaded relief and bathymetry (public domain), served by NASA GIBS; relief of the regional chart © [EMODnet Bathymetry](https://emodnet.ec.europa.eu/en/bathymetry).
+- Wind, rain and current forecasts: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - Sun position: NOAA solar calculator equations.
 
 ---

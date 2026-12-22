@@ -59,7 +59,7 @@
     "parkingMode": "Parkeringsläge",
     "nightMode": "Nattläge",
     "seaState": "Sjöhävning",
-    "polarView": "Polarvy",
+    "polarView": "Polar och bästa kurs",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS-radar",
     "oceanBlack": "Rutnät (utan hav)",
@@ -225,9 +225,6 @@
     "depletionIn": "URLADDNING OM {{hours}}T",
     "endurance": "UTHÅLLIGHET: {{hours}}T",
     "nominalGrid": "NOMINELLT NÄT",
-    "loadDistribution": "Belastningsfördelningsanalys",
-    "autopilotNode": "Autopilotnod",
-    "telemetryArray": "Telemetrimatris",
     "voltageNode": "Spänningsnod",
     "amperageLoad": "Strömbelastning",
     "gridOutput": "Nätutgång",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Värddata otillgängliga",
     "rpiThrottlingHeat": "Strypt nu — SoC överhettad",
     "rpiThrottlingPower": "Strypt nu — underspänning, kontrollera strömförsörjningen",
-    "rpiThrottlingPast": "Strypt sedan start — värme eller strömförsörjning"
+    "rpiThrottlingPast": "Strypt sedan start — värme eller strömförsörjning",
+    "autonomy": "Återstående tid",
+    "lastMinute": "Senaste minuten"
   },
   "autopilot": {
     "apparentWindAngle": "Skenbar vindvinkel",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Kunde inte spara kontrollerkonfiguration: {{message}}",
     "providerMissing": "Ingen autopilotleverantör installerad på Signal K-servern — vyn är skrivskyddad.",
     "providerMissingButDetected": "Autopilot upptäckt på NMEA2000-bussen, men ingen leverantör installerad på Signal K-servern — reglagen är avstängda.",
-    "noDeviceRegistered": "Autopilot-API:t svarar men ingen enhet är registrerad — kontrollera leverantörspluginets konfiguration."
+    "noDeviceRegistered": "Autopilot-API:t svarar men ingen enhet är registrerad — kontrollera leverantörspluginets konfiguration.",
+    "names": {
+      "auto": "auto",
+      "compass": "kompass",
+      "wind": "vind",
+      "truewind": "sann vind",
+      "windtrue": "sann vind",
+      "gps": "GPS",
+      "route": "rutt",
+      "dodge": "undanmanöver",
+      "enabled": "på",
+      "disabled": "av",
+      "standby": "standby",
+      "offline": "offline",
+      "track": "rutt",
+      "nodrift": "utan avdrift"
+    }
   },
   "debug": {
     "systemDebug": "Systemfelsökning",
@@ -512,7 +527,8 @@
     "distance": "Avst.",
     "bearing": "Bär.",
     "compassHeading": "Kompass",
-    "signalLossHeading": "Ingen kurssignal"
+    "signalLossHeading": "Ingen kurssignal",
+    "autoRange": "Automatisk räckvidd"
   },
   "logbook": {
     "logbookEntries": "Loggboksposter",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Kvittera",
     "alarmSilenced": "Tystat",
     "alarmAcknowledged": "Kvitterat",
-    "internalDebugTelemetry": "Interna diagnosdata"
+    "internalDebugTelemetry": "Interna diagnosdata",
+    "silentSensors": "Givare utan data",
+    "noEngineData": "Inga motordata mottagna från Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Registrera tankning",
@@ -784,7 +802,9 @@
   },
   "laylines": {
     "tack": "Slag",
-    "gybe": "Gipp"
+    "gybe": "Gipp",
+    "port": "Babords halsar",
+    "starboard": "Styrbords halsar"
   },
   "advice": {
     "avoid": "Undvik: {{deg}}° åt {{side}}",
@@ -856,8 +876,9 @@
     "advice": "Föreslagen kursändring (endast råd)",
     "trim": "Skotvagnar och rorkult (accentfärg): lägen att läsa av",
     "loads": "Skot, kicker och akterstag: last, grönt (släckt) till rött (hårt skotat)",
-    "isochrones": "Isokroner: var du är om 5, 10, 15 min på varje kurs (polar, vind, ström); prick: nuvarande kurs",
-    "yields": "Violett fartyg: kollisionsrisk, det ska hålla undan för dig (pil: förväntad manöver)"
+    "isochrones": "Polar runt båten: vart varje kurs tar dig på 5, 10, 15 och 20 min, från långsammast (röd) till snabbast (grön), streckad mot vinden. I kartans skala när du zoomat ut.",
+    "yields": "Violett fartyg: kollisionsrisk, det ska hålla undan för dig (pil: förväntad manöver)",
+    "sailFlow": "Vindlager, lufttrådar runt seglen: bromsad (orange), fri vind (ljus), accelererad (grön); bakom, luften som seglen bromsat och rört om. Beräknat, inte uppmätt"
   },
   "replay": {
     "title": "Uppspelning",
@@ -875,7 +896,13 @@
     "forecast": "Prognos",
     "slack": "Strömvändning",
     "calm": "Stiltje",
-    "now": "Nu"
+    "now": "Nu",
+    "sails": "Segel",
+    "fullMain": "fullt storsegel",
+    "reefs": "rev {{n}}",
+    "spi": "spinnaker",
+    "staysail": "stagfock",
+    "apparent": "Skenbar"
   },
   "manual": {
     "unavailable": "Handböckerna kan inte laddas.",
@@ -912,5 +939,49 @@
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturnus"
+  },
+  "bomea": {
+    "intro": "Bomea är ett fritt uppslagsverk om båtar med 3D-modeller, och en loggbok för båtägare. Visa din båtmodell i 3D-vyn och spara seglatserna och tankningarna som registrerats ombord i din båts loggbok.",
+    "findModel": "Hitta din båtmodell",
+    "findPlaceholder": "Dufour 310, First 27, Lagoon 42…",
+    "search": "Sök",
+    "noResult": "Ingen båt hittades med det namnet.",
+    "use": "Använd",
+    "no3d": "Ingen 3D-modell än",
+    "imported": "{{name}} är nu båten i 3D-vyn.",
+    "myBoat": "Min båt på Bomea",
+    "connectWhy": "Anslut för att skicka seglatser, tankningar och motortimmar som registrerats ombord till din båts loggbok på Bomea.",
+    "connect": "Anslut till Bomea",
+    "connected": "Ansluten till Bomea",
+    "connectedAs": "Ansluten som {{name}}",
+    "whichBoat": "Vilken båt är detta?",
+    "syncNow": "Synkronisera nu",
+    "synced": "Skickat: {{trips}} seglatser, {{fuel}} tankningar.",
+    "openLogbook": "Öppna loggboken",
+    "useMyModel": "Använd min båts 3D-modell",
+    "disconnect": "Koppla från",
+    "lastSync": "Senaste synkronisering: {{date}}",
+    "server": "Bomea-server"
+  },
+  "globe": {
+    "open": "Visa jordgloben",
+    "boat": "Tillbaka till båten",
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "height": "Höjd",
+    "wind": "Vind",
+    "rain": "Regn",
+    "voyages": "Seglatser",
+    "noForecast": "Ingen prognos: vind uppmätt ombord"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min",
+    "ideal": "Bästa kurs",
+    "toStarboard": "{{deg}}° åt styrbord",
+    "toPort": "{{deg}}° åt babord",
+    "onCourse": "på kursen",
+    "waypoint": "mot waypointen",
+    "upwind": "på kryss",
+    "downwind": "på läns"
   }
 }

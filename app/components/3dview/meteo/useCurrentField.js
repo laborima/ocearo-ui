@@ -10,8 +10,8 @@ import { getRenderProfile } from '../../utils/RenderProfile';
 const PATHS = ['navigation.position', 'environment.current'];
 export const DEFAULT_CURRENT_MAP = 'thermal';
 // Arrow size on screen: shares of its distance to the camera
-export const CURRENT_ARROW_LENGTH = 0.16;
-export const CURRENT_ARROW_WIDTH = 0.028;
+export const CURRENT_ARROW_LENGTH = 0.11;
+export const CURRENT_ARROW_WIDTH = 0.018;
 // Below this the field has no value at all: a land cell of the model
 const NO_DATA = 0.005;
 
@@ -86,9 +86,9 @@ export const useCurrentField = () => {
  * @param {(x:number, y:number, z:number) => boolean} [o.onScreen] - whether a point of the frame is in view
  */
 export const currentMarkers = ({ field, hour, top, mapName, refE, refN, cx, cy, heightM, scale, radius, z, isWater = () => true, onScreen = () => true }) => {
-    const step = Math.min(400, Math.max(25, Math.round(heightM * 0.9 / 5) * 5));
-    // Fewer on a Pi
-    const max = getRenderProfile().id === 'pi' ? 20 : 40;
+    const step = Math.min(1000, Math.max(60, Math.round(heightM * 2.4 / 10) * 10));
+    // A few, for the speed and the trend: the water itself shows the way
+    const max = getRenderProfile().id === 'pi' ? 5 : 8;
     // The closest nodes to the camera are mostly behind it: keep the ones on
     // screen first, then the closest of those
     const nodes = markerLattice({ cx, cy, radius, step, near: step * 3, originE: refE, originN: refN, max: 400 });

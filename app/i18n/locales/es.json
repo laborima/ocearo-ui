@@ -59,7 +59,7 @@
     "parkingMode": "Modo aparcamiento",
     "nightMode": "Modo nocturno",
     "seaState": "Estado del mar",
-    "polarView": "Vista polar",
+    "polarView": "Polar y rumbo ideal",
     "laylines3D": "Laylines 3D",
     "aisRadar": "Radar AIS",
     "oceanBlack": "Cuadrícula (sin mar)",
@@ -225,9 +225,6 @@
     "depletionIn": "AGOTAMIENTO EN {{hours}}H",
     "endurance": "AUTONOMÍA: {{hours}}H",
     "nominalGrid": "RED NOMINAL",
-    "loadDistribution": "Análisis de distribución de carga",
-    "autopilotNode": "Nodo de piloto automático",
-    "telemetryArray": "Array de telemetría",
     "voltageNode": "Nodo de voltaje",
     "amperageLoad": "Carga de amperaje",
     "gridOutput": "Salida de red",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Métricas del host no disponibles",
     "rpiThrottlingHeat": "Limitación activa — SoC sobrecalentado",
     "rpiThrottlingPower": "Limitación activa — subtensión, revise la alimentación",
-    "rpiThrottlingPast": "Limitado desde el arranque — calor o alimentación"
+    "rpiThrottlingPast": "Limitado desde el arranque — calor o alimentación",
+    "autonomy": "Autonomía",
+    "lastMinute": "Último minuto"
   },
   "autopilot": {
     "apparentWindAngle": "Ángulo de viento aparente",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Error al guardar configuración del mando: {{message}}",
     "providerMissing": "No hay proveedor de piloto automático instalado en el servidor Signal K — esta vista es de solo lectura.",
     "providerMissingButDetected": "Piloto detectado en el bus NMEA2000, pero no hay proveedor de piloto automático en el servidor Signal K — mandos desactivados.",
-    "noDeviceRegistered": "La API del piloto responde pero no hay ningún dispositivo registrado — revise la configuración del plugin proveedor."
+    "noDeviceRegistered": "La API del piloto responde pero no hay ningún dispositivo registrado — revise la configuración del plugin proveedor.",
+    "names": {
+      "auto": "auto",
+      "compass": "compás",
+      "wind": "viento",
+      "truewind": "viento real",
+      "windtrue": "viento real",
+      "gps": "GPS",
+      "route": "ruta",
+      "dodge": "esquivar",
+      "enabled": "activado",
+      "disabled": "desactivado",
+      "standby": "en espera",
+      "offline": "sin conexión",
+      "track": "ruta",
+      "nodrift": "sin deriva"
+    }
   },
   "debug": {
     "systemDebug": "Depuración del sistema",
@@ -512,7 +527,8 @@
     "distance": "Dist.",
     "bearing": "Dem.",
     "compassHeading": "Compás",
-    "signalLossHeading": "Sin señal de rumbo"
+    "signalLossHeading": "Sin señal de rumbo",
+    "autoRange": "Alcance auto"
   },
   "logbook": {
     "logbookEntries": "Entradas del cuaderno",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Reconocer",
     "alarmSilenced": "Silenciada",
     "alarmAcknowledged": "Reconocida",
-    "internalDebugTelemetry": "Telemetría de diagnóstico interna"
+    "internalDebugTelemetry": "Telemetría de diagnóstico interna",
+    "silentSensors": "Sensores sin datos",
+    "noEngineData": "No se reciben datos del motor de Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Registrar repostaje",
@@ -784,7 +802,9 @@
   },
   "laylines": {
     "tack": "Virada",
-    "gybe": "Trasluchada"
+    "gybe": "Trasluchada",
+    "port": "Amurado a babor",
+    "starboard": "Amurado a estribor"
   },
   "advice": {
     "avoid": "Evitar: {{deg}}° a {{side}}",
@@ -856,8 +876,9 @@
     "advice": "Cambio de rumbo sugerido (solo consejo)",
     "trim": "Carros y caña (color de acento): posiciones a leer",
     "loads": "Escotas, contra y backstay: carga, verde (largado) a rojo (cazado)",
-    "isochrones": "Isócronas: dónde estará en 5, 10, 15 min en cada rumbo (polar, viento, corriente); punto: rumbo actual",
-    "yields": "Barco violeta: riesgo de abordaje, debe apartarse de usted (flecha: su maniobra esperada)"
+    "isochrones": "Polar alrededor del barco: adónde le lleva cada rumbo en 5, 10, 15 y 20 min, del más lento (rojo) al más rápido (verde), rayado contra el viento. A escala de la carta al alejar la vista.",
+    "yields": "Barco violeta: riesgo de abordaje, debe apartarse de usted (flecha: su maniobra esperada)",
+    "sailFlow": "Capa de viento, hilos de aire en torno a las velas: frenado (naranja), viento libre (claro), acelerado (verde); detrás, el aire frenado y revuelto por las velas. Calculado, no medido"
   },
   "replay": {
     "title": "Repetición",
@@ -875,7 +896,13 @@
     "forecast": "Previsión",
     "slack": "Repunte",
     "calm": "Calma",
-    "now": "Ahora"
+    "now": "Ahora",
+    "sails": "Velas",
+    "fullMain": "mayor entera",
+    "reefs": "rizo {{n}}",
+    "spi": "spi",
+    "staysail": "trinqueta",
+    "apparent": "Aparente"
   },
   "manual": {
     "unavailable": "No se pueden cargar los manuales.",
@@ -912,5 +939,49 @@
     "mars": "Marte",
     "jupiter": "Júpiter",
     "saturn": "Saturno"
+  },
+  "bomea": {
+    "intro": "Bomea es una enciclopedia libre de barcos con modelos 3D y un cuaderno de bitácora para propietarios. Muestre su modelo de barco en la vista 3D y guarde las travesías y repostajes registrados a bordo en el cuaderno de su barco.",
+    "findModel": "Buscar su modelo de barco",
+    "findPlaceholder": "Dufour 310, First 27, Lagoon 42…",
+    "search": "Buscar",
+    "noResult": "No se encontró ningún barco con ese nombre.",
+    "use": "Usar",
+    "no3d": "Aún sin modelo 3D",
+    "imported": "{{name}} es ahora el barco de la vista 3D.",
+    "myBoat": "Mi barco en Bomea",
+    "connectWhy": "Conéctese para enviar las travesías, los repostajes y las horas de motor registrados a bordo al cuaderno de su barco en Bomea.",
+    "connect": "Conectar con Bomea",
+    "connected": "Conectado a Bomea",
+    "connectedAs": "Conectado como {{name}}",
+    "whichBoat": "¿Qué barco es este?",
+    "syncNow": "Sincronizar ahora",
+    "synced": "Enviado: {{trips}} travesías, {{fuel}} repostajes.",
+    "openLogbook": "Abrir el cuaderno",
+    "useMyModel": "Usar el modelo 3D de mi barco",
+    "disconnect": "Desconectar",
+    "lastSync": "Última sincronización: {{date}}",
+    "server": "Servidor Bomea"
+  },
+  "globe": {
+    "open": "Ver el globo",
+    "boat": "Volver al barco",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "height": "Altura",
+    "wind": "Viento",
+    "rain": "Lluvia",
+    "voyages": "Travesías",
+    "noForecast": "Sin previsión: viento medido a bordo"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min",
+    "ideal": "Rumbo ideal",
+    "toStarboard": "{{deg}}° a estribor",
+    "toPort": "{{deg}}° a babor",
+    "onCourse": "en rumbo",
+    "waypoint": "hacia el waypoint",
+    "upwind": "en ceñida",
+    "downwind": "en popa"
   }
 }

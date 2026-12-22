@@ -59,7 +59,7 @@
     "parkingMode": "Mode parking",
     "nightMode": "Mode nuit",
     "seaState": "État de la mer",
-    "polarView": "Vue polaire",
+    "polarView": "Polaires et cap idéal",
     "laylines3D": "Laylines 3D",
     "aisRadar": "Radar AIS",
     "oceanBlack": "Grille (sans mer)",
@@ -204,7 +204,7 @@
     "energy": "Énergie",
     "usage": "Utilisation",
     "perf": "Perf",
-    "powerGridStatus": "État du réseau électrique",
+    "powerGridStatus": "État des batteries",
     "batteryDetails": "Détails batterie",
     "batterySpecs": "Spécifications batterie",
     "identifier": "Identifiant",
@@ -217,21 +217,18 @@
     "nominal": "NOMINALE",
     "actual": "RÉELLE",
     "remaining": "RESTANTE",
-    "gridNodeStatus": "État du nœud réseau",
-    "systemInflow": "Flux entrant",
-    "systemOutflow": "Flux sortant",
-    "criticalNode": "NŒUD CRITIQUE",
+    "gridNodeStatus": "État de la batterie",
+    "systemInflow": "Charge",
+    "systemOutflow": "Décharge",
+    "criticalNode": "BATTERIE CRITIQUE",
     "acquiringFullCharge": "CHARGE EN COURS",
     "depletionIn": "ÉPUISEMENT DANS {{hours}}H",
     "endurance": "AUTONOMIE : {{hours}}H",
-    "nominalGrid": "RÉSEAU NOMINAL",
-    "loadDistribution": "Analyse de répartition de charge",
-    "autopilotNode": "Nœud pilote auto",
-    "telemetryArray": "Réseau télémétrie",
-    "voltageNode": "Nœud tension",
-    "amperageLoad": "Charge ampérage",
-    "gridOutput": "Sortie réseau",
-    "telemetryHistory": "Historique télémétrie",
+    "nominalGrid": "BATTERIES OK",
+    "voltageNode": "Tension",
+    "amperageLoad": "Intensité",
+    "gridOutput": "Consommation",
+    "telemetryHistory": "Historique",
     "systemDiagnostic": "Diagnostic système",
     "graphicsEngine": "Moteur graphique",
     "drawCalls": "Appels de rendu",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Métriques hôte indisponibles",
     "rpiThrottlingHeat": "Bridage en cours — surchauffe du SoC",
     "rpiThrottlingPower": "Bridage en cours — sous-tension, vérifiez l'alimentation",
-    "rpiThrottlingPast": "Bridage constaté depuis le démarrage — chaleur ou alimentation"
+    "rpiThrottlingPast": "Bridage constaté depuis le démarrage — chaleur ou alimentation",
+    "autonomy": "Autonomie",
+    "lastMinute": "Dernière minute"
   },
   "autopilot": {
     "apparentWindAngle": "Angle du vent apparent",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Échec de la sauvegarde de la configuration : {{message}}",
     "providerMissing": "Aucun fournisseur d'autopilote installé sur le serveur Signal K — cette vue est en lecture seule.",
     "providerMissingButDetected": "Pilote détecté sur le bus NMEA2000, mais aucun fournisseur d'autopilote n'est installé sur le serveur Signal K — les commandes sont désactivées.",
-    "noDeviceRegistered": "L'API autopilote répond mais aucun appareil n'est enregistré — vérifiez la configuration du plugin fournisseur."
+    "noDeviceRegistered": "L'API autopilote répond mais aucun appareil n'est enregistré — vérifiez la configuration du plugin fournisseur.",
+    "names": {
+      "auto": "auto",
+      "compass": "compas",
+      "wind": "vent",
+      "truewind": "vent réel",
+      "windtrue": "vent réel",
+      "gps": "GPS",
+      "route": "route",
+      "dodge": "évitement",
+      "enabled": "activé",
+      "disabled": "désactivé",
+      "standby": "en veille",
+      "offline": "hors ligne",
+      "track": "route",
+      "nodrift": "sans dérive"
+    }
   },
   "debug": {
     "systemDebug": "Débogage système",
@@ -346,12 +361,12 @@
   },
   "widgets": {
     "solarCycle": "Soleil",
-    "signalLossCelestial": "Perte de signal : nœud céleste",
+    "signalLossCelestial": "Pas de données astronomiques",
     "solarIngress": "Lever",
     "solarEgress": "Coucher",
     "localMeridian": "Méridien",
     "solarRadiation": "Solaire",
-    "signalLossUV": "Perte de signal : nœud UV",
+    "signalLossUV": "Pas de données UV",
     "riskThreshold": "RISQUE",
     "uvLow": "Faible",
     "uvModerate": "Modéré",
@@ -361,7 +376,7 @@
     "uvUnknown": "INCONNU",
     "offline": "HORS LIGNE",
     "humidityAnalysis": "Humidité",
-    "signalLossHygrometer": "Perte de signal : hygromètre",
+    "signalLossHygrometer": "Pas de mesure d'humidité",
     "tooDry": "Sec",
     "tooHumid": "Humide",
     "moderate": "Modéré",
@@ -371,12 +386,12 @@
     "saturated": "Saturé",
     "dewPoint": "Rosée",
     "pressureTelemetry": "Pression",
-    "signalLossPressure": "Perte de signal : nœud pression",
+    "signalLossPressure": "Pas de mesure de pression",
     "pressureLow": "Basse",
     "pressureHigh": "Haute",
     "pressureNormal": "Normale",
     "airQualityMonitoring": "Qualité de l'air",
-    "signalLossAir": "Perte de signal : capteurs air",
+    "signalLossAir": "Pas de mesure de l'air",
     "co2Concentration": "Concentration CO₂ (ppm)",
     "vocGasResistance": "COV — résistance gaz",
     "atmosphere": "atmosphère",
@@ -389,13 +404,13 @@
     "aqUnhealthy": "Malsain",
     "aqHazardous": "Dangereux",
     "tidalTelemetry": "Marées",
-    "signalLossTidal": "Perte de signal : nœud marée",
+    "signalLossTidal": "Pas de données de marée",
     "rising": "▲ Montante",
     "ebb": "▼ Descendante",
     "high": "PM",
     "low": "BM",
     "temperatureMonitoring": "Température",
-    "signalLossThermal": "Perte de signal : capteurs thermiques",
+    "signalLossThermal": "Pas de mesure de température",
     "atmosphereLabel": "Air",
     "hydrosphere": "Mer",
     "airSystem": "AIR",
@@ -422,11 +437,11 @@
     "veryFast": "Très rapide",
     "driftEffect": "Effet de dérive",
     "attitudeInertial": "Assiette",
-    "signalLossIMU": "Perte de signal : nœud IMU",
-    "initializingNode": "Initialisation du nœud",
-    "telemetryLive": "Télémétrie en direct",
+    "signalLossIMU": "Pas de mesure de gîte",
+    "initializingNode": "Chargement",
+    "telemetryLive": "En direct",
     "energyStorage": "Énergie",
-    "signalLossPowerGrid": "Perte de signal : réseau électrique",
+    "signalLossPowerGrid": "Pas de données électriques",
     "serviceBank": "Banc servitude",
     "ignitionBank": "Banc démarrage",
     "serviceCap": "CAP. SERVITUDE",
@@ -437,10 +452,10 @@
     "batteryExcellent": "Excellent",
     "health": "SANTÉ",
     "analyzingCells": "ANALYSE DES CELLULES",
-    "gridLoad": "Charge réseau :",
+    "gridLoad": "Consommation :",
     "operatingRange": "Plage : 11.0V — 13.0V",
     "storageSystems": "Réservoirs",
-    "signalLossLevelSensors": "Perte de signal : capteurs de niveau",
+    "signalLossLevelSensors": "Pas de mesure de niveau",
     "tankFuel": "Carburant",
     "tankFreshWater": "Eau douce",
     "tankWasteWater": "Eaux usées",
@@ -451,13 +466,13 @@
     "tankMedium": "Moyen",
     "tankFull": "Plein",
     "aisTacticalRadar": "AIS",
-    "signalLossAIS": "Perte de signal : récepteur AIS",
+    "signalLossAIS": "Pas de réception AIS",
     "range": "PORTÉE :",
     "targets": "CIBLES :",
-    "tacticalAnalysis": "Tactique",
+    "tacticalAnalysis": "Analyse",
     "meteorologicalData": "Météo",
     "acquiringSatellite": "Sat...",
-    "signalLossWeather": "Perte de signal : station météo",
+    "signalLossWeather": "Pas de données météo",
     "updateForecast": "Maj",
     "clearSkies": "Clair",
     "partlyCloudy": "Mi-couv.",
@@ -474,7 +489,7 @@
     "dataSourceDemo": "Démo",
     "now": "Actuel",
     "atmosphericVisibility": "Visibilité",
-    "signalLossOptical": "Perte de signal : capteurs optiques",
+    "signalLossOptical": "Pas de mesure de luminosité",
     "denseFog": "Brouillard",
     "thickFog": "Brouillard épais",
     "moderateFog": "Brouillard mod.",
@@ -500,8 +515,8 @@
     "waypoints": "Wpts",
     "routes": "Routes",
     "storedWaypoints": "Wpts",
-    "noActiveNodes": "Aucun nœud actif",
-    "missionRoutes": "Mission",
+    "noActiveNodes": "Aucun appareil actif",
+    "missionRoutes": "Routes",
     "noRoutesLoaded": "Aucune",
     "noDestination": "Sans dest.",
     "activeRoute": "Route",
@@ -512,7 +527,8 @@
     "distance": "Dist.",
     "bearing": "Relèv.",
     "compassHeading": "Compas",
-    "signalLossHeading": "Pas de signal de cap"
+    "signalLossHeading": "Pas de signal de cap",
+    "autoRange": "Portée auto"
   },
   "logbook": {
     "logbookEntries": "Entrées du journal",
@@ -522,17 +538,17 @@
     "cruiseTimeline": "Chronologie de croisière",
     "aiAuto": "IA Auto",
     "manual": "Manuel",
-    "fleetIntelligence": "Intelligence de flotte",
-    "aiPoweredAnalysis": "Analyse de mission et optimisation opérationnelle par IA",
+    "fleetIntelligence": "Analyse du bord",
+    "aiPoweredAnalysis": "Analyse de la navigation par IA",
     "selectOperation": "Sélectionner l'opération",
     "neuralProcessing": "Traitement neuronal en cours...",
-    "processNode": "Nœud de traitement :",
+    "processNode": "Traitement :",
     "operationReport": "Rapport d'opération :",
     "executiveSummary": "RÉSUMÉ EXÉCUTIF",
     "strategicInsights": "ANALYSES STRATÉGIQUES",
     "operationalAdvice": "CONSEILS OPÉRATIONNELS",
-    "voiceTelemetry": "TÉLÉMÉTRIE VOCALE",
-    "rawTelemetryData": "DONNÉES BRUTES DE TÉLÉMÉTRIE",
+    "voiceTelemetry": "NOTE VOCALE",
+    "rawTelemetryData": "DONNÉES BRUTES",
     "generated": "GÉNÉRÉ :",
     "diagnosticReady": "Diagnostic prêt",
     "diagnosticReadyDesc": "L'IA OcearoCore est prête à analyser les données de croisière et fournir des informations stratégiques.",
@@ -541,11 +557,11 @@
     "author": "Auteur",
     "note": "Note",
     "authorPlaceholder": "Ex : Capitaine",
-    "notePlaceholder": "Décrivez l'état de la mission ou vos observations...",
+    "notePlaceholder": "Décrivez la navigation ou vos observations...",
     "cancel": "Annuler",
     "saveEntry": "Enregistrer",
-    "missionTimeline": "Chronologie de mission",
-    "tacticalLog": "Journal tactique",
+    "missionTimeline": "Fil de la navigation",
+    "tacticalLog": "Journal de bord",
     "time": "Heure",
     "courseCol": "Cap",
     "sog": "SOG",
@@ -655,18 +671,18 @@
     "energyDistribution": "Distribution d'énergie",
     "ignitionBank": "Banc démarrage",
     "serviceBank": "Banc servitude",
-    "voltageNode": "Nœud tension",
-    "amperageLoad": "Charge ampérage",
+    "voltageNode": "Tension",
+    "amperageLoad": "Intensité",
     "chargingSystems": "Systèmes de charge",
     "alternatorOutput": "Sortie alternateur",
     "chargeIntensity": "Intensité de charge",
     "resourceManagement": "Gestion des ressources",
     "registerRefill": "Enregistrer un plein",
-    "nodeError": "Erreur nœud :",
+    "nodeError": "Erreur :",
     "consumptionRate": "Taux de consommation",
     "injectionPressure": "Pression d'injection",
     "primaryReservoir": "Réservoir principal",
-    "telemetryDetails": "Détails télémétrie",
+    "telemetryDetails": "Détail des mesures",
     "levelPercentage": "Niveau en pourcentage",
     "totalCapacity": "Capacité totale",
     "currentEngineHours": "Heures moteur",
@@ -691,7 +707,7 @@
     "notificationLog": "Journal des notifications",
     "showAll": "Tout afficher",
     "showLess": "Réduire",
-    "healthyTelemetryNodes": "Nœuds de télémétrie sains",
+    "healthyTelemetryNodes": "Capteurs en bon état",
     "criticalNodeAlarms": "Alarmes critiques",
     "alertLevel3": "Alerte niveau 3",
     "systemAnomalies": "Anomalies système",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Acquitter",
     "alarmSilenced": "Silence activé",
     "alarmAcknowledged": "Acquittée",
-    "internalDebugTelemetry": "Télémétrie de débogage interne"
+    "internalDebugTelemetry": "Données de diagnostic",
+    "silentSensors": "Capteurs sans donnée",
+    "noEngineData": "Aucune donnée moteur reçue de Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Enregistrer un plein",
@@ -722,12 +740,12 @@
     "autoCalculated": "Calculé automatiquement"
   },
   "mediaPlayer": {
-    "entertainmentNodes": "Nœuds de divertissement",
-    "externalNode": "Nœud externe",
-    "redirecting": "Redirection vers le nœud externe",
+    "entertainmentNodes": "Musique et vidéo",
+    "externalNode": "Application externe",
+    "redirecting": "Ouverture de l'application",
     "launch": "Lancer",
     "connectionRefused": "Connexion refusée par {{name}}",
-    "openExternalNode": "Ouvrir le nœud externe"
+    "openExternalNode": "Ouvrir l'application"
   },
   "errors": {
     "errorGeneratingUrl": "Erreur de génération de l'URL de l'application",
@@ -785,7 +803,9 @@
   "laylines": {
     "tack": "Virer",
     "gybe": "Empanner",
-    "forecastWind": "vent prévu"
+    "forecastWind": "vent prévu",
+    "port": "Bâbord amures",
+    "starboard": "Tribord amures"
   },
   "advice": {
     "avoid": "Éviter : {{deg}}° sur {{side}}",
@@ -857,8 +877,9 @@
     "advice": "Changement de cap suggéré (conseil seulement)",
     "trim": "Chariots et barre (couleur d'accent) : positions à lire",
     "loads": "Écoutes, hale-bas et pataras : charge, du vert (choqué) au rouge (étarqué)",
-    "isochrones": "Isochrones : où vous serez dans 5, 10, 15 min selon le cap (polaire, vent, courant) ; point : cap actuel",
-    "yields": "Navire violet : risque de collision, c'est à lui de s'écarter (flèche : sa manœuvre attendue)"
+    "isochrones": "Polaires autour du bateau : où chaque cap vous mène en 5, 10, 15 et 20 min, du plus lent (rouge) au plus rapide (vert), hachuré face au vent. À l'échelle de la carte une fois dézoomé.",
+    "yields": "Navire violet : risque de collision, c'est à lui de s'écarter (flèche : sa manœuvre attendue)",
+    "sailFlow": "Couche Vent, filets d'air autour des voiles : ralentis (orange), au vent libre (clair), accélérés (vert) ; derrière, l'air freiné et brassé par les voiles. Calculé, non mesuré"
   },
   "replay": {
     "title": "Rejeu",
@@ -876,7 +897,13 @@
     "forecast": "Prévision",
     "slack": "Étale",
     "calm": "Calme",
-    "now": "Maintenant"
+    "now": "Maintenant",
+    "sails": "Voiles",
+    "fullMain": "GV haute",
+    "reefs": "{{n}} ris",
+    "spi": "spi",
+    "staysail": "trinquette",
+    "apparent": "Apparent"
   },
   "manual": {
     "unavailable": "Impossible de charger les manuels.",
@@ -945,7 +972,7 @@
       "spots": {
         "toolbar": {
           "title": "Modes et couches",
-          "text": "Modes navigation, mouillage et port, puis le thème, la mer (noire, eau 3D, carte, bathymétrie, météo), les anneaux polaires et les laylines, et le trafic AIS. Un point sous un bouton indique qu'il est actif."
+          "text": "Modes navigation, mouillage et port, puis le thème, la base (mer, grille, carte 3D) et les couches : AIS, vent, courants, laylines, polaire, balisage. Un point sous un bouton indique qu'il est actif."
         },
         "speed": {
           "title": "Vitesse",
@@ -1006,8 +1033,8 @@
       "intro": "Avec un waypoint et vos polaires, la scène montre où vous allez et à quelle vitesse vous pourriez y arriver.",
       "spots": {
         "toggles": {
-          "title": "Anneaux polaires et laylines",
-          "text": "Le bouton compas affiche les anneaux polaires (avec la mer noire), le bouton règle les laylines."
+          "title": "Polaire et laylines",
+          "text": "Le bouton des couches affiche la polaire avec le meilleur cap, et les laylines."
         },
         "waypoint": {
           "title": "Distance au waypoint",
@@ -1018,8 +1045,8 @@
           "text": "Le ruban à chevrons bleus mène au prochain waypoint."
         },
         "isochrones": {
-          "title": "Anneaux polaires",
-          "text": "Où vous serez dans 5, 10 et 15 minutes à chaque cap, d'après votre polaire, le vent et le courant. Le point est votre cap actuel."
+          "title": "Polaire",
+          "text": "Où chaque cap vous mène en 5, 10, 15 et 20 minutes, d'après votre polaire, le vent et le courant : rouge le plus lent, vert le plus rapide, hachuré face au vent. Le trait jaune est le meilleur cap vers le waypoint."
         },
         "laylines": {
           "title": "Laylines",
@@ -1168,8 +1195,8 @@
           "text": "Faites glisser sur les 48 prochaines heures. Les courbes donnent le vent (vert) et le courant (jaune) au bateau, avec leur valeur à l'heure choisie."
         },
         "wind": {
-          "title": "Flèches de vent",
-          "text": "Où va le vent, sa force en nœuds sur la flèche. Liseré rouge : il forcit dans l'heure ; bleu : il faiblit."
+          "title": "Le vent",
+          "text": "L'air file dans le sens du vent ; les risées passent en nappes plus denses. De plus haut, des flèches donnent la force en nœuds : liseré rouge, il forcit dans l'heure ; bleu, il faiblit."
         },
         "current": {
           "title": "Courants",
@@ -1312,5 +1339,49 @@
   },
   "viewButtons": {
     "recenter": "Recentrer sur le bateau"
+  },
+  "bomea": {
+    "intro": "Bomea est une encyclopédie libre des bateaux avec modèles 3D, et un carnet de bord pour les propriétaires. Affichez votre modèle de bateau dans la vue 3D et gardez les navigations et pleins enregistrés à bord dans le carnet de votre bateau.",
+    "findModel": "Trouver votre modèle de bateau",
+    "findPlaceholder": "Dufour 310, First 27, Lagoon 42…",
+    "search": "Rechercher",
+    "noResult": "Aucun bateau trouvé avec ce nom.",
+    "use": "Utiliser",
+    "no3d": "Pas encore de modèle 3D",
+    "imported": "{{name}} est maintenant le bateau de la vue 3D.",
+    "myBoat": "Mon bateau sur Bomea",
+    "connectWhy": "Connectez-vous pour envoyer les navigations, les pleins et les heures moteur enregistrés à bord dans le carnet de votre bateau sur Bomea.",
+    "connect": "Se connecter à Bomea",
+    "connected": "Connecté à Bomea",
+    "connectedAs": "Connecté en tant que {{name}}",
+    "whichBoat": "Quel est ce bateau ?",
+    "syncNow": "Synchroniser",
+    "synced": "Envoyé : {{trips}} navigations, {{fuel}} pleins.",
+    "openLogbook": "Ouvrir le carnet",
+    "useMyModel": "Utiliser le modèle 3D de mon bateau",
+    "disconnect": "Se déconnecter",
+    "lastSync": "Dernière synchro : {{date}}",
+    "server": "Serveur Bomea"
+  },
+  "globe": {
+    "open": "Voir le globe",
+    "boat": "Revenir au bateau",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "height": "Altitude",
+    "wind": "Vent",
+    "rain": "Pluie",
+    "voyages": "Navigations",
+    "noForecast": "Prévision indisponible : vent mesuré à bord"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min",
+    "ideal": "Cap idéal",
+    "toStarboard": "{{deg}}° à tribord",
+    "toPort": "{{deg}}° à bâbord",
+    "onCourse": "vous y êtes",
+    "waypoint": "vers le waypoint",
+    "upwind": "au près",
+    "downwind": "au portant"
   }
 }

@@ -97,6 +97,10 @@
       {
         "b": "Buoys, beacons and the night sky.",
         "text": "OpenSeaMap and AIS marks in 3D with their lights flashing, and the stars, planets and Moon where they really are."
+      },
+      {
+        "b": "Zoom out to the whole Earth.",
+        "text": "The sea becomes the regional chart, then a globe with day and night, the forecast wind and rain and your recorded voyages."
       }
     ],
     "video_alt": "Bathymetry view: the seabed as a survey grid under the boat",
@@ -104,10 +108,14 @@
     "alt_bathy": "3D chart: the seabed in relief, coloured by depth, with the chart over it",
     "tag_chart": "NOAA charts (US)",
     "tag_bathy": "3D chart",
-    "alt_night": "Night sky: the Moon, planets and named stars over lit buoys",
+    "alt_night": "Night sky: the Moon and Mars over lit buoys",
     "alt_marks": "Cardinal buoys in 3D at dusk, light flashing",
     "tag_night": "Night sky",
-    "tag_marks": "Buoys and beacons"
+    "tag_marks": "Buoys and beacons",
+    "alt_region": "The regional chart with the forecast wind and rain and the recorded voyages",
+    "alt_globe": "The Earth from space with the boat",
+    "tag_region": "Forecast, zoomed out",
+    "tag_globe": "Globe"
   },
   "colreg": {
     "eyebrow": "Traffic and the rules of the road",
@@ -146,16 +154,16 @@
         "text": "draft stripes, telltales, sheet cars, reefs and the asymmetric spinnaker."
       },
       {
-        "b": "Laylines and isochrones:",
-        "text": "where you will be in 5, 10 and 15 minutes on every heading, VMG advice and a polar ghost boat."
+        "b": "Laylines and polar:",
+        "text": "how far each course takes you in 5, 10, 15 and 20 minutes, the best course to steer and a polar ghost boat."
       },
       {
         "b": "Wind and currents, 48 hours ahead:",
-        "text": "Windy colours for the wind, the water coloured by the current, chart-plotter arrows with the speed and whether it builds or eases, kept on board for offline use."
+        "text": "a moving mass of air in Windy colours, the way it flows around your sails, currents on the water; move the slider and the sails change for the wind to come."
       }
     ],
     "video_alt": "Beating home on the laylines with isochrones",
-    "alt_weather": "Wind forecast in 3D: arrows with the speed in knots and the 48-hour curve at the boat",
+    "alt_weather": "Wind forecast in 3D: threads of air over the sea and the 48-hour curve at the boat",
     "alt_trim": "Sail trim stripes and telltales under spinnaker",
     "tag_weather": "Wind and currents",
     "tag_trim": "Sail trim"

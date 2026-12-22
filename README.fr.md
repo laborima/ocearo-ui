@@ -18,7 +18,7 @@
 
 ![Sous spi à la sortie de La Rochelle : mer réaliste issue du vent réel, bandes de creux et penons, compas et marée](docs/screenshots/hero.jpg)
 
-> Toutes les images de cette page sont des captures de l’application, alimentée par des données réelles de La Rochelle du 4 octobre 2026 : vent Open-Meteo, marée, bathymétrie SHOM 20 m et trafic AIS scénarisé.
+> Toutes les images de cette page sont des captures d’Ocearo 2.2 avec un bateau, un vent, un courant et un trafic AIS simulés, le plus souvent au large de La Rochelle ; les cartes, les fonds, les marées, le soleil et les étoiles sont les vrais.
 
 ▶ **Visite en vidéo (2:33) :** [en français](https://youtu.be/gu08pE906Ms) · [in English](https://youtu.be/ZDUoifu3cdI) — sortie de La Rochelle, règles de barre, homme à la mer, bathymétrie, météo, moteur et journal de bord.
 
@@ -45,8 +45,9 @@
 
 - **Un bateau qu’on règle depuis l’écran.** Grand-voile, voiles d’avant et spi asymétrique dessinés d’après le vent (creux, vrillage, ris, changements de voile), avec bandes de creux, penons, chariot de grand-voile et chariots de foc à leur place.
 - **La mer autour de vous, en couches.** Trois bases — une mer réaliste construite à partir du vent réel (ou mesurée par une centrale inertielle), une grille épurée façon FSD pour la régate, ou la carte 3D avec les fonds en relief — et des couches par-dessus : trafic AIS, prévision de vent et de courants, laylines, polaire, bouées et balises en 3D, et le vrai ciel de nuit. Cartes NOAA dans les eaux américaines, des fonds plus fins partout dans le monde.
+- **Du cockpit au globe.** Dézoomez : la mer devient la carte de la région, puis la Terre, avec le vent et la pluie prévus et vos sorties enregistrées. Rezoomez pour revenir à bord.
 - **Un trafic lisible d’un coup d’œil.** Les cibles AIS dessinées selon leur type et leur taille réels, qui glissent entre deux messages, colorées selon qui doit manœuvrer d’après le RIPAM — avec la manœuvre à faire.
-- **La tactique.** Laylines vers le waypoint, isochrones tirées de vos polaires (où vous serez dans 5, 10 et 15 minutes), conseil VMG et bateau fantôme à la vitesse polaire.
+- **La tactique.** Laylines vers le waypoint, la polaire posée sur l’eau tout autour du bateau (où chaque cap vous mène en 5, 10, 15 et 20 minutes), le meilleur cap à suivre et bateau fantôme à la vitesse polaire.
 - **La sécurité d’abord.** Repère homme à la mer avec dérive estimée, veille au mouillage avec la vraie trace d’évitage, alerte de petits fonds selon votre tirant d’eau.
 - **Tout le reste du bord.** Tableau de bord, moteur et entretien, énergie, réservoirs, journal de bord avec rejeu des sorties, pilote automatique, médias et documents — en 12 langues, unités métriques, impériales ou nautiques, thèmes jour, sombre et nuit rouge.
 - **Pensé pour le bateau.** Fonctionne hors-ligne une fois la zone téléchargée, s’adapte au Raspberry Pi, ne lit que des chemins Signal K standard.
@@ -60,17 +61,23 @@ Le cœur d’Ocearo est une scène 3D en direct centrée sur votre bateau. Un bo
 | | |
 |---|---|
 | ![Carte 3D : les fonds en relief, la carte par-dessus](docs/screenshots/bathymetry.jpg) | ![Courants : l’eau colorée par le courant, flèches façon traceur](docs/screenshots/currents.jpg) |
-| **Carte 3D.** Les fonds en relief, colorés selon la profondeur, avec la carte en transparence par-dessus : isobathes, sondes à la marée du moment, ligne de sondeur depuis la quille, et l’eau trop peu profonde pour votre tirant d’eau hachurée en orange. Relevés SHOM de 5 à 20 m en France, EMODnet (~115 m) en Europe, grilles NOAA ailleurs (quelques mètres le long des côtes américaines). | **Courants.** L’eau, de la surface au fond, colorée par le courant (prévision Mercator via Open-Meteo, marée comprise) : claire à l’étale et sur les hauts-fonds, pleine couleur là où il porte. Des flèches façon traceur de cartes donnent la direction et la vitesse en nœuds, avec un liseré rouge quand il forcit et bleu quand il faiblit. |
-| ![Prévision de vent en 3D : flèches avec la vitesse et la courbe sur 48 h](docs/screenshots/weather.jpg) | ![Isochrones et laylines](docs/screenshots/polars.jpg) |
-| **Vent.** La prévision à 48 h autour du bateau (Open-Meteo) aux couleurs de Windy : l’air teinté par le vent, quelques traits et des flèches avec la force en nœuds. La barre de prévision a un curseur de temps et la courbe du vent et du courant au bateau sur les deux jours. | **Polaires et laylines.** Où les polaires vous mettent dans 5, 10 et 15 minutes à chaque cap, les laylines vers le waypoint et la VMG à suivre. |
+| **Carte 3D.** Les fonds en relief, colorés selon la profondeur, avec la carte en transparence par-dessus : isobathes, sondes à la marée du moment, ligne de sondeur depuis la quille, et l’eau trop peu profonde pour votre tirant d’eau hachurée en orange. Relevés SHOM de 5 à 20 m en France, EMODnet (~115 m) en Europe, grilles NOAA ailleurs (quelques mètres le long des côtes américaines). | **Courants.** L’eau, de la surface au fond, colorée par le courant (prévision Mercator via Open-Meteo, marée comprise) : claire à l’étale et sur les hauts-fonds, pleine couleur là où il porte. De fins filets montrent où il porte, et quelques flèches façon traceur de cartes donnent la direction et la vitesse en nœuds, avec un liseré rouge quand il forcit et bleu quand il faiblit. |
+| ![Prévision de vent en 3D : filets d’air au-dessus de la mer et courbe sur 48 h](docs/screenshots/weather.jpg) | ![La polaire sur l’eau autour du bateau, avec le meilleur cap vers le waypoint](docs/screenshots/polars.jpg) |
+| **Vent.** La prévision à 48 h autour du bateau (Open-Meteo) aux couleurs de Windy : une masse d’air en mouvement, en fins filets étagés, et des risées qui courent sur l’eau. La barre de prévision a un curseur de temps et la courbe du vent et du courant au bateau sur les deux jours ; déplacez-le, et les voiles se règlent, prennent un ris ou changent pour le vent de cette heure. | **Polaire et laylines.** Jusqu’où chaque cap vous mène en 5, 10, 15 et 20 minutes, du plus lent (rouge) au plus rapide (vert), hachuré face au vent ; le meilleur cap vers le waypoint avec le virage à faire, et les laylines avec l’heure du virement. |
+| ![L’air autour des voiles : filets ralentis au vent, accélérés sous le vent](docs/screenshots/sails.jpg) | ![La carte de la région avec le vent et la pluie prévus et les sorties enregistrées](docs/screenshots/globe-weather.jpg) |
+| **Le vent autour des voiles.** Des filets d’air suivent les deux faces des voiles : ralentis au vent (orange), accélérés sous le vent (vert), puis l’air lent et brassé laissé derrière. Calculé d’après les voiles dessinées et le vent apparent : il change avec le réglage, les ris et l’allure. Calculé, pas mesuré. | **En dézoomant.** Passé l’horizon, la vue 3D se fond dans la carte de la région : le vent prévu en filets, la pluie en cellules, sur quelque deux mille kilomètres et jusqu’à 47 heures, et les sorties enregistrées sur l’écran. Un interrupteur pour chaque. |
 | ![Carte marine NOAA sur les fonds aux Narrows, New York](docs/screenshots/chart.jpg) | ![Menu des couches, barre de prévision et cartes des coins](docs/screenshots/layers.jpg) |
 | **Cartes.** Dans les eaux américaines, la carte marine officielle de la NOAA (sondes, bouées, feux, tirants d’air des ponts) ; ailleurs OpenStreetMap avec le balisage OpenSeaMap, ou vos propres MBTiles via un fournisseur de cartes Signal K. | **Couches et cartes des coins.** Le menu des couches active ou coupe l’AIS, le vent, les courants, les laylines, la polaire et le balisage sur n’importe quelle base. En plein écran, une carte dans chaque coin du bas — fond, vent, vitesse ou marée, changée d’un tap — avec ses 10 dernières minutes. |
-| ![Ciel de nuit : la Lune, Mars, Jupiter, Procyon et Sirius au-dessus de l’entrée de La Rochelle, feux des bouées allumés](docs/screenshots/night-sky.jpg) | ![Bouées cardinales au crépuscule, feu allumé](docs/screenshots/seamarks.jpg) |
-| **Ciel de nuit.** Les 57 étoiles de navigation et la Polaire, Vénus, Mars, Jupiter, Saturne et la Lune avec sa phase, à leur vraie place d’après votre position et l’heure GPS (à quelques minutes d’arc près) ; les plus brillantes sont nommées. 2 novembre 2026, 2 h, au large de La Rochelle. | **Bouées et balises.** Cardinales, latérales, danger isolé, eaux saines et marques spéciales en 3D d’après OpenSeaMap, avec leurs couleurs, leur voyant et leur feu qui clignote à son vrai rythme la nuit, et les balises AIS reçues (les virtuelles en fantôme), aussi sur le radar. Téléchargées une fois, gardées hors-ligne ; désactivables. |
+| ![Ciel de nuit : la Lune et Mars au-dessus de l’entrée de La Rochelle, feux des bouées allumés](docs/screenshots/night-sky.jpg) | ![Bouées cardinales au crépuscule, feu allumé](docs/screenshots/seamarks.jpg) |
+| **Ciel de nuit.** Les 57 étoiles de navigation et la Polaire, Vénus, Mars, Jupiter, Saturne et la Lune avec sa phase, à leur vraie place d’après votre position et l’heure GPS (à quelques minutes d’arc près) ; les plus brillantes sont nommées. 5 octobre 2026, 2 h 45, au large de La Rochelle. | **Bouées et balises.** Cardinales, latérales, danger isolé, eaux saines et marques spéciales en 3D d’après OpenSeaMap, avec leurs couleurs, leur voyant et leur feu qui clignote à son vrai rythme la nuit, et les balises AIS reçues (les virtuelles en fantôme), aussi sur le radar. Téléchargées une fois, gardées hors-ligne ; désactivables. |
+
+![La Terre vue de l’espace, le jour et la nuit à leur place, avec le bateau](docs/screenshots/globe.jpg)
+
+**Globe.** Plus loin encore, la Terre, avec le jour et la nuit à leur vraie place, le bateau, les autres navires et la route. Faites-la tourner du doigt, zoomez n’importe où, et le bouton bateau vous ramène à bord. La Terre est dans l’application et s’affiche hors-ligne ; les niveaux plus fins demandent une connexion.
 
 La **mer** elle-même est générée à partir du vent réel : hauteur, longueur et direction d’une mer de vent côtière plus une houle, moutons à partir d’environ 7 nœuds, reflet du ciel et soleil à sa vraie place, et votre propre sillage qui suit la route réellement parcourue. Avec une centrale inertielle dans Signal K (par exemple [ocean-imu](https://github.com/bareboat-necessities/ocean-imu)), les vagues prennent la hauteur et la période mesurées, et le bateau roule, tangue et pilonne avec elles. Les voiles sont dessinées d’après le vent apparent avec leur réglage : bandes de creux avec la profondeur et la position du creux maximum, penons au guindant et à la chute, et chariots d’écoute sur leurs rails.
 
-Bateaux : un racer de 10,8 m (par défaut), un catamaran de 14 m et des modèles plus simples, au choix dans les réglages.
+Bateaux : un racer de 10,8 m (par défaut), un catamaran de 14 m et des modèles plus simples, au choix dans les réglages, ou le modèle 3D de votre type de bateau tiré du catalogue [Bomea](https://bomea.app) quand il existe.
 
 ---
 
@@ -79,9 +86,9 @@ Bateaux : un racer de 10,8 m (par défaut), un catamaran de 14 m et des modèles
 | | |
 |---|---|
 | ![À nous de laisser passer un chalutier en pêche](docs/screenshots/colregs.jpg) | ![Un voilier bâbord amures doit s’écarter](docs/screenshots/standon.jpg) |
-| **À nous de manœuvrer.** Un navire en pêche croise devant : d’après la règle 18, le voilier s’en écarte. Le bateau et le bandeau passent en rouge orangé, le conseil nomme la règle et le changement de cap (« Éviter : 15° sur bâbord »). | **À lui de manœuvrer.** Un voilier bâbord amures qui arrive par tribord doit s’écarter (règle 12) : il passe en violet avec la manœuvre attendue de lui. S’il n’agit pas, le conseil de la règle 17 b) apparaît. |
-| ![Trafic dense : ferry, cargo, chalutier, voiliers et catamaran, chacun avec son rôle](docs/screenshots/traffic.jpg) | ![Au moteur, un cargo sur tribord : règle 15, venir sur tribord](docs/screenshots/crossing.jpg) |
-| **Trafic dense.** Chaque cible porte son rôle et sa règle : le ferry et le cargo doivent s’écarter d’un voilier sous voiles (18), le catamaran est au vent sur les mêmes amures (12 a-ii), le chalutier est prioritaire. Quand aucun changement de cap ne dégage tout le monde, le conseil le dit et propose de ralentir. | **Au moteur.** Moteur en route, le voilier est un navire à propulsion mécanique : un cargo sur tribord est prioritaire (règle 15). Le conseil passe sur son arrière (« Éviter : 75° sur tribord ») et la ligne pointillée marque le point de rapprochement maximal. |
+| **À nous de manœuvrer.** Un navire en pêche croise devant : d’après la règle 18, le voilier s’en écarte. Le bateau et le bandeau passent en rouge orangé, la cible en rouge avec les pointillés vers le point de rapprochement maximal, et le conseil nomme la règle et la manœuvre. | **À lui de manœuvrer.** Un voilier bâbord amures qui se rapproche doit s’écarter (règle 12) : il passe en violet avec la manœuvre attendue de lui. S’il n’agit pas, le conseil de la règle 17 b) apparaît. |
+| ![Trafic dense : chalutier, cargo et voiliers, chacun avec son rôle](docs/screenshots/traffic.jpg) | ![Au moteur, un cargo sur tribord : règle 15, venir sur tribord](docs/screenshots/crossing.jpg) |
+| **Trafic dense.** Chaque cible porte son rôle et sa règle : le cargo doit s’écarter d’un voilier sous voiles (18), et le voilier au vent sur les mêmes amures aussi (12 a-ii), tous deux en violet ; le chalutier, en rouge, est prioritaire. Quand aucun changement de cap ne dégage tout le monde, le conseil le dit et propose de ralentir. | **Au moteur.** Moteur en route, le voilier est un navire à propulsion mécanique : un cargo sur tribord est prioritaire (règle 15). Le conseil passe sur son arrière (« Éviter : 80° sur tribord ») et la ligne pointillée marque le point de rapprochement maximal. |
 
 **Les règles appliquées par Ocearo**, d’après le statut AIS et le type de chaque cible, et d’après le nôtre (un voilier moteur en route est un navire à propulsion mécanique) :
 
@@ -122,7 +129,7 @@ Les couleurs ont partout le même sens : **rouge** — risque de collision et c�
 | ![Moteur](docs/screenshots/engine.jpg) | ![Énergie](docs/screenshots/energy.jpg) |
 | **Moteur.** Régime, heures, températures, pressions, inverseur et alarmes (les 24 notifications moteur NMEA 2000), plus un calendrier d’entretien. | **Énergie.** Batteries, charge et consommation, solaire, et l’état du Raspberry Pi qui fait tourner l’ensemble. |
 | ![Journal de bord](docs/screenshots/logbook.jpg) | ![Réglages](docs/screenshots/settings.jpg) |
-| **Journal de bord.** Entrées automatiques et manuelles, chronologie, et sorties enregistrées à rejouer dans la vue 3D. | **Réglages.** Bateau, unités, langue, thèmes, qualité 3D (dont un profil Raspberry Pi), seuils d’alarme et données hors-ligne. |
+| **Journal de bord.** Entrées automatiques et manuelles, chronologie, et sorties enregistrées à rejouer dans la vue 3D ou à revoir en traces sur le globe. | **Réglages.** Bateau, unités, langue, thèmes, qualité 3D (dont un profil Raspberry Pi), seuils d’alarme et données hors-ligne. |
 
 ![Thème nuit](docs/screenshots/dashboard-night.jpg)
 
@@ -212,7 +219,8 @@ Les tables de marée pour le hors-ligne sont dans `public/tides/<port>/<MM>_<aaa
 
 - Cartes © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) ; balisage © [OpenSeaMap](https://openseamap.org) (CC BY-SA).
 - Bathymétrie : modèles numériques de terrain du [SHOM](https://data.shom.fr) (Licence Ouverte Etalab 2.0), servis par ocearo-core ; relief mondial issu des [tuiles Terrarium](https://registry.opendata.aws/terrain-tiles/) d’AWS Open Data (GEBCO, ETOPO, SRTM et autres).
-- Prévision de vent : [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+- Globe : [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) avec relief ombré et bathymétrie (domaine public), servi par NASA GIBS ; relief de la carte de la région © [EMODnet Bathymetry](https://emodnet.ec.europa.eu/en/bathymetry).
+- Prévisions de vent, de pluie et de courant : [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - Position du soleil : équations du calculateur solaire de la NOAA.
 
 ---

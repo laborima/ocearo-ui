@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { Html } from '@react-three/drei';
 import * as THREE from 'three';
+import useHudClearance from '../hud/useHudClearance';
+import { convertSpeedUnit, getSpeedUnitLabel } from '../../utils/UnitConversions';
 import { fleetModel, FLEET_LENGTH, sailingModelCode } from './fleetGeometry';
 
 // Fleet models are FLEET_LENGTH long; AISBoat scales them to the vessel's
@@ -87,12 +90,25 @@ export const aisTargetSceneLength = (lengthMeters) =>
 const HIT_MATERIAL = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 const MIN_HIT_SIZE = 8; // scene units
 
+/** Name and speed over a vessel, the nearest ones first where they meet */
+const VesselLabel = ({ name, sog, rank }) => {
+    const ref = useRef(null);
+    useHudClearance(ref);
+    return (
+        <div ref={ref} data-rank={rank} className="whitespace-nowrap px-1.5 py-px rounded-md text-caption tabular-nums"
+            style={{ color: '#fff', background: 'rgba(10, 16, 22, 0.66)' }}>
+            <span className="font-semibold">{name}</span>
+            {sog > 0.2 && <span className="opacity-75"> {convertSpeedUnit(sog)} {getSpeedUnitLabel()}</span>}
+        </div>
+    );
+};
+
 /**
  * AISBoat — renders one AIS vessel as its procedural fleet model.
  * The outer group is the ref the parent moves every frame; position and
  * rotation are therefore not React props (re-renders would snap the boat).
  */
-const AISBoat = ({ boatData, onClick, ref }) => {
+const AISBoat = ({ boatData, onClick, label = null, ref }) => {
     const { length, beam } = boatData;
     const code = determineAisModelCode(boatData.shipType, length, beam);
     const scaleFactor = aisTargetSceneLength(length) / BASE_MODEL_LENGTH;
@@ -115,6 +131,11 @@ const AISBoat = ({ boatData, onClick, ref }) => {
             <mesh position={[0, hit / 4, 0]} material={HIT_MATERIAL} userData={{ fixed: true }}>
                 <boxGeometry args={[hit, hit / 2, hit]} />
             </mesh>
+            {label !== null && boatData.name && (
+                <Html position={[0, aisTargetSceneLength(length) * 0.9, 0]} center zIndexRange={[12, 6]} style={{ pointerEvents: 'none' }}>
+                    <VesselLabel name={boatData.name} sog={boatData.sog} rank={label} />
+                </Html>
+            )}
         </group>
     );
 };

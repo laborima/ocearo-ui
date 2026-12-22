@@ -97,6 +97,10 @@
       {
         "b": "Bouées, balises et ciel de nuit.",
         "text": "Les marques OpenSeaMap et AIS en 3D avec leurs feux qui clignotent, et les étoiles, les planètes et la Lune à leur vraie place."
+      },
+      {
+        "b": "Dézoomez jusqu’à la Terre entière.",
+        "text": "La mer devient la carte de la région, puis un globe avec le jour et la nuit, le vent et la pluie prévus et vos sorties enregistrées."
       }
     ],
     "video_alt": "Vue bathymétrie : les fonds en grille de relevé sous le bateau",
@@ -104,10 +108,14 @@
     "alt_bathy": "Carte 3D : les fonds en relief, colorés selon la profondeur, la carte par-dessus",
     "tag_chart": "Cartes NOAA (États-Unis)",
     "tag_bathy": "Carte 3D",
-    "alt_night": "Ciel de nuit : la Lune, les planètes et les étoiles nommées au-dessus des bouées éclairées",
+    "alt_night": "Ciel de nuit : la Lune et Mars au-dessus des bouées éclairées",
     "alt_marks": "Bouées cardinales en 3D au crépuscule, feu allumé",
     "tag_night": "Ciel de nuit",
-    "tag_marks": "Bouées et balises"
+    "tag_marks": "Bouées et balises",
+    "alt_region": "La carte de la région avec le vent et la pluie prévus et les sorties enregistrées",
+    "alt_globe": "La Terre vue de l’espace avec le bateau",
+    "tag_region": "Prévision, dézoomée",
+    "tag_globe": "Globe"
   },
   "colreg": {
     "eyebrow": "Trafic et règles de barre",
@@ -146,16 +154,16 @@
         "text": "bandes de creux, penons, chariots d’écoute, ris et spi asymétrique."
       },
       {
-        "b": "Laylines et isochrones :",
-        "text": "où vous serez dans 5, 10 et 15 minutes à chaque cap, conseil de VMG et bateau fantôme des polaires."
+        "b": "Laylines et polaire :",
+        "text": "jusqu’où chaque cap vous mène en 5, 10, 15 et 20 minutes, le meilleur cap à suivre et un bateau fantôme des polaires."
       },
       {
         "b": "Vent et courants sur 48 heures :",
-        "text": "les couleurs de Windy pour le vent, l’eau colorée par le courant, des flèches façon traceur avec la vitesse et la tendance, gardés à bord pour naviguer hors ligne."
+        "text": "une masse d’air en mouvement aux couleurs de Windy, son écoulement autour de vos voiles, les courants sur l’eau ; déplacez le curseur et les voiles s’adaptent au vent à venir."
       }
     ],
     "video_alt": "Retour au près sur les laylines avec les isochrones",
-    "alt_weather": "Prévision de vent en 3D : flèches avec la vitesse en nœuds et la courbe sur 48 heures au bateau",
+    "alt_weather": "Prévision de vent en 3D : filets d’air au-dessus de la mer et courbe sur 48 heures au bateau",
     "alt_trim": "Bandes de creux et penons sous spi",
     "tag_weather": "Vent et courants",
     "tag_trim": "Réglage des voiles"

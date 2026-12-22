@@ -2,16 +2,18 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCrosshairs, faLocationDot, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { faCrosshairs, faEarthEurope, faLocationDot, faSailboat, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import signalKService from '../../services/SignalKService';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import { coursePaths, courseValue } from '../../utils/coursePaths';
 import en from '../../../i18n/locales/en.json';
 import fr from '../../../i18n/locales/fr.json';
-import { getViewState, subscribeView, requestRecenter, setPlacingWaypoint, setViewMessage } from './viewStore';
+import { getViewState, subscribeView, requestGlobe, requestRecenter, setPlacingWaypoint, setViewMessage } from './viewStore';
 
 const MESSAGE_MS = 6000;
-const COURSE_PATHS = coursePaths('distance');
+// The point itself too: a server without course provider computes no distance
+const POINT = 'navigation.courseGreatCircle.nextPoint.position';
+const COURSE_PATHS = [POINT, ...coursePaths('distance')];
 // Waypoints the 3D view created carry this description (in either language):
 // clearing the destination deletes them, others (Freeboard, routes) are kept
 const PICKED = new Set([en.waypointPicker.description, fr.waypointPicker.description]);
@@ -35,22 +37,25 @@ const clearDestination = async () => {
  * clear the active destination, and recenter on the boat (shown once the
  * view has been moved).
  *
- * @param {{ canPlace: boolean }} props  false in the anchor and docking views
+ * @param {{ canPlace: boolean, row?: boolean }} props  canPlace: false in the anchor
+ *   and docking views; row: side by side (a phone on its side)
  */
-const ViewButtons = ({ canPlace }) => {
+const ViewButtons = ({ canPlace, row = false }) => {
     const { t } = useTranslation();
-    const { moved, placingWaypoint, message } = useSyncExternalStore(subscribeView, getViewState, getViewState);
+    const { moved, placingWaypoint, message, globe } = useSyncExternalStore(subscribeView, getViewState, getViewState);
     const course = useSignalKPaths(COURSE_PATHS);
-    const distance = courseValue(course, 'distance');
+    const point = course[POINT];
+    const destination = Number.isFinite(point?.latitude) ? `${point.latitude},${point.longitude}` : courseValue(course, 'distance') ?? null;
     // Hidden right after clearing, until the server's course values change
     const [clearedAt, setClearedAt] = useState(null);
-    const hasDestination = Number.isFinite(distance) && distance !== clearedAt;
+    if (destination === null && clearedAt !== null) setClearedAt(null);
+    const hasDestination = destination !== null && destination !== clearedAt;
     const [clearing, setClearing] = useState(false);
     const clear = async () => {
         setClearing(true);
         try {
             await clearDestination();
-            setClearedAt(distance);
+            setClearedAt(destination);
             setViewMessage(t('waypointPicker.cleared'));
         } catch (error) {
             setViewMessage(t('waypointPicker.clearFailed', { error: error.message }));
@@ -64,14 +69,22 @@ const ViewButtons = ({ canPlace }) => {
         const id = setTimeout(() => setViewMessage(null), MESSAGE_MS);
         return () => clearTimeout(id);
     }, [message]);
-    // Leaving the navigation view ends the picking mode
-    useEffect(() => { if (!canPlace && placingWaypoint) setPlacingWaypoint(false); }, [canPlace, placingWaypoint]);
+    // Leaving the navigation view, or the boat for the globe, ends the picking mode
+    const picking = canPlace && !globe.active;
+    useEffect(() => { if (!picking && placingWaypoint) setPlacingWaypoint(false); }, [picking, placingWaypoint]);
 
     const button = 'w-11 h-11 flex items-center justify-center rounded-xl bg-hud-bg/70 backdrop-blur-sm text-hud-main hover:bg-hud-elevated/60';
 
     return (
-        <div className="flex flex-col items-end gap-2">
+        <div className={`flex gap-2 ${row ? 'flex-row-reverse items-start' : 'flex-col items-end'}`}>
+            {/* The harbour and anchor views have no globe */}
             {canPlace && (
+                <button type="button" onClick={() => requestGlobe({ type: globe.active ? 'boat' : 'globe' })} className={button}
+                    title={t(globe.active ? 'globe.boat' : 'globe.open')} aria-label={t(globe.active ? 'globe.boat' : 'globe.open')}>
+                    <FontAwesomeIcon icon={globe.active ? faSailboat : faEarthEurope} />
+                </button>
+            )}
+            {canPlace && !globe.active && (
                 <button type="button" onClick={() => setPlacingWaypoint(!placingWaypoint)}
                     className={`${button} ${placingWaypoint ? '!bg-oBlue text-white' : ''}`}
                     title={t('waypointPicker.button')} aria-label={t('waypointPicker.button')} aria-pressed={placingWaypoint}>
@@ -84,7 +97,7 @@ const ViewButtons = ({ canPlace }) => {
                     <FontAwesomeIcon icon={faTrashCan} />
                 </button>
             )}
-            {moved && (
+            {moved && !globe.active && (
                 <button type="button" onClick={requestRecenter} className={button}
                     title={t('viewButtons.recenter')} aria-label={t('viewButtons.recenter')}>
                     <FontAwesomeIcon icon={faCrosshairs} />

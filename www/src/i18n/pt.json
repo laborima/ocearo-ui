@@ -97,6 +97,10 @@
       {
         "b": "Boias, balizas e o céu noturno.",
         "text": "As marcas do OpenSeaMap e do AIS em 3D, com as luzes piscando, e as estrelas, os planetas e a Lua na posição real."
+      },
+      {
+        "b": "Afaste o zoom até ver a Terra inteira.",
+        "text": "O mar vira a carta da região e depois um globo com o dia e a noite, o vento e a chuva previstos e as suas navegações gravadas."
       }
     ],
     "video_alt": "Visão de batimetria: o fundo como grade de levantamento sob o barco",
@@ -104,10 +108,14 @@
     "alt_bathy": "Carta 3D: o fundo em relevo, colorido pela profundidade, com a carta por cima",
     "tag_chart": "Cartas NOAA (EUA)",
     "tag_bathy": "Carta 3D",
-    "alt_night": "Céu noturno: a Lua, os planetas e as estrelas nomeadas sobre boias iluminadas",
+    "alt_night": "Céu noturno: a Lua e Marte sobre boias iluminadas",
     "alt_marks": "Boias cardinais em 3D ao entardecer, com a luz acesa",
     "tag_night": "Céu noturno",
-    "tag_marks": "Boias e balizas"
+    "tag_marks": "Boias e balizas",
+    "alt_region": "A carta da região com o vento e a chuva previstos e as navegações gravadas",
+    "alt_globe": "A Terra vista do espaço com o barco",
+    "tag_region": "Previsão, de longe",
+    "tag_globe": "Globo"
   },
   "colreg": {
     "eyebrow": "Tráfego e regras do RIPEAM",
@@ -146,16 +154,16 @@
         "text": "listras de perfil, birutas, carrinhos de escota, rizos e balão assimétrico."
       },
       {
-        "b": "Laylines e isócronas:",
-        "text": "onde você vai estar daqui a 5, 10 e 15 minutos em cada bordo, dica de VMG e um barco fantasma tirado das polares."
+        "b": "Laylines e polar:",
+        "text": "até onde cada rumo leva você em 5, 10, 15 e 20 minutos, o melhor rumo a seguir e um barco fantasma tirado das polares."
       },
       {
         "b": "Vento e correntes para 48 horas:",
-        "text": "as cores do Windy para o vento, a água colorida pela corrente, setas como num plotter com a velocidade e a tendência, guardados a bordo para usar offline."
+        "text": "uma massa de ar em movimento nas cores do Windy, o seu escoamento em volta das velas, as correntes sobre a água; mova o controle e as velas se adaptam ao vento que vem."
       }
     ],
     "video_alt": "Bordejando contra o vento pelas laylines, com as isócronas",
-    "alt_weather": "Previsão de vento em 3D: setas com a velocidade em nós e a curva de 48 horas no barco",
+    "alt_weather": "Previsão de vento em 3D: filetes de ar sobre o mar e a curva de 48 horas no barco",
     "alt_trim": "Listras de perfil e birutas, com balão",
     "tag_weather": "Vento e correntes",
     "tag_trim": "Regulagem das velas"

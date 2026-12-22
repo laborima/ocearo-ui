@@ -13,7 +13,7 @@ import {
 // Import utilities from MotorUtils.js
 import * as MotorUtils from '../utils/MotorUtils';
 // Import gauge components
-import { CircularGauge, BarGauge, CompactDataField, PrimaryGauge } from './GaugeComponents';
+import { GaugeGroup, SilentSensors, hasReading, CircularGauge, BarGauge, CompactDataField, PrimaryGauge } from './GaugeComponents';
 // Import fuel log modal and utilities
 import FuelLogModal from './FuelLogModal';
 import MaintenanceView from './MaintenanceView';
@@ -375,6 +375,242 @@ const MotorView = () => {
     engineData.fuelLevel !== null ? engineData.fuelLevel / 100 : null
   ), [fuelLogEntries, currentEngineHours, engineData.fuelCapacity, engineData.fuelLevel]);
 
+  const speedGauges = [
+    <PrimaryGauge key="0"
+      label={t('motor.propulsionSpeed')}
+      value={engineData.rpm}
+      unit="RPM"
+      icon={faTachometerAlt}
+      max={4000}
+      warningThreshold={3200}
+      criticalThreshold={3600}
+    />,
+    <CircularGauge key="1"
+      label={t('motor.load')}
+      value={engineData.load}
+      unit="%"
+      min={0}
+      max={100}
+      icon={faChartLine}
+      warningThreshold={70}
+      criticalThreshold={85}
+      size={100}
+    />,
+    <CircularGauge key="2"
+      label={t('motor.torque')}
+      value={engineData.torque}
+      unit="%"
+      min={0}
+      max={100}
+      icon={faRotate}
+      warningThreshold={75}
+      criticalThreshold={90}
+      size={100}
+    />,
+    <CompactDataField key="hours" label={t('motor.serviceHours')} value={engineData.runTime} icon={faClock} />,
+  ];
+  const tempsGauges = [
+    <CircularGauge key="0"
+      label={t('motor.coolant')}
+      value={engineData.coolantTemp}
+      unit="°C"
+      min={0}
+      max={120}
+      icon={faSnowflake}
+      warningThreshold={95}
+      criticalThreshold={100}
+      size={90}
+    />,
+    <CircularGauge key="1"
+      label={t('motor.oil')}
+      value={engineData.oilTemp}
+      unit="°C"
+      min={0}
+      max={150}
+      icon={faOilCan}
+      warningThreshold={110}
+      criticalThreshold={130}
+      size={90}
+    />,
+    <CircularGauge key="2"
+      label={t('motor.engineRoom')}
+      value={engineData.engineRoomTemp}
+      unit="°C"
+      min={0}
+      max={120}
+      icon={faFire}
+      warningThreshold={55}
+      criticalThreshold={70}
+      size={90}
+    />,
+    <CircularGauge key="3"
+      label={t('motor.intake')}
+      value={engineData.intakeTemp}
+      unit="°C"
+      min={0}
+      max={100}
+      icon={faArrowDown}
+      warningThreshold={60}
+      criticalThreshold={80}
+      size={90}
+    />,
+  ];
+  const pressGauges = [
+    <BarGauge key="0"
+      label={t('motor.oil')}
+      value={engineData.oilPressure}
+      unit="bar"
+      min={0}
+      max={6}
+      icon={faOilCan}
+      warningThreshold={1.5}
+      criticalThreshold={1}
+      reversed={true}
+      showMinMax={true}
+    />,
+    <BarGauge key="1"
+      label={t('motor.coolant')}
+      value={engineData.coolantPressure}
+      unit="bar"
+      min={0}
+      max={3}
+      icon={faWater}
+      showMinMax={true}
+    />,
+    <BarGauge key="2"
+      label={t('motor.boost')}
+      value={engineData.boostPressure}
+      unit="bar"
+      min={0}
+      max={2.5}
+      icon={faArrowUp}
+      showMinMax={true}
+    />,
+    <BarGauge key="3"
+      label={t('motor.fuel')}
+      value={engineData.fuelPressure}
+      unit="bar"
+      min={0}
+      max={5}
+      icon={faGasPump}
+      warningThreshold={2.5}
+      criticalThreshold={2}
+      reversed={true}
+      showMinMax={true}
+    />,
+  ];
+  const infoGauges = [
+    <CompactDataField key="0"
+      label={t('motor.state')}
+      value={engineData.state}
+      icon={faCar}
+    />,
+    <CompactDataField key="1"
+      label={t('motor.alternatorOutput')}
+      value={engineData.alternatorVoltage?.toFixed?.(1) ?? engineData.alternatorVoltage}
+      unit="V"
+      icon={faBolt}
+    />,
+    <CompactDataField key="2"
+      label={t('motor.tilt')}
+      value={engineData.tilt}
+      unit="°"
+      icon={faRuler}
+    />,
+    <CompactDataField key="3"
+      label={t('motor.fuelRate')}
+      value={engineData.fuelRate}
+      unit="L/h"
+      icon={faGasPump}
+    />,
+    <CompactDataField key="4"
+      label={t('motor.transmissionGear')}
+      value={gearLabel(engineData.gear, t)}
+      icon={faCogs}
+    />,
+    <CompactDataField key="5"
+      label={t('motor.transOilPressure')}
+      value={engineData.transOilPressure}
+      unit="bar"
+      icon={faOilCan}
+    />,
+    <CompactDataField key="6"
+      label={t('motor.transOilTemp')}
+      value={engineData.transOilTemp}
+      unit="°C"
+      icon={faTemperatureHalf}
+    />,
+  ];
+  const ignitionGauges = [
+    <BarGauge key="0"
+      label={t('motor.voltageNode')}
+      value={engineData.batteryVoltage}
+      unit="V"
+      min={10}
+      max={15}
+      icon={faBatteryFull}
+      warningThreshold={11.8}
+      criticalThreshold={11.5}
+      reversed={true}
+      showMinMax={true}
+    />,
+    <BarGauge key="1"
+      label={t('motor.amperageLoad')}
+      value={engineData.batteryCurrent}
+      unit="A"
+      min={-50}
+      max={50}
+      icon={faBolt}
+      showMinMax={true}
+    />,
+  ];
+  const serviceGauges = [
+    <BarGauge key="0"
+      label={t('motor.voltageNode')}
+      value={getSKValue('electrical.batteries.1.voltage')}
+      unit="V"
+      min={10}
+      max={15}
+      icon={faBatteryFull}
+      warningThreshold={11.8}
+      criticalThreshold={11.5}
+      reversed={true}
+      showMinMax={true}
+    />,
+    <BarGauge key="1"
+      label={t('motor.amperageLoad')}
+      value={houseBatteryCurrent}
+      unit="A"
+      min={-50}
+      max={50}
+      icon={faBolt}
+      showMinMax={true}
+    />,
+  ];
+  const chargingGauges = [
+    <CircularGauge key="0"
+      label={t('motor.alternatorOutput')}
+      value={engineData.alternatorVoltage}
+      unit="V"
+      min={10}
+      max={16}
+      icon={faBolt}
+      warningThreshold={15}
+      criticalThreshold={15.5}
+      size={120}
+    />,
+    <CircularGauge key="1"
+      label={t('motor.chargeIntensity')}
+      value={engineData.alternatorCurrent}
+      unit="A"
+      min={0}
+      max={100}
+      icon={faBolt}
+      size={120}
+    />,
+  ];
+  const silentEngine = ![...speedGauges, ...tempsGauges, ...pressGauges, ...infoGauges].some((gauge) => hasReading(gauge.props.value));
+
   return (
     <div className="flex flex-col h-full bg-rightPaneBg overflow-hidden">
       {/* Tab Navigation - Tesla Style */}
@@ -433,10 +669,10 @@ const MotorView = () => {
             className="p-3"
           >
         {activeTab === 'engine' && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {/* Engine Selection and Primary Metrics */}
-            <div className="flex justify-between items-center mb-2">
-              <h2 className="text-label font-semibold text-hud-main uppercase tracking-[0.2em] flex items-center">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+              <h2 className="text-label font-semibold text-hud-main uppercase tracking-widest flex items-center whitespace-nowrap">
                 <div className="w-2 h-2 rounded-full bg-oBlue mr-3 animate-soft-pulse" />
                 {t('motor.propulsionSystems')}
               </h2>
@@ -453,197 +689,23 @@ const MotorView = () => {
                 ))}
               </select>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <PrimaryGauge
-                label={t('motor.propulsionSpeed')}
-                value={engineData.rpm}
-                unit="RPM"
-                icon={faTachometerAlt}
-                max={4000}
-                warningThreshold={3200}
-                criticalThreshold={3600}
-              />
-              <div className="tesla-card text-center tesla-hover flex flex-col justify-center ">
-                <FontAwesomeIcon icon={faClock} className="text-lg text-hud-dim mb-2 opacity-50" />
-                <div className="text-value font-semibold text-hud-main leading-none gliding-value tracking-tight">
-                  {engineData.runTime || t('common.na')}
-                </div>
-                <div className="text-hud-secondary text-caption font-semibold uppercase mt-2 tracking-[0.2em]">{t('motor.serviceHours')}</div>
+            {/* Only what the engine really reports; the rest is listed once */}
+            {silentEngine && (
+              <div className="tesla-card text-center py-8">
+                <FontAwesomeIcon icon={faCar} className="text-2xl text-hud-muted mb-3" />
+                <div className="text-label font-semibold text-hud-main">{t('motor.noEngineData')}</div>
               </div>
-              <CircularGauge
-                label={t('motor.load')}
-                value={engineData.load}
-                unit="%"
-                min={0}
-                max={100}
-                icon={faChartLine}
-                warningThreshold={70}
-                criticalThreshold={85}
-                size={100}
-              />
-              <CircularGauge
-                label={t('motor.torque')}
-                value={engineData.torque}
-                unit="%"
-                min={0}
-                max={100}
-                icon={faRotate}
-                warningThreshold={75}
-                criticalThreshold={90}
-                size={100}
-              />
-            </div>
-
-            {/* Temperature Monitoring - Circular Gauges */}
-            <div>
-              <h3 className="text-caption font-semibold text-hud-main mb-1 uppercase tracking-widest flex items-center">
-                <FontAwesomeIcon icon={faTemperatureHalf} className="mr-2 text-oYellow text-xs" />
-                {t('motor.temperatureSection')}
-              </h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <CircularGauge
-                  label={t('motor.coolant')}
-                  value={engineData.coolantTemp}
-                  unit="°C"
-                  min={0}
-                  max={120}
-                  icon={faSnowflake}
-                  warningThreshold={95}
-                  criticalThreshold={100}
-                  size={90}
-                />
-                <CircularGauge
-                  label={t('motor.oil')}
-                  value={engineData.oilTemp}
-                  unit="°C"
-                  min={0}
-                  max={150}
-                  icon={faOilCan}
-                  warningThreshold={110}
-                  criticalThreshold={130}
-                  size={90}
-                />
-                {/* Engine room 1-Wire probe: >55°C means cooling or exhaust trouble */}
-                <CircularGauge
-                  label={t('motor.engineRoom')}
-                  value={engineData.engineRoomTemp}
-                  unit="°C"
-                  min={0}
-                  max={120}
-                  icon={faFire}
-                  warningThreshold={55}
-                  criticalThreshold={70}
-                  size={90}
-                />
-                <CircularGauge
-                  label={t('motor.intake')}
-                  value={engineData.intakeTemp}
-                  unit="°C"
-                  min={0}
-                  max={100}
-                  icon={faArrowDown}
-                  warningThreshold={60}
-                  criticalThreshold={80}
-                  size={90}
-                />
-              </div>
-            </div>
-
-            {/* Pressure Systems - Bar Gauges */}
-            <div>
-              <h3 className="text-caption font-semibold text-hud-main mb-1 uppercase tracking-widest flex items-center">
-                <FontAwesomeIcon icon={faGaugeHigh} className="mr-2 text-oBlue text-xs" />
-                {t('motor.pressures')}
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <BarGauge
-                  label={t('motor.oil')}
-                  value={engineData.oilPressure}
-                  unit="bar"
-                  min={0}
-                  max={6}
-                  icon={faOilCan}
-                  warningThreshold={1.5}
-                  criticalThreshold={1}
-                  reversed={true}
-                  showMinMax={true}
-                />
-                <BarGauge
-                  label={t('motor.coolant')}
-                  value={engineData.coolantPressure}
-                  unit="bar"
-                  min={0}
-                  max={3}
-                  icon={faWater}
-                  showMinMax={true}
-                />
-                <BarGauge
-                  label={t('motor.boost')}
-                  value={engineData.boostPressure}
-                  unit="bar"
-                  min={0}
-                  max={2.5}
-                  icon={faArrowUp}
-                  showMinMax={true}
-                />
-                <BarGauge
-                  label={t('motor.fuel')}
-                  value={engineData.fuelPressure}
-                  unit="bar"
-                  min={0}
-                  max={5}
-                  icon={faGasPump}
-                  warningThreshold={2.5}
-                  criticalThreshold={2}
-                  reversed={true}
-                  showMinMax={true}
-                />
-              </div>
-            </div>
-
-            {/* Additional Engine Info */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <CompactDataField
-                label={t('motor.state')}
-                value={engineData.state || t('motor.unknown')}
-                icon={faCar}
-              />
-              <CompactDataField
-                label={t('motor.alternatorOutput')}
-                value={engineData.alternatorVoltage?.toFixed?.(1) ?? engineData.alternatorVoltage}
-                unit="V"
-                icon={faBolt}
-              />
-              <CompactDataField
-                label={t('motor.tilt')}
-                value={engineData.tilt}
-                unit="°"
-                icon={faRuler}
-              />
-              <CompactDataField
-                label={t('motor.fuelRate')}
-                value={engineData.fuelRate}
-                unit="L/h"
-                icon={faGasPump}
-              />
-              <CompactDataField
-                label={t('motor.transmissionGear')}
-                value={gearLabel(engineData.gear, t)}
-                icon={faCogs}
-              />
-              <CompactDataField
-                label={t('motor.transOilPressure')}
-                value={engineData.transOilPressure}
-                unit="bar"
-                icon={faOilCan}
-              />
-              <CompactDataField
-                label={t('motor.transOilTemp')}
-                value={engineData.transOilTemp}
-                unit="°C"
-                icon={faTemperatureHalf}
-              />
-            </div>
+            )}
+            <GaugeGroup min="12rem">{speedGauges}</GaugeGroup>
+            <GaugeGroup title={t('motor.temperatureSection')} icon={faTemperatureHalf} iconClass="text-oYellow">{tempsGauges}</GaugeGroup>
+            <GaugeGroup title={t('motor.pressures')} icon={faGaugeHigh} min="16rem">{pressGauges}</GaugeGroup>
+            <GaugeGroup min="16rem">{infoGauges}</GaugeGroup>
+            <SilentSensors title={t('motor.silentSensors')} groups={[
+              { gauges: speedGauges },
+              { name: t('motor.temperatureSection'), gauges: tempsGauges },
+              { name: t('motor.pressures'), gauges: pressGauges },
+              { gauges: infoGauges },
+            ]} />
           </div>
         )}
 
@@ -653,94 +715,14 @@ const MotorView = () => {
 
         {activeTab === 'electrical' && (
           <div className="space-y-4">
-            {/* Battery Systems */}
-            <div>
-              <h3 className="text-caption font-semibold text-hud-main mb-2 uppercase tracking-[0.2em] flex items-center">
-                <div className="w-1.5 h-1.5 rounded-full bg-oBlue mr-3" />
-                {t('motor.energyDistribution')}
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-4">
-                  <h4 className="text-caption font-semibold text-hud-muted uppercase tracking-widest px-1">{t('motor.ignitionBank')}</h4>
-                  <BarGauge
-                    label={t('motor.voltageNode')}
-                    value={engineData.batteryVoltage}
-                    unit="V"
-                    min={10}
-                    max={15}
-                    icon={faBatteryFull}
-                    warningThreshold={11.8}
-                    criticalThreshold={11.5}
-                    reversed={true}
-                    showMinMax={true}
-                  />
-                  <BarGauge
-                    label={t('motor.amperageLoad')}
-                    value={engineData.batteryCurrent}
-                    unit="A"
-                    min={-50}
-                    max={50}
-                    icon={faBolt}
-                    showMinMax={true}
-                  />
-                </div>
-                
-                <div className="space-y-4">
-                  <h4 className="text-caption font-semibold text-hud-muted uppercase tracking-widest px-1">{t('motor.serviceBank')}</h4>
-                  <BarGauge
-                    label={t('motor.voltageNode')}
-                    value={getSKValue('electrical.batteries.1.voltage')}
-                    unit="V"
-                    min={10}
-                    max={15}
-                    icon={faBatteryFull}
-                    warningThreshold={11.8}
-                    criticalThreshold={11.5}
-                    reversed={true}
-                    showMinMax={true}
-                  />
-                  <BarGauge
-                    label={t('motor.amperageLoad')}
-                    value={houseBatteryCurrent}
-                    unit="A"
-                    min={-50}
-                    max={50}
-                    icon={faBolt}
-                    showMinMax={true}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Alternator Systems */}
-            <div>
-              <h3 className="text-caption font-semibold text-hud-main mb-2 uppercase tracking-[0.2em] flex items-center">
-                <div className="w-1.5 h-1.5 rounded-full bg-oYellow mr-3" />
-                {t('motor.chargingSystems')}
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <CircularGauge
-                  label={t('motor.alternatorOutput')}
-                  value={engineData.alternatorVoltage}
-                  unit="V"
-                  min={10}
-                  max={16}
-                  icon={faBolt}
-                  warningThreshold={15}
-                  criticalThreshold={15.5}
-                  size={120}
-                />
-                <CircularGauge
-                  label={t('motor.chargeIntensity')}
-                  value={engineData.alternatorCurrent}
-                  unit="A"
-                  min={0}
-                  max={100}
-                  icon={faBolt}
-                  size={120}
-                />
-              </div>
-            </div>
+            <GaugeGroup title={t('motor.ignitionBank')} icon={faBatteryFull} min="16rem">{ignitionGauges}</GaugeGroup>
+            <GaugeGroup title={t('motor.serviceBank')} icon={faBatteryFull} min="16rem">{serviceGauges}</GaugeGroup>
+            <GaugeGroup title={t('motor.chargingSystems')} icon={faBolt} iconClass="text-oYellow" min="12rem">{chargingGauges}</GaugeGroup>
+            <SilentSensors title={t('motor.silentSensors')} groups={[
+              { name: t('motor.ignitionBank'), gauges: ignitionGauges },
+              { name: t('motor.serviceBank'), gauges: serviceGauges },
+              { name: t('motor.chargingSystems'), gauges: chargingGauges },
+            ]} />
           </div>
         )}
 

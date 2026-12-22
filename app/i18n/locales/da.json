@@ -59,7 +59,7 @@
     "parkingMode": "Parkeringstilstand",
     "nightMode": "Nattilstand",
     "seaState": "Søgang",
-    "polarView": "Polarvisning",
+    "polarView": "Polar og bedste kurs",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS-radar",
     "oceanBlack": "Gitter (uden hav)",
@@ -225,9 +225,6 @@
     "depletionIn": "UDTØMNING OM {{hours}}T",
     "endurance": "UDHOLDENHED: {{hours}}T",
     "nominalGrid": "NOMINELT NET",
-    "loadDistribution": "Belastningsfordelingsanalyse",
-    "autopilotNode": "Autopilotknude",
-    "telemetryArray": "Telemetriarray",
     "voltageNode": "Spændingsknude",
     "amperageLoad": "Strømbelastning",
     "gridOutput": "Netudgang",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Værtsdata utilgængelige",
     "rpiThrottlingHeat": "Neddrosling nu — SoC overophedet",
     "rpiThrottlingPower": "Neddrosling nu — underspænding, tjek strømforsyningen",
-    "rpiThrottlingPast": "Neddroslet siden opstart — varme eller strømforsyning"
+    "rpiThrottlingPast": "Neddroslet siden opstart — varme eller strømforsyning",
+    "autonomy": "Rækketid",
+    "lastMinute": "Seneste minut"
   },
   "autopilot": {
     "apparentWindAngle": "Tilsyneladende vindvinkel",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Kunne ikke gemme controllerkonfiguration: {{message}}",
     "providerMissing": "Ingen autopilotudbyder installeret på Signal K-serveren — denne visning er skrivebeskyttet.",
     "providerMissingButDetected": "Autopilot fundet på NMEA2000-bussen, men ingen udbyder installeret på Signal K-serveren — betjening deaktiveret.",
-    "noDeviceRegistered": "Autopilot-API'et svarer, men ingen enhed er registreret — tjek konfigurationen af udbyder-plugin'et."
+    "noDeviceRegistered": "Autopilot-API'et svarer, men ingen enhed er registreret — tjek konfigurationen af udbyder-plugin'et.",
+    "names": {
+      "auto": "auto",
+      "compass": "kompas",
+      "wind": "vind",
+      "truewind": "sand vind",
+      "windtrue": "sand vind",
+      "gps": "GPS",
+      "route": "rute",
+      "dodge": "undvigelse",
+      "enabled": "til",
+      "disabled": "fra",
+      "standby": "standby",
+      "offline": "offline",
+      "track": "rute",
+      "nodrift": "uden afdrift"
+    }
   },
   "debug": {
     "systemDebug": "Systemfejlsøgning",
@@ -512,7 +527,8 @@
     "distance": "Afst.",
     "bearing": "Pejl.",
     "compassHeading": "Kompas",
-    "signalLossHeading": "Intet kurssignal"
+    "signalLossHeading": "Intet kurssignal",
+    "autoRange": "Auto-rækkevidde"
   },
   "logbook": {
     "logbookEntries": "Logbogsposter",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Kvittér",
     "alarmSilenced": "Lydløs",
     "alarmAcknowledged": "Kvitteret",
-    "internalDebugTelemetry": "Interne diagnosedata"
+    "internalDebugTelemetry": "Interne diagnosedata",
+    "silentSensors": "Sensorer uden data",
+    "noEngineData": "Ingen motordata modtaget fra Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Registrer tankning",
@@ -784,7 +802,9 @@
   },
   "laylines": {
     "tack": "Stagvending",
-    "gybe": "Bomning"
+    "gybe": "Bomning",
+    "port": "Bagbords halse",
+    "starboard": "Styrbords halse"
   },
   "advice": {
     "avoid": "Undvig: {{deg}}° til {{side}}",
@@ -856,8 +876,9 @@
     "advice": "Foreslået kursændring (kun råd)",
     "trim": "Skødevogne og rorpind (accentfarve): positioner at aflæse",
     "loads": "Skøder, bomnedhal og agterstag: belastning, grøn (slækket) til rød (hårdt hevet)",
-    "isochrones": "Isokroner: hvor du er om 5, 10, 15 min på hver kurs (polar, vind, strøm); prik: nuværende kurs",
-    "yields": "Violet skib: kollisionsfare, det skal vige for dig (pil: forventet manøvre)"
+    "isochrones": "Polar omkring båden: hvor hver kurs fører dig hen på 5, 10, 15 og 20 min, fra langsomst (rød) til hurtigst (grøn), skraveret mod vinden. I kortets skala, når der er zoomet ud.",
+    "yields": "Violet skib: kollisionsfare, det skal vige for dig (pil: forventet manøvre)",
+    "sailFlow": "Vindlag, lufttråde om sejlene: bremset (orange), fri vind (lys), accelereret (grøn); bagved luften, som sejlene har bremset og hvirvlet op. Beregnet, ikke målt"
   },
   "replay": {
     "title": "Genafspilning",
@@ -875,7 +896,13 @@
     "forecast": "Prognose",
     "slack": "Strømskifte",
     "calm": "Stille",
-    "now": "Nu"
+    "now": "Nu",
+    "sails": "Sejl",
+    "fullMain": "fuldt storsejl",
+    "reefs": "reb {{n}}",
+    "spi": "spiler",
+    "staysail": "stagfok",
+    "apparent": "Relativ"
   },
   "manual": {
     "unavailable": "Manualerne kan ikke indlæses.",
@@ -912,5 +939,49 @@
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturn"
+  },
+  "bomea": {
+    "intro": "Bomea er et frit leksikon over både med 3D-modeller og en logbog for bådejere. Vis din bådmodel i 3D-visningen, og gem de ture og tankninger, der er registreret om bord, i din båds logbog.",
+    "findModel": "Find din bådmodel",
+    "findPlaceholder": "Dufour 310, First 27, Lagoon 42…",
+    "search": "Søg",
+    "noResult": "Ingen båd fundet med det navn.",
+    "use": "Brug",
+    "no3d": "Ingen 3D-model endnu",
+    "imported": "{{name}} er nu båden i 3D-visningen.",
+    "myBoat": "Min båd på Bomea",
+    "connectWhy": "Forbind for at sende de ture, tankninger og motortimer, der er registreret om bord, til din båds logbog på Bomea.",
+    "connect": "Forbind til Bomea",
+    "connected": "Forbundet til Bomea",
+    "connectedAs": "Forbundet som {{name}}",
+    "whichBoat": "Hvilken båd er dette?",
+    "syncNow": "Synkronisér nu",
+    "synced": "Sendt: {{trips}} ture, {{fuel}} tankninger.",
+    "openLogbook": "Åbn logbogen",
+    "useMyModel": "Brug min båds 3D-model",
+    "disconnect": "Afbryd",
+    "lastSync": "Seneste synkronisering: {{date}}",
+    "server": "Bomea-server"
+  },
+  "globe": {
+    "open": "Vis globen",
+    "boat": "Tilbage til båden",
+    "zoomIn": "Zoom ind",
+    "zoomOut": "Zoom ud",
+    "height": "Højde",
+    "wind": "Vind",
+    "rain": "Regn",
+    "voyages": "Sejladser",
+    "noForecast": "Ingen prognose: vind målt om bord"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min",
+    "ideal": "Bedste kurs",
+    "toStarboard": "{{deg}}° til styrbord",
+    "toPort": "{{deg}}° til bagbord",
+    "onCourse": "på kursen",
+    "waypoint": "mod waypoint",
+    "upwind": "på kryds",
+    "downwind": "på læns"
   }
 }

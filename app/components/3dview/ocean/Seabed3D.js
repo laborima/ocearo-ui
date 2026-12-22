@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import Line from '../Line';
 import useTheme from '../../theme/useTheme';
@@ -10,14 +11,19 @@ import { cachedImage } from '../../utils/offlineCache';
 import { bathymetryTileTemplate } from '../../utils/OcearoCoreUtils';
 import { useTranslation } from 'react-i18next';
 import CurrentVolume from './CurrentVolume';
+import { crowd, sampleGrid, soundingSpots } from './gridSample';
+import useGroundMotion from '../fsd/useGroundMotion';
+import useHudClearance from '../hud/useHudClearance';
+import { getRenderProfile } from '../../utils/RenderProfile';
 import { loadRegionalSeabed, regionalHeightAt } from './regionalBathymetry';
 
 /**
  * 3D seabed for the bathymetry mode: the bottom as a deformed grid under the
  * (translucent) chart, the way a survey is drawn. Relief at true scale,
  * grid lines every 50 m (bold every 250 m) anchored to the ground, colour by
- * depth, isobaths at 2, 5, 10, 20, 30 and 50 m, soundings (depth now, tide
- * included) and a sounder line from the keel to the bottom. Water shallower
+ * depth, an isobath every metre down to 20 m (bold at 2, 5, 10, 20, 30 and
+ * 50 m), soundings closer together near the boat (depth now, tide included)
+ * and a sounder line from the keel to the bottom. The boat sails over it. Water shallower
  * than our draft plus a margin is hatched orange; drying banks are green and
  * land sand, as on a paper chart.
  *
@@ -47,9 +53,6 @@ const GRID_SHOM = 240;      // finer where the survey allows it (~25 m between v
 const EXAGGERATION_SURVEY = 1;
 const EXAGGERATION_GLOBAL = 1;
 const HALF = 3000;          // metres each side of the boat
-// Soundings: one every SOUNDING_STEP metres within SOUNDING_RADIUS
-const SOUNDING_STEP = 250;
-const SOUNDING_RADIUS = 1500;
 // Highest tides at the French Atlantic ports reach ~6.5 m above chart datum:
 // exposed ground lower than that dries at low water (estran)
 const DRYING_LIMIT_CD = 6.5;
@@ -161,20 +164,21 @@ const loadHeights = async (lat, lon, template = TERRARIUM, z = ZOOM) => {
 };
 
 /** Terrarium around the boat, and the SHOM survey from ocearo-core where there is one */
-const loadSeabed = async (lat, lon) => {
+const loadSeabed = async (lat, lon, onFirst) => {
     const shomTemplate = bathymetryTileTemplate();
     const [global, shom] = await Promise.all([
-        loadHeights(lat, lon),
+        // Shown as soon as it is there: a survey takes longer to look for
+        loadHeights(lat, lon).then((g) => { if (g && shomTemplate) onFirst?.({ global: g, shom: null }); return g; }),
         shomTemplate ? loadHeights(lat, lon, shomTemplate, SHOM_ZOOM).catch(() => null) : null,
     ]);
     if (!global && !shom) throw new Error('No bathymetry');
     return { global, shom };
 };
 
-/** Height (m) at a lat/lon, bilinear in the pixel grid; NaN where not covered */
 // A new water level is used for the mesh once it has held this long (ms)
 const LEVEL_SETTLE_MS = 20000;
 
+/** Height (m) at a lat/lon, smoothed between the pixels; NaN where not covered */
 const heightAt = (data, lat, lon) => {
     const { heights, size, nw, se, z } = data;
     const fx = (lon - nw.lon) / (se.lon - nw.lon) * (size - 1);
@@ -183,15 +187,8 @@ const heightAt = (data, lat, lon) => {
     const tSe = tileXY(se.lat, se.lon, z);
     const ty = tileXY(lat, lon, z).y;
     const fy = (ty - tNw.y) / (tSe.y - tNw.y) * (size - 1);
-    if (fx < 0 || fy < 0 || fx > size - 1 || fy > size - 1) return NaN;
-    const i = Math.min(size - 2, Math.floor(fx));
-    const j = Math.min(size - 2, Math.floor(fy));
-    const a = fx - i;
-    const b = fy - j;
-    const h = (x, y) => heights[y * size + x];
-    return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b;
+    return sampleGrid(heights, size, size, fx, fy);
 };
-
 
 // Ground-anchored metres (east, north from a fixed reference) for the grid
 // lines, so they stay put on the seabed while the mesh follows the boat
@@ -203,8 +200,10 @@ const vertexShader = `
     varying float vDrying;
     varying vec2 vGround;
     varying vec3 vWorld;
+    varying vec3 vSlope;
     void main() {
         vDepth = aDepth;
+        vSlope = normal;
         vDrying = aDrying;
         vGround = aGround;
         vec4 w = modelMatrix * vec4(position, 1.0);
@@ -215,6 +214,7 @@ const vertexShader = `
 
 const fragmentShader = `
     uniform float uDanger;
+    uniform float uGrid;
     uniform vec3 uShallow;
     uniform vec3 uMid;
     uniform vec3 uDeep;
@@ -229,15 +229,34 @@ const fragmentShader = `
     varying float vDrying;
     varying vec2 vGround;
     varying vec3 vWorld;
+    varying vec3 vSlope;    // smooth normal of the mesh: x east, y north, z up
+    uniform float uTime;
+    uniform vec2 uAround;   // shallowest and deepest water around the boat (m)
 
+    float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1147)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+    float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
+    }
+    // A line every 'step' metres of depth, gone where they would touch
+    float isolines(float d, float step, float width) {
+        float w = max(fwidth(d), 1e-5);
+        float g = abs(fract(d / step - 0.5) - 0.5) * step;
+        return (1.0 - smoothstep(w * (width - 0.8), w * (width + 0.4), g)) * (1.0 - smoothstep(0.08, 0.3, w / step));
+    }
     float contour(float d, float level, float width) {
         float w = fwidth(d);
         return 1.0 - smoothstep(0.0, w * width, abs(d - level));
     }
     float gridLines(vec2 p, float spacing, float width) {
         vec2 g = abs(fract(p / spacing - 0.5) - 0.5) * spacing;
-        vec2 w = fwidth(p) * width;
-        vec2 l = 1.0 - smoothstep(vec2(0.0), w, g);
+        vec2 f = fwidth(p);
+        vec2 l = 1.0 - smoothstep(vec2(0.0), f * width, g);
+        // Lines closer than a few pixels merge into a bright band at the
+        // horizon: each direction fades out as its lines get that close
+        l *= 1.0 - smoothstep(vec2(0.04), vec2(0.16), f / spacing);
         return max(l.x, l.y);
     }
 
@@ -245,33 +264,67 @@ const fragmentShader = `
         vec3 c;
         if (vDepth <= 0.0) {
             c = vDrying > 0.5 ? uDrying : uLand;
-        } else if (vDepth < 6.0) {
-            c = mix(uShallow, uMid, vDepth / 6.0);
         } else {
-            // Darker with depth, as light fades under water: the relief reads at a glance
-            c = mix(uMid, uDeep, clamp((vDepth - 6.0) / 18.0, 0.0, 1.0));
+            // Darker with depth, as light fades under water, in steps at the
+            // isobaths of a chart: the shape of the bottom reads at a glance
+            float s = vDepth < 2.0 ? vDepth / 2.0 : vDepth < 5.0 ? 1.0 + (vDepth - 2.0) / 3.0 : vDepth < 10.0 ? 2.0 + (vDepth - 5.0) / 5.0
+                : vDepth < 20.0 ? 3.0 + (vDepth - 10.0) / 10.0 : vDepth < 50.0 ? 4.0 + (vDepth - 20.0) / 30.0 : 5.0 + min((vDepth - 50.0) / 150.0, 1.0);
+            float ramp = (mix(floor(s) + 0.5, s, 0.45)) / 6.0;
+            // A third of the colour from the water around: a bottom between
+            // twelve and seventeen metres shows its shape too. The figures, the
+            // main isobaths and the orange hatching stay absolute
+            float around = clamp((vDepth - uAround.x) / max(uAround.y - uAround.x, 2.0), 0.0, 1.0);
+            ramp = clamp(ramp + (around - 0.5) * 0.3, 0.0, 1.0);
+            c = ramp < 0.36 ? mix(uShallow, uMid, ramp / 0.36) : mix(uMid, uDeep, (ramp - 0.36) / 0.64);
         }
-        // Relief: hill shading from the north-west, as on a shaded survey
-        vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
-        if (n.y < 0.0) n = -n;
-        c *= 0.5 + 0.65 * clamp(dot(n, normalize(vec3(-0.6, 0.7, -0.5))), 0.0, 1.0);
+        // Relief: hill shading from the north-west, as on a shaded survey. The
+        // slopes are true in the mesh, and steeper in the light only: a bank of
+        // two metres over a hundred would not show otherwise
+        vec3 n = normalize(vec3(vSlope.xy * 22.0, vSlope.z));
+        float light = clamp(dot(n, normalize(vec3(-0.6, 0.5, 0.75))), 0.0, 1.0);
+        c *= 0.42 + 0.78 * light;
+        c = mix(c, uShallow, 0.16 * smoothstep(0.82, 1.0, light) * step(0.0, vDepth));
+        float dist = length(vWorld.xz);
+    #ifdef BED_TEXTURE
+        // Sand under the boat: a texture that shows the ground going by, not a
+        // measured relief. Gone before it could be taken for one
+        float near = 1.0 - smoothstep(70.0, 320.0, dist);
+        if (near > 0.0) {
+            float patches = noise(vGround / 23.0) * 0.6 + noise(vGround / 7.0) * 0.4;
+            float ripple = sin((vGround.x * 0.8 + vGround.y * 0.6) * 2.6 + noise(vGround / 5.0) * 7.0);
+            float fine = 1.0 - smoothstep(0.35, 1.1, fwidth(vGround.x) + fwidth(vGround.y));
+            c *= 1.0 + near * ((patches - 0.5) * 0.24 + ripple * 0.045 * fine * smoothstep(0.35, 0.7, patches));
+            // Daylight focused by the waves, down to some fifteen metres
+            if (vDepth > 0.0) {
+                vec2 q = vGround / 5.5;
+                q += 0.6 * vec2(sin(q.y * 1.3 + uTime * 0.5), cos(q.x * 1.1 - uTime * 0.4));
+                float net = abs(sin(q.x + sin(q.y * 1.7 + uTime * 0.6))) * abs(sin(q.y * 0.9 + sin(q.x * 1.4 - uTime * 0.5)));
+                c += uShallow * pow(1.0 - net, 7.0) * 0.2 * near * fine * exp(-vDepth / 9.0);
+            }
+        }
+    #endif
         // Too shallow for us: orange hatching (not a fill, which reads as land)
         if (vDepth > 0.0 && vDepth < uDanger) {
             float hatch = step(0.55, fract((vGround.x + vGround.y) / 14.0));
             c = mix(c, uDangerColor, 0.25 + 0.45 * hatch);
         }
-        // The survey grid, fading out with distance before it shimmers
-        float dist = length(vWorld.xz);
+        // The survey grid, fading out with distance before it shimmers; under
+        // the isobaths, which tell the shape
         float gridFade = 1.0 - smoothstep(900.0, 1700.0, dist);
-        float minor = gridLines(vGround, 50.0, 1.5) * 0.55;
-        float major = gridLines(vGround, 250.0, 2.4) * 0.85;
+        float minor = gridLines(vGround, 50.0, 1.3) * 0.14 * uGrid;
+        float major = gridLines(vGround, 250.0, 1.6) * 0.42 * uGrid;
         c = mix(c, uLine, max(minor, major) * gridFade * (vDepth > 0.0 ? 1.0 : 0.4));
-        // Isobaths, the drying line bold
+        // An isobath every metre where it matters, every five beyond
+        if (vDepth > 0.0) {
+            float thin = vDepth < 20.5 ? isolines(vDepth, 1.0, 1.0) : isolines(vDepth, 5.0, 1.0);
+            c = mix(c, uLine, thin * 0.5 * (1.0 - smoothstep(700.0, 1500.0, dist)));
+        }
+        // The main isobaths, the drying line bold
         float lines = max(max(contour(vDepth, 2.0, 1.5), contour(vDepth, 5.0, 1.5)), max(contour(vDepth, 10.0, 1.5), contour(vDepth, 20.0, 1.5)));
         lines = max(lines, max(contour(vDepth, 30.0, 1.2), contour(vDepth, 50.0, 1.2)) * 0.7);
         lines = max(lines, contour(vDepth, 0.0, 2.5));
         lines = max(lines, contour(vDepth, uDanger, 2.0) * 0.9);
-        c = mix(c, uLine * 0.75, clamp(lines, 0.0, 1.0) * 0.85);
+        c = mix(c, uLine, clamp(lines, 0.0, 1.0) * 0.8);
         c = mix(c, uFade, smoothstep(uFadeNear, uFadeFar, dist));
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
@@ -280,9 +333,9 @@ const fragmentShader = `
 
 // Palette by theme: paper chart by day, FSD navy and cyan at night
 const PALETTES = {
-    light: { water: '#8fd3ff', waterOpacity: 0.18, shallow: '#b5e0f2', mid: '#5fa8d8', deep: '#1c4f86', land: '#e2d6b8', drying: '#c7d3a6', line: '#0f3557', danger: '#e8873a', fade: '#e8eef3', text: '#0f2f4f', halo: '#ffffff' },
-    dark: { water: '#7cc8f2', waterOpacity: 0.12, shallow: '#3a8fbc', mid: '#1d5f8c', deep: '#0b2238', land: '#4a4434', drying: '#34472e', line: '#8fdcff', danger: '#f0a060', fade: '#16191e', text: '#e6f4ff', halo: '#101216' },
-    night: { water: '#c0503c', waterOpacity: 0.1, shallow: '#7a2a1e', mid: '#4f1a12', deep: '#24100c', land: '#3a1a10', drying: '#3a2410', line: '#ff8a72', danger: '#ffad80', fade: '#120807', text: '#ffb3a3', halo: '#0f0706' },
+    light: { grid: 0.6, water: '#8fd3ff', waterOpacity: 0.18, shallow: '#b5e0f2', mid: '#5fa8d8', deep: '#1c4f86', land: '#e2d6b8', drying: '#c7d3a6', line: '#0f3557', danger: '#e8873a', fade: '#e8eef3', text: '#0f2f4f', halo: '#ffffff' },
+    dark: { grid: 0.32, water: '#7cc8f2', waterOpacity: 0.12, shallow: '#58a9c4', mid: '#1f6491', deep: '#0a2138', land: '#4a4434', drying: '#34472e', line: '#8fdcff', danger: '#f0a060', fade: '#16191e', text: '#e6f4ff', halo: '#101216' },
+    night: { grid: 0.32, water: '#c0503c', waterOpacity: 0.1, shallow: '#9a3a2a', mid: '#5e2016', deep: '#24100c', land: '#3a1a10', drying: '#3a2410', line: '#ff8a72', danger: '#ffad80', fade: '#120807', text: '#ffb3a3', halo: '#0f0706' },
 };
 
 /** Metres east / north between two positions (local tangent plane) */
@@ -300,8 +353,10 @@ const SOUNDING_CELL = [96, 40];
 const soundingVertex = `
     attribute vec3 aCenter;
     attribute vec2 aCell;
+    attribute vec2 aRank;    // spacing of its lattice (scene units), 1 where it is too shallow
     uniform vec2 uAtlas;
     uniform float uSize;
+    uniform float uClear;   // clip space x of the values' right edge
     varying vec2 vUv;
     varying float vFade;
     void main() {
@@ -311,10 +366,25 @@ const soundingVertex = `
         float size = d * uSize;
         mv.xy += position.xy * vec2(size * 2.4, size);
         vUv = (aCell + vec2(position.x + 0.5, 0.5 - position.y)) / uAtlas;
-        vFade = (1.0 - smoothstep(1100.0, 1700.0, length(aCenter.xz))) * smoothstep(25.0, 60.0, d);
+        // Seen at a low angle the far ones pile up into a line of digits at the
+        // horizon: they fade with the angle they are seen at
+        float grazing = (cameraPosition.y - (modelMatrix * vec4(aCenter, 1.0)).y) / d;
+        vFade = (1.0 - smoothstep(1100.0, 1700.0, length(aCenter.xz))) * smoothstep(25.0, 60.0, d) * smoothstep(0.05, 0.11, grazing);
+        // Far fewer than the screen could hold: a hint of the depth, the
+        // isobaths say the rest
+        vFade *= smoothstep(0.15, 0.22, aRank.x / d * mix(0.5, 1.0, clamp(grazing * 1.4, 0.0, 1.0)));
+        vFade *= mix(0.6, 1.0, aRank.y);
         gl_Position = projectionMatrix * mv;
+        // None under the column of values, at the left of the view
+        vec4 at = projectionMatrix * modelViewMatrix * vec4(aCenter, 1.0);
+        vec2 seen = at.xy / at.w;
+        vFade *= smoothstep(uClear, uClear + 0.05, seen.x);
+        // nor under the cards of the two bottom corners
+        vFade *= max(smoothstep(-0.6, -0.5, seen.y), 1.0 - smoothstep(0.52, 0.6, abs(seen.x)));
     }
 `;
+// px of the HUD's values, at the left of the pane
+const VALUES_WIDTH = 135;
 const soundingFragment = `
     uniform sampler2D uMap;
     varying vec2 vUv;
@@ -345,27 +415,30 @@ const Soundings = ({ items, palette }) => {
         geo.setAttribute('position', quad.attributes.position);
         const centers = new Float32Array(items.length * 3);
         const cells = new Float32Array(items.length * 2);
+        const ranks = new Float32Array(items.length * 2);
         items.forEach((it, k) => {
             const cx = (k % cols) * cw;
             const cy = Math.floor(k / cols) * ch;
             ctx.font = `${it.danger ? 700 : 600} 28px Inter, Roboto, Arial, sans-serif`;
-            ctx.lineWidth = 7;
+            ctx.lineWidth = it.danger ? 7 : 4;
             ctx.strokeStyle = palette.halo;
             ctx.strokeText(it.text, cx + cw / 2, cy + ch / 2 + 1);
             ctx.fillStyle = it.danger ? palette.danger : palette.text;
             ctx.fillText(it.text, cx + cw / 2, cy + ch / 2 + 1);
             centers.set(it.position, k * 3);
             cells.set([k % cols, Math.floor(k / cols)], k * 2);
+            ranks.set([it.spacing, it.danger ? 1 : 0], k * 2);
         });
         geo.setAttribute('aCenter', new THREE.InstancedBufferAttribute(centers, 3));
         geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
+        geo.setAttribute('aRank', new THREE.InstancedBufferAttribute(ranks, 2));
         geo.instanceCount = items.length;
         const texture = new THREE.CanvasTexture(canvas);
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.flipY = false;
         texture.anisotropy = 4;
         const mat = new THREE.ShaderMaterial({
-            uniforms: { uMap: { value: texture }, uAtlas: { value: new THREE.Vector2(cols, rows) }, uSize: { value: 0.03 } },
+            uniforms: { uMap: { value: texture }, uAtlas: { value: new THREE.Vector2(cols, rows) }, uSize: { value: 0.025 }, uClear: { value: -2 } },
             vertexShader: soundingVertex,
             fragmentShader: soundingFragment,
             transparent: true,
@@ -375,8 +448,20 @@ const Soundings = ({ items, palette }) => {
         return { geometry: geo, material: mat };
     }, [items, palette]);
     useEffect(() => () => { geometry?.dispose(); material?.uniforms.uMap.value.dispose(); material?.dispose(); }, [geometry, material]);
+    useFrame(({ size }) => { if (material) material.uniforms.uClear.value = -1 + 2 * VALUES_WIDTH / size.width; }); // eslint-disable-line react-hooks/immutability
     if (!geometry) return null;
     return <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={3} />;
+};
+
+/** Beside the ring on the bottom, hidden while it would sit on the HUD */
+const SounderLabel = ({ children }) => {
+    const ref = useRef(null);
+    useHudClearance(ref);
+    return (
+        <div ref={ref} data-rank="15" className="ml-4 -translate-y-1/2 whitespace-nowrap px-1.5 py-px rounded-md text-caption font-semibold tabular-nums text-hud-main hud-gauge">
+            {children}
+        </div>
+    );
 };
 
 const formatDepth = (d) => (d < 10 ? d.toFixed(1) : String(Math.round(d)));
@@ -415,7 +500,8 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     const { t } = useTranslation();
     const { id: themeId } = useTheme();
     const position = v['navigation.position'];
-    const { heading } = useOwnTrack();
+    const { heading, offset } = useOwnTrack();
+    const { step } = useGroundMotion();
     const [data, setData] = useState(null);
     const scale = configService.get('aisLengthScalingFactor') || 0.7;
     const draft = Number.isFinite(v['design.draft']?.maximum) ? v['design.draft'].maximum
@@ -441,7 +527,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
         if (!tileKey) return undefined;
         let cancelled = false;
         let retry = null;
-        const load = () => loadSeabed(lat, lon).then((d) => {
+        const load = () => loadSeabed(lat, lon, (d) => { if (!cancelled) setData((prev) => prev ?? d); }).then((d) => {
             if (cancelled) return;
             setData(d);
             if (!d.shom && bathymetryTileTemplate()) retry = setTimeout(load, SURVEY_RETRY_MS);
@@ -549,8 +635,9 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
         // Grid reference: a fixed point (whole tenth of a degree) near the boat
         const ref = enu(Math.round(lat * 10) / 10, Math.round(lon * 10) / 10, lat, lon);
         for (let i = 0; i < p.count; i++) {
-            const east = p.getX(i) / scale;
-            const north = p.getY(i) / scale;
+            const east = crowd(p.getX(i) / (HALF * scale)) * HALF;
+            const north = crowd(p.getY(i) / (HALF * scale)) * HALF;
+            p.setXY(i, east * scale, north * scale);
             const s = sample(lat + north / mPerDegLat, lon + east / mPerDegLon);
             const h = s ? s.h : 0;
             depth[i] = -h;
@@ -561,6 +648,11 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
             // has uncovered and the land rise through the water sheet, gently
             p.setZ(i, h < 0 ? h * exaggeration * scale : (0.15 + Math.min(h, ABOVE_CAP) * EXAGGERATION_ABOVE) * scale);
         }
+        // Shallow and deep ends of the water within ~1.5 km, without the extremes
+        const near = [];
+        for (let i = 0; i < p.count; i += 7) if (depth[i] > 0 && Math.hypot(p.getX(i), p.getY(i)) < 1500 * scale) near.push(depth[i]);
+        near.sort((a, b) => a - b);
+        const around = near.length ? [near[Math.floor(near.length * 0.04)], near[Math.floor(near.length * 0.96)]] : [0, 50];
         g.setAttribute('aDepth', new THREE.BufferAttribute(depth, 1));
         g.setAttribute('aDrying', new THREE.BufferAttribute(drying, 1));
         g.setAttribute('aGround', new THREE.BufferAttribute(ground, 2));
@@ -569,27 +661,19 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
         // Soundings on a ground-anchored lattice, in the mesh's frame
         // (x east, y north, z up before the group's rotation)
         const items = [];
-        const step = SOUNDING_STEP;
-        const e0 = Math.ceil((ref.east - SOUNDING_RADIUS) / step) * step;
-        const n0 = Math.ceil((ref.north - SOUNDING_RADIUS) / step) * step;
-        for (let ge = e0; ge <= ref.east + SOUNDING_RADIUS; ge += step) {
-            for (let gn = n0; gn <= ref.north + SOUNDING_RADIUS; gn += step) {
-                const east = ge - ref.east + step / 2;
-                const north = gn - ref.north + step / 2;
-                if (Math.hypot(east, north) > SOUNDING_RADIUS) continue;
-                const s = sample(lat + north / mPerDegLat, lon + east / mPerDegLon);
-                if (!s || s.h >= -0.1) continue;
-                const d = -s.h;
-                items.push({
-                    text: formatDepth(d),
-                    danger: d < draft + SAFETY_MARGIN,
-                    // Group frame (y up, north towards -z), just above the bottom
-                    position: [east * scale, s.h * exaggeration * scale + 2, -north * scale],
-                });
-            }
-        }
-        const here = sample(lat, lon);
-        return { geometry: g, items, exaggeration, bottom: here && here.h < 0 ? here.h * exaggeration * scale : null, depthHere: here ? -here.h : null };
+        soundingSpots(ref.east, ref.north).forEach(({ east, north, step }) => {
+            const s = sample(lat + north / mPerDegLat, lon + east / mPerDegLon);
+            if (!s || s.h >= -0.1) return;
+            const d = -s.h;
+            items.push({
+                text: formatDepth(d),
+                danger: d < draft + SAFETY_MARGIN,
+                spacing: step * scale,
+                // Group frame (y up, north towards -z), just above the bottom
+                position: [east * scale, s.h * exaggeration * scale + 2, -north * scale],
+            });
+        });
+        return { geometry: g, items, exaggeration, around, at: { east: offset.x, north: offset.y } };
         // Rebuilt when the tile data changes or the boat has moved ~200 m
     }, [sample, scale, draft, lat && Math.round(lat * 500), lon && Math.round(lon * 500)]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => () => built?.geometry.dispose(), [built]);
@@ -597,6 +681,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     const material = useMemo(() => new THREE.ShaderMaterial({
         uniforms: {
             uDanger: { value: DEFAULT_DRAFT + SAFETY_MARGIN },
+            uGrid: { value: 1 },
             uShallow: { value: new THREE.Color() },
             uMid: { value: new THREE.Color() },
             uDeep: { value: new THREE.Color() },
@@ -607,13 +692,18 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
             uFade: { value: new THREE.Color() },
             uFadeNear: { value: 1500 },
             uFadeFar: { value: 2100 },
+            uTime: { value: 0 },
+            uAround: { value: new THREE.Vector2(0, 50) },
         },
+        // One fill of the screen with noise is too much for a Pi
+        defines: getRenderProfile().id === 'pi' ? {} : { BED_TEXTURE: 1 },
         vertexShader,
         fragmentShader,
     }), []);
     useEffect(() => {
         const u = material.uniforms;
         u.uDanger.value = draft + SAFETY_MARGIN; // eslint-disable-line react-hooks/immutability
+        u.uGrid.value = palette.grid;
         u.uShallow.value.set(palette.shallow);
         u.uMid.value.set(palette.mid);
         u.uDeep.value.set(palette.deep);
@@ -654,26 +744,53 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     }, [waterMaterial, palette]);
     useEffect(() => () => waterMaterial.dispose(), [waterMaterial]);
 
-    if (!built || !Number.isFinite(lat)) return null;
+    // The seabed stays where it is and the boat sails over it, from where it
+    // was when the mesh was drawn
+    const drift = useRef({ x: 0, z: 0 });
+    const ground = useRef(null);
+    useFrame(({ clock }, delta) => {
+        const p = step(delta);
+        if (!built) return;
+        drift.current.x = (built.at.east - p.east) * scale;
+        drift.current.z = (p.north - built.at.north) * scale;
+        material.uniforms.uAround.value.set(...built.around); // eslint-disable-line react-hooks/immutability
+        ground.current?.position.set(drift.current.x, 0, drift.current.z);
+        material.uniforms.uTime.value = clock.elapsedTime % 3600; // eslint-disable-line react-hooks/immutability
+    });
+
+    if (!Number.isFinite(lat)) return null;
+    // Until the soundings arrive (or without any): the water, not a void
+    if (!built) {
+        return (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} renderOrder={-2}>
+                <circleGeometry args={[HALF * scale * 0.95, 64]} />
+                <meshBasicMaterial color={palette.mid} transparent opacity={0.55} depthWrite={false} />
+            </mesh>
+        );
+    }
     // The sounder line goes to the measured bottom; when the chart (at this
-    // water level) disagrees, its bottom gets a second ring and both depths show
-    const chartDepth = built.depthHere;
+    // water level) disagrees, the label gives both depths. No ring at the
+    // chart's bottom: cut by the relief, it looked like a loading spinner
+    const here = sample?.(lat, lon);
+    const chartDepth = here ? -here.h : null;
+    const bottom = here && here.h < 0 ? here.h * built.exaggeration * scale : null;
     const gap = Number.isFinite(measured) && Number.isFinite(chartDepth) && level.source === 'tide' ? measured - chartDepth : null;
     const measuredBottom = Number.isFinite(measured) ? -measured * built.exaggeration * scale : null;
-    const sounderBottom = measuredBottom ?? built.bottom;
+    const sounderBottom = measuredBottom ?? bottom;
     const showGap = gap !== null && Math.abs(gap) >= GAP_SHOWN;
     const depthLabel = Number.isFinite(measured) ? measured : chartDepth;
     const keel = -draft * scale;
-    // The mesh was built around the position at build time; place it relative to the current one
     return (
         <group rotation={[0, heading, 0]} position={[0, y, 0]}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} geometry={built.geometry} material={material} renderOrder={-2} />
-            {current && <CurrentVolume geometry={built.geometry} />}
+            <group ref={ground}>
+                <mesh rotation={[-Math.PI / 2, 0, 0]} geometry={built.geometry} material={material} renderOrder={-2} />
+                <Soundings items={built.items} palette={palette} />
+            </group>
+            {current && <CurrentVolume geometry={built.geometry} drift={drift} />}
             {/* Sea level now (tide, or the sounder without tide) */}
             <mesh rotation={[-Math.PI / 2, 0, 0]} material={waterMaterial} renderOrder={1}>
                 <circleGeometry args={[HALF * scale, 96]} />
             </mesh>
-            <Soundings items={built.items} palette={palette} />
             {/* Sounder: from the keel straight down to the bottom it measures */}
             {sounderBottom !== null && sounderBottom < keel && (
                 <group>
@@ -682,15 +799,9 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
                         <ringGeometry args={[1.2, 1.8, 32]} />
                         <meshBasicMaterial color={palette.line} transparent opacity={0.8} side={THREE.DoubleSide} />
                     </mesh>
-                    {showGap && built.bottom !== null && (
-                        <mesh position={[0, built.bottom, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                            <ringGeometry args={[1.0, 1.4, 32]} />
-                            <meshBasicMaterial color={palette.danger} transparent opacity={0.8} side={THREE.DoubleSide} />
-                        </mesh>
-                    )}
                     {Number.isFinite(depthLabel) && (
-                        <Html position={[0, sounderBottom / 2, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
-                            <div className="ml-3 -translate-y-1/2 whitespace-nowrap px-1.5 py-px rounded-md text-caption font-semibold tabular-nums text-hud-main bg-hud-bg/70 backdrop-blur-sm">
+                        <Html position={[0, sounderBottom, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+                            <SounderLabel>
                                 {formatDepth(depthLabel)} m
                                 {showGap && (
                                     <span className="ml-1.5 font-normal text-hud-muted">
@@ -701,7 +812,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
                                 {level.source === 'sounder' && (
                                     <span className="ml-1.5 font-normal text-hud-muted">{t('bathymetry.levelFromSounder')}</span>
                                 )}
-                            </div>
+                            </SounderLabel>
                         </Html>
                     )}
                 </group>

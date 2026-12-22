@@ -91,6 +91,9 @@ export default function AutopilotView() {
     const [controllerConfig, setControllerConfig] = useState(null);
     const [controllerConnected, setControllerConnected] = useState(false);
 
+    // Why nothing can be commanded from here (translation key), null when it can
+    const [readOnly, setReadOnly] = useState(null);
+
     // Keep a ref to skValues so the polling callback doesn't depend on it
     const skValuesRef = React.useRef(skValues);
     skValuesRef.current = skValues;
@@ -117,9 +120,8 @@ export default function AutopilotView() {
                 const target = vals['steering.autopilot.target.headingTrue'] ||
                               vals['steering.autopilot.target.windAngleApparent'];
 
-                setError(debugMode ? null : (state
-                    ? t('autopilot.providerMissingButDetected')
-                    : t('autopilot.providerMissing')));
+                setError(null);
+                setReadOnly(debugMode ? null : state ? 'autopilot.providerMissingButDetected' : 'autopilot.providerMissing');
 
                 setAutopilotData({
                     state: state ?? (debugMode ? 'standby' : 'off-line'),
@@ -137,6 +139,7 @@ export default function AutopilotView() {
 
             const data = await signalKService.getAutopilotData(device);
             setAutopilotData(data);
+            setReadOnly(null);
             setError(null);
         } catch (err) {
             console.error('AutopilotView: Failed to fetch autopilot data:', err);
@@ -266,6 +269,9 @@ export default function AutopilotView() {
     const getStateColor = () => (offline ? 'text-oRed' : engaged ? 'text-oGreen' : pilotState ? 'text-oYellow' : 'text-hud-muted');
     const getStateIcon = () => (offline ? faTimesCircle : engaged ? faCheckCircle : pilotState ? faPause : faExclamationTriangle);
 
+    // Names of the states and modes; a vendor's own (not in the list) is shown as it is
+    const nameOf = (value) => t(`autopilot.names.${String(value).toLowerCase().replace(/[^a-z]/g, '')}`, { defaultValue: String(value) });
+
     // Get mode icon
     const getModeIcon = (mode) => {
         switch (mode) {
@@ -298,7 +304,7 @@ export default function AutopilotView() {
                         </div>
                         <div className={`text-caption ${secondaryTextClass} font-bold`}>{t('autopilot.state')}</div>
                         <div className={`text-label ${primaryTextClass} font-semibold capitalize`}>
-                            {pilotState || t('autopilot.unknown')}
+                            {pilotState ? nameOf(pilotState) : t('autopilot.unknown')}
                         </div>
                     </div>
                     
@@ -309,7 +315,7 @@ export default function AutopilotView() {
                         </div>
                         <div className={`text-caption ${secondaryTextClass} font-bold`}>{t('autopilot.mode')}</div>
                         <div className={`text-label ${primaryTextClass} font-semibold capitalize`}>
-                            {pilotMode || t('autopilot.none')}
+                            {pilotMode ? nameOf(pilotMode) : t('autopilot.none')}
                         </div>
                     </div>
                     
@@ -341,6 +347,15 @@ export default function AutopilotView() {
                 </div>
             </div>
 
+            {/* No provider: say it, rather than a page of dead buttons */}
+            {readOnly && (
+                <div className="tesla-card flex items-start gap-3">
+                    <FontAwesomeIcon icon={faExclamationTriangle} className="text-oYellow mt-0.5" />
+                    <p className="text-label text-hud-secondary">{t(readOnly)}</p>
+                </div>
+            )}
+
+            {!readOnly && <>
             {/* Engage/Disengage */}
             <div className="grid grid-cols-2 gap-3">
                 <button
@@ -385,7 +400,7 @@ export default function AutopilotView() {
                             }`}
                         >
                             <FontAwesomeIcon icon={getModeIcon(mode)} className="text-lg mb-1" />
-                            <span className="text-caption uppercase">{mode}</span>
+                            <span className="text-caption uppercase">{nameOf(mode)}</span>
                         </button>
                     ))}
                 </div>
@@ -397,25 +412,29 @@ export default function AutopilotView() {
                 <div className="grid grid-cols-4 gap-3">
                     <button
                         onClick={() => handleAdjustHeading(-10)}
-                        className="py-3 bg-oRed/40 hover:bg-oRed/60 text-hud-main rounded border border-oRed/50 font-semibold text-label"
+                        disabled={offline}
+                        className="py-3 bg-oRed/40 disabled:opacity-40 hover:bg-oRed/60 text-hud-main rounded border border-oRed/50 font-semibold text-label"
                     >
                         -10°
                     </button>
                     <button
                         onClick={() => handleAdjustHeading(-1)}
-                        className="py-3 bg-oRed/20 hover:bg-oRed/40 text-hud-main rounded border border-oRed/30 font-semibold text-label"
+                        disabled={offline}
+                        className="py-3 bg-oRed/20 disabled:opacity-40 hover:bg-oRed/40 text-hud-main rounded border border-oRed/30 font-semibold text-label"
                     >
                         -1°
                     </button>
                     <button
                         onClick={() => handleAdjustHeading(1)}
-                        className="py-3 bg-oGreen/20 hover:bg-oGreen/40 text-hud-main rounded border border-oGreen/30 font-semibold text-label"
+                        disabled={offline}
+                        className="py-3 bg-oGreen/20 disabled:opacity-40 hover:bg-oGreen/40 text-hud-main rounded border border-oGreen/30 font-semibold text-label"
                     >
                         +1°
                     </button>
                     <button
                         onClick={() => handleAdjustHeading(10)}
-                        className="py-3 bg-oGreen/40 hover:bg-oGreen/60 text-hud-main rounded border border-oGreen/50 font-semibold text-label"
+                        disabled={offline}
+                        className="py-3 bg-oGreen/40 disabled:opacity-40 hover:bg-oGreen/60 text-hud-main rounded border border-oGreen/50 font-semibold text-label"
                     >
                         +10°
                     </button>
@@ -424,7 +443,7 @@ export default function AutopilotView() {
                 {/* Set current heading button */}
                 <button
                     onClick={() => currentHeading != null && handleSetHeading(toDegrees(currentHeading))}
-                    disabled={currentHeading == null}
+                    disabled={offline || currentHeading == null}
                     className="w-full mt-3 py-2.5 bg-hud-bg hover:bg-hud-elevated text-hud-main rounded border border-hud font-bold text-caption uppercase"
                 >
                     <FontAwesomeIcon icon={faCompass} className="mr-2" />
@@ -493,6 +512,7 @@ export default function AutopilotView() {
                     </div>
                 </div>
             )}
+            </>}
         </div>
     );
 

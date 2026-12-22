@@ -4,7 +4,7 @@
  * This context provides:
  * - Tide data from SignalK tides plugin (environment.tide.* paths)
  * - Fallback to local JSON files when the plugin is unavailable
- * - Rule of Twelfths calculation for current tide height
+ * - Current tide height between the two turns around now
  */
 
 import React, { createContext, useState, useEffect, useContext, useCallback, useRef, useMemo } from 'react';
@@ -12,6 +12,7 @@ import signalKService from '../services/SignalKService';
 import { useOcearoContext } from './OcearoContext';
 import { useSignalKPaths } from '../hooks/useSignalK';
 import { useVesselClock, vesselNow } from '../utils/VesselClock';
+import { tideShare } from '../utils/Tide';
 
 const TideContext = createContext();
 
@@ -38,10 +39,7 @@ const TIDE_PATHS = [
 ];
 
 /**
- * Calculates the tide height at a specific time using the Rule of Twelfths.
- *
- * The Rule of Twelfths divides the tidal range into 12 equal parts
- * distributed over a 6-hour cycle: 1/12, 2/12, 3/12, 3/12, 2/12, 1/12.
+ * Tide height now, on a cosine between the high and the low water around now.
  *
  * @param {number} highTideHeight - Water height at high tide in meters
  * @param {number} lowTideHeight - Water height at low tide in meters
@@ -50,12 +48,12 @@ const TIDE_PATHS = [
  * @param {string} lowTideTime - Time of low tide in 24-hour format (HH:MM)
  * @returns {number} Estimated tide height at the current time in meters
  */
-export const calculateTideHeightUsingTwelfths = (highTideHeight, lowTideHeight, currentTime, highTideTime, lowTideTime) => {
+export const tideHeightBetweenTurns = (highTideHeight, lowTideHeight, currentTime, highTideTime, lowTideTime) => {
     if (!currentTime || !highTideTime || !lowTideTime ||
         !/^\d{1,2}:\d{2}$/.test(currentTime) ||
         !/^\d{1,2}:\d{2}$/.test(highTideTime) ||
         !/^\d{1,2}:\d{2}$/.test(lowTideTime)) {
-        console.error('Invalid time format provided to calculateTideHeightUsingTwelfths');
+        console.error('Invalid time format provided to tideHeightBetweenTurns');
         return (highTideHeight + lowTideHeight) / 2;
     }
 
@@ -90,22 +88,8 @@ export const calculateTideHeightUsingTwelfths = (highTideHeight, lowTideHeight, 
     let elapsedTime = currentMinutes - startMinutes;
     if (elapsedTime < 0) elapsedTime += 1440;
 
-    const twelfth = tideChange / 12;
-    let heightChange = 0;
-
-    if (elapsedTime <= tideCycleDuration / 6) {
-        heightChange = twelfth * Math.ceil(elapsedTime / (tideCycleDuration / 12));
-    } else if (elapsedTime <= 2 * tideCycleDuration / 6) {
-        heightChange = twelfth * 2 + twelfth * Math.ceil((elapsedTime - tideCycleDuration / 6) / (tideCycleDuration / 12));
-    } else if (elapsedTime <= 3 * tideCycleDuration / 6) {
-        heightChange = twelfth * 5;
-    } else if (elapsedTime <= 4 * tideCycleDuration / 6) {
-        heightChange = twelfth * 8;
-    } else if (elapsedTime <= 5 * tideCycleDuration / 6) {
-        heightChange = twelfth * 10;
-    } else {
-        heightChange = tideChange;
-    }
+    // The same curve as the tide panel
+    const heightChange = tideChange * tideShare(elapsedTime / tideCycleDuration);
 
     return isRising ? startHeight + heightChange : startHeight - heightChange;
 };
@@ -181,7 +165,7 @@ const fetchLocalTideData = async (updateSignalKData) => {
 
         if (closestHighTide && closestLowTide) {
             const nowTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-            const currentTideHeight = calculateTideHeightUsingTwelfths(
+            const currentTideHeight = tideHeightBetweenTurns(
                 closestHighTide.height,
                 closestLowTide.height,
                 nowTime,

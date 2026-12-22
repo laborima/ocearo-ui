@@ -59,7 +59,7 @@
     "parkingMode": "Parking Mode",
     "nightMode": "Night Mode",
     "seaState": "Sea State",
-    "polarView": "Polar View",
+    "polarView": "Polar and best course",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS Radar",
     "oceanBlack": "Grid (no sea)",
@@ -204,7 +204,7 @@
     "energy": "Energy",
     "usage": "Usage",
     "perf": "Perf",
-    "powerGridStatus": "Power grid status",
+    "powerGridStatus": "Battery status",
     "batteryDetails": "Battery details",
     "batterySpecs": "Battery Specifications",
     "identifier": "Identifier",
@@ -217,21 +217,18 @@
     "nominal": "NOMINAL",
     "actual": "ACTUAL",
     "remaining": "REMAINING",
-    "gridNodeStatus": "Grid node status",
-    "systemInflow": "System Inflow",
-    "systemOutflow": "System Outflow",
-    "criticalNode": "CRITICAL NODE",
+    "gridNodeStatus": "Battery status",
+    "systemInflow": "Charging",
+    "systemOutflow": "Discharging",
+    "criticalNode": "BATTERY CRITICAL",
     "acquiringFullCharge": "ACQUIRING FULL CHARGE",
     "depletionIn": "DEPLETION IN {{hours}}H",
     "endurance": "ENDURANCE: {{hours}}H",
-    "nominalGrid": "NOMINAL GRID",
-    "loadDistribution": "Load distribution analysis",
-    "autopilotNode": "Autopilot node",
-    "telemetryArray": "Telemetry array",
-    "voltageNode": "Voltage node",
-    "amperageLoad": "Amperage load",
-    "gridOutput": "Grid output",
-    "telemetryHistory": "Telemetry history",
+    "nominalGrid": "BATTERIES OK",
+    "voltageNode": "Voltage",
+    "amperageLoad": "Current",
+    "gridOutput": "Consumption",
+    "telemetryHistory": "History",
     "systemDiagnostic": "System diagnostic",
     "graphicsEngine": "Graphics Engine",
     "drawCalls": "Draw Calls",
@@ -254,7 +251,9 @@
     "rpiUnavailable": "Host metrics unavailable",
     "rpiThrottlingHeat": "Throttling now — SoC over temperature",
     "rpiThrottlingPower": "Throttling now — under-voltage, check the power supply",
-    "rpiThrottlingPast": "Throttled since boot — heat or power supply"
+    "rpiThrottlingPast": "Throttled since boot — heat or power supply",
+    "autonomy": "Endurance",
+    "lastMinute": "Last minute"
   },
   "autopilot": {
     "apparentWindAngle": "Apparent wind angle",
@@ -315,7 +314,23 @@
     "failedToSaveConfig": "Failed to save controller config: {{message}}",
     "providerMissing": "No autopilot provider installed on the Signal K server — this view is read-only.",
     "providerMissingButDetected": "Pilot detected on the NMEA2000 bus, but no autopilot provider is installed on the Signal K server — controls are disabled.",
-    "noDeviceRegistered": "The autopilot API is available but no device is registered — check the provider plugin configuration."
+    "noDeviceRegistered": "The autopilot API is available but no device is registered — check the provider plugin configuration.",
+    "names": {
+      "auto": "auto",
+      "compass": "compass",
+      "wind": "wind",
+      "truewind": "true wind",
+      "windtrue": "true wind",
+      "gps": "GPS",
+      "route": "route",
+      "dodge": "dodge",
+      "enabled": "engaged",
+      "disabled": "disengaged",
+      "standby": "standby",
+      "offline": "offline",
+      "track": "track",
+      "nodrift": "no drift"
+    }
   },
   "debug": {
     "systemDebug": "System Debug",
@@ -346,12 +361,12 @@
   },
   "widgets": {
     "solarCycle": "Sun",
-    "signalLossCelestial": "Signal loss: celestial node",
+    "signalLossCelestial": "No astronomical data",
     "solarIngress": "Sunrise",
     "solarEgress": "Sunset",
     "localMeridian": "Meridian",
     "solarRadiation": "Solar",
-    "signalLossUV": "Signal loss: UV node",
+    "signalLossUV": "No UV data",
     "riskThreshold": "RISK",
     "uvLow": "Low",
     "uvModerate": "Moderate",
@@ -361,7 +376,7 @@
     "uvUnknown": "UNK",
     "offline": "OFFLINE",
     "humidityAnalysis": "Humidity",
-    "signalLossHygrometer": "Signal loss: hygrometer",
+    "signalLossHygrometer": "No humidity reading",
     "tooDry": "Dry",
     "tooHumid": "Humid",
     "moderate": "Moderate",
@@ -371,12 +386,12 @@
     "saturated": "Saturated",
     "dewPoint": "Dew",
     "pressureTelemetry": "Pressure",
-    "signalLossPressure": "Signal loss: pressure node",
+    "signalLossPressure": "No pressure reading",
     "pressureLow": "Low",
     "pressureHigh": "High",
     "pressureNormal": "Normal",
     "airQualityMonitoring": "Air Quality",
-    "signalLossAir": "Signal loss: air sensors",
+    "signalLossAir": "No air reading",
     "co2Concentration": "CO₂ concentration (ppm)",
     "vocGasResistance": "VOC — gas resistance",
     "atmosphere": "atmosphere",
@@ -389,13 +404,13 @@
     "aqUnhealthy": "Unhealthy",
     "aqHazardous": "Hazardous",
     "tidalTelemetry": "Tides",
-    "signalLossTidal": "Signal loss: tidal node",
+    "signalLossTidal": "No tide data",
     "rising": "▲ Rising",
     "ebb": "▼ Ebb",
     "high": "High",
     "low": "Low",
     "temperatureMonitoring": "Temperature",
-    "signalLossThermal": "Signal loss: thermal sensors",
+    "signalLossThermal": "No temperature reading",
     "atmosphereLabel": "Air",
     "hydrosphere": "Sea",
     "airSystem": "AIR",
@@ -422,11 +437,11 @@
     "veryFast": "Very Fast",
     "driftEffect": "Drift effect",
     "attitudeInertial": "Attitude",
-    "signalLossIMU": "Signal loss: IMU node",
-    "initializingNode": "Initializing node",
-    "telemetryLive": "Telemetry live",
+    "signalLossIMU": "No heel reading",
+    "initializingNode": "Loading",
+    "telemetryLive": "Live",
     "energyStorage": "Energy",
-    "signalLossPowerGrid": "Signal loss: power grid",
+    "signalLossPowerGrid": "No electrical data",
     "serviceBank": "Service bank",
     "ignitionBank": "Ignition bank",
     "serviceCap": "SERVICE CAP",
@@ -437,10 +452,10 @@
     "batteryExcellent": "Excellent",
     "health": "HEALTH",
     "analyzingCells": "ANALYZING CELLS",
-    "gridLoad": "Grid load:",
+    "gridLoad": "Consumption:",
     "operatingRange": "Operating: 11.0V — 13.0V",
     "storageSystems": "Tanks",
-    "signalLossLevelSensors": "Signal loss: level sensors",
+    "signalLossLevelSensors": "No level reading",
     "tankFuel": "Fuel",
     "tankFreshWater": "Fresh Water",
     "tankWasteWater": "Waste Water",
@@ -451,13 +466,13 @@
     "tankMedium": "Medium",
     "tankFull": "Full",
     "aisTacticalRadar": "AIS",
-    "signalLossAIS": "Signal loss: AIS receiver",
+    "signalLossAIS": "No AIS reception",
     "range": "RANGE:",
     "targets": "TARGETS:",
-    "tacticalAnalysis": "Tactical",
+    "tacticalAnalysis": "Analysis",
     "meteorologicalData": "Weather",
     "acquiringSatellite": "Sat... ",
-    "signalLossWeather": "Signal loss: weather station",
+    "signalLossWeather": "No weather data",
     "updateForecast": "Update",
     "clearSkies": "Clear",
     "partlyCloudy": "P.Cloud",
@@ -474,7 +489,7 @@
     "dataSourceDemo": "Demo",
     "now": "Now",
     "atmosphericVisibility": "Visibility",
-    "signalLossOptical": "Signal loss: optical sensors",
+    "signalLossOptical": "No light reading",
     "denseFog": "Fog",
     "thickFog": "Thk Fog",
     "moderateFog": "Mod Fog",
@@ -500,8 +515,8 @@
     "waypoints": "Wpts",
     "routes": "Routes",
     "storedWaypoints": "Stored Wpts",
-    "noActiveNodes": "No active nodes",
-    "missionRoutes": "Mission",
+    "noActiveNodes": "No active device",
+    "missionRoutes": "Routes",
     "noRoutesLoaded": "No Routes",
     "noDestination": "No Dest",
     "activeRoute": "Route",
@@ -512,7 +527,8 @@
     "distance": "Dist",
     "bearing": "Brg",
     "compassHeading": "Compass",
-    "signalLossHeading": "No heading signal"
+    "signalLossHeading": "No heading signal",
+    "autoRange": "Auto range"
   },
   "logbook": {
     "logbookEntries": "Logbook Entries",
@@ -522,17 +538,17 @@
     "cruiseTimeline": "Cruise Timeline",
     "aiAuto": "AI Auto",
     "manual": "Manual",
-    "fleetIntelligence": "Fleet Intelligence",
-    "aiPoweredAnalysis": "AI-powered mission analysis and operational optimization",
+    "fleetIntelligence": "Voyage analysis",
+    "aiPoweredAnalysis": "AI analysis of the voyage",
     "selectOperation": "Select Operation",
     "neuralProcessing": "Neural processing in progress...",
-    "processNode": "Process node:",
+    "processNode": "Processing:",
     "operationReport": "Operation report:",
     "executiveSummary": "EXECUTIVE SUMMARY",
     "strategicInsights": "STRATEGIC INSIGHTS",
     "operationalAdvice": "OPERATIONAL ADVICE",
-    "voiceTelemetry": "VOICE TELEMETRY",
-    "rawTelemetryData": "RAW TELEMETRY DATA",
+    "voiceTelemetry": "VOICE NOTE",
+    "rawTelemetryData": "RAW DATA",
     "generated": "GENERATED:",
     "diagnosticReady": "Diagnostic Ready",
     "diagnosticReadyDesc": "OcearoCore AI is standing by to process cruise data and provide strategic mission insights.",
@@ -541,11 +557,11 @@
     "author": "Author",
     "note": "Note",
     "authorPlaceholder": "Ex: Captain",
-    "notePlaceholder": "Describe mission status or observations...",
+    "notePlaceholder": "Describe the sail or your observations...",
     "cancel": "Cancel",
     "saveEntry": "Save Entry",
-    "missionTimeline": "Mission Timeline",
-    "tacticalLog": "Tactical Log",
+    "missionTimeline": "Voyage timeline",
+    "tacticalLog": "Logbook",
     "time": "Time",
     "courseCol": "Course",
     "sog": "SOG",
@@ -655,18 +671,18 @@
     "energyDistribution": "Energy distribution",
     "ignitionBank": "Ignition bank",
     "serviceBank": "Service bank",
-    "voltageNode": "Voltage node",
-    "amperageLoad": "Amperage load",
+    "voltageNode": "Voltage",
+    "amperageLoad": "Current",
     "chargingSystems": "Charging systems",
     "alternatorOutput": "Alternator Output",
     "chargeIntensity": "Charge Intensity",
     "resourceManagement": "Resource management",
     "registerRefill": "Register Refill",
-    "nodeError": "Node error:",
+    "nodeError": "Error:",
     "consumptionRate": "Consumption rate",
     "injectionPressure": "Injection pressure",
     "primaryReservoir": "Primary reservoir",
-    "telemetryDetails": "Telemetry details",
+    "telemetryDetails": "Readings in detail",
     "levelPercentage": "Level percentage",
     "totalCapacity": "Total capacity",
     "currentEngineHours": "Engine hours",
@@ -691,7 +707,7 @@
     "notificationLog": "Notification log",
     "showAll": "Show all",
     "showLess": "Show less",
-    "healthyTelemetryNodes": "Healthy telemetry nodes",
+    "healthyTelemetryNodes": "Sensors in good order",
     "criticalNodeAlarms": "Critical node alarms",
     "alertLevel3": "Alert level 3",
     "systemAnomalies": "System anomalies",
@@ -700,7 +716,9 @@
     "acknowledgeAlarm": "Acknowledge",
     "alarmSilenced": "Silenced",
     "alarmAcknowledged": "Acknowledged",
-    "internalDebugTelemetry": "Internal debug telemetry"
+    "internalDebugTelemetry": "Diagnostic data",
+    "silentSensors": "Sensors without data",
+    "noEngineData": "No engine data received from Signal K"
   },
   "fuelLog": {
     "logFuelRefill": "Log Fuel Refill",
@@ -722,12 +740,12 @@
     "autoCalculated": "Auto-calculated"
   },
   "mediaPlayer": {
-    "entertainmentNodes": "Entertainment Nodes",
-    "externalNode": "External Node",
-    "redirecting": "Redirecting to external node",
+    "entertainmentNodes": "Music and video",
+    "externalNode": "External app",
+    "redirecting": "Opening the app",
     "launch": "Launch mission",
     "connectionRefused": "Connection refused by {{name}}",
-    "openExternalNode": "Open External Node"
+    "openExternalNode": "Open the app"
   },
   "errors": {
     "errorGeneratingUrl": "Error generating application URL",
@@ -785,7 +803,9 @@
   "laylines": {
     "tack": "Tack",
     "gybe": "Gybe",
-    "forecastWind": "forecast wind"
+    "forecastWind": "forecast wind",
+    "port": "Port tack",
+    "starboard": "Starboard tack"
   },
   "advice": {
     "avoid": "Avoid: {{deg}}° to {{side}}",
@@ -857,8 +877,9 @@
     "advice": "Suggested course change (advice only)",
     "trim": "Trim cars and tiller (accent colour): positions to read",
     "loads": "Sheets, vang and backstay: load, green (eased) to red (hard on)",
-    "isochrones": "Isochrones: where you will be in 5, 10, 15 min on each heading (polar, wind, current); dot: current heading",
-    "yields": "Violet vessel: risk of collision, it must keep clear of you (arrow: its expected turn)"
+    "isochrones": "Polar around the boat: where each course takes you in 5, 10, 15 and 20 min, from the slowest (red) to the fastest (green), hatched into the wind. At chart scale once zoomed out.",
+    "yields": "Violet vessel: risk of collision, it must keep clear of you (arrow: its expected turn)",
+    "sailFlow": "Wind layer, threads of air around the sails: slowed (amber), free wind (light), hurried (green); behind, the air slowed and stirred by the sails. Computed, not measured"
   },
   "replay": {
     "title": "Replay",
@@ -876,7 +897,13 @@
     "forecast": "Forecast",
     "slack": "Slack",
     "calm": "Calm",
-    "now": "Now"
+    "now": "Now",
+    "sails": "Sails",
+    "fullMain": "full main",
+    "reefs": "reef {{n}}",
+    "spi": "spinnaker",
+    "staysail": "staysail",
+    "apparent": "Apparent"
   },
   "manual": {
     "unavailable": "The manuals cannot be loaded.",
@@ -945,7 +972,7 @@
       "spots": {
         "toolbar": {
           "title": "Modes and layers",
-          "text": "Sailing, anchor watch and harbour modes, then the theme, the sea (black, 3D water, chart, bathymetry, weather), the polar rings and laylines, and the AIS traffic. A dot under a button means it is on."
+          "text": "Sailing, anchor watch and harbour modes, then the theme, the base (sea, grid, 3D chart) and the layers: AIS, wind, currents, laylines, polar, buoys. A dot under a button means it is on."
         },
         "speed": {
           "title": "Speed",
@@ -1006,8 +1033,8 @@
       "intro": "With a waypoint and your polars, the scene shows where you are going and how fast you could get there.",
       "spots": {
         "toggles": {
-          "title": "Polar rings and laylines",
-          "text": "The compass button shows the polar rings (with the black sea), the ruler button the laylines."
+          "title": "Polar and laylines",
+          "text": "The layers button turns on the polar with the best course, and the laylines."
         },
         "waypoint": {
           "title": "Distance to the waypoint",
@@ -1018,8 +1045,8 @@
           "text": "The blue chevron ribbon leads to the next waypoint."
         },
         "isochrones": {
-          "title": "Polar rings",
-          "text": "Where you would be in 5, 10 and 15 minutes on each heading, from your polar, the wind and the current. The dot is your present heading."
+          "title": "Polar",
+          "text": "Where each course takes you in 5, 10, 15 and 20 minutes, from your polar, the wind and the current: red the slowest, green the fastest, hatched into the wind. The yellow line is the best course to the waypoint."
         },
         "laylines": {
           "title": "Laylines",
@@ -1168,8 +1195,8 @@
           "text": "Slide through the next 48 hours. The curves give the wind (green) and the current (yellow) at the boat, the values at the chosen hour beside them."
         },
         "wind": {
-          "title": "Wind arrows",
-          "text": "Where the wind goes, its speed in knots on the arrow. A red border: it builds within the hour; blue: it eases."
+          "title": "The wind",
+          "text": "The air runs with the wind; gusts travel through it as denser sheets. From higher up, arrows give the speed in knots: red edge, building within the hour; blue, easing."
         },
         "current": {
           "title": "Currents",
@@ -1312,5 +1339,49 @@
   },
   "viewButtons": {
     "recenter": "Recenter on the boat"
+  },
+  "bomea": {
+    "intro": "Bomea is a free encyclopedia of boats with 3D models, and a logbook for owners. Show your boat model in the 3D view, and keep the voyages and fuel recorded on board in your boat's logbook.",
+    "findModel": "Find your boat model",
+    "findPlaceholder": "Dufour 310, First 27, Lagoon 42…",
+    "search": "Search",
+    "noResult": "No boat found with this name.",
+    "use": "Use",
+    "no3d": "No 3D model yet",
+    "imported": "{{name}} is now the boat in the 3D view.",
+    "myBoat": "My boat on Bomea",
+    "connectWhy": "Connect to send the voyages, fuel fills and engine hours recorded on board to your boat's logbook on Bomea.",
+    "connect": "Connect to Bomea",
+    "connected": "Connected to Bomea",
+    "connectedAs": "Connected as {{name}}",
+    "whichBoat": "Which boat is this?",
+    "syncNow": "Sync now",
+    "synced": "Sent: {{trips}} voyages, {{fuel}} fuel fills.",
+    "openLogbook": "Open the logbook",
+    "useMyModel": "Use my boat's 3D model",
+    "disconnect": "Disconnect",
+    "lastSync": "Last sync: {{date}}",
+    "server": "Bomea server"
+  },
+  "globe": {
+    "open": "Show the globe",
+    "boat": "Back to the boat",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "height": "Height",
+    "wind": "Wind",
+    "rain": "Rain",
+    "voyages": "Voyages",
+    "noForecast": "No forecast: wind measured on board"
+  },
+  "timeFan": {
+    "minutes": "{{count}} min",
+    "ideal": "Best course",
+    "toStarboard": "{{deg}}° to starboard",
+    "toPort": "{{deg}}° to port",
+    "onCourse": "on it",
+    "waypoint": "to the waypoint",
+    "upwind": "upwind",
+    "downwind": "downwind"
   }
 }

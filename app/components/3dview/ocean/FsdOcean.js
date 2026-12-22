@@ -8,6 +8,7 @@ import { vesselNow } from '../../utils/VesselClock';
 import useOwnTrack from '../fsd/useOwnTrack';
 import { getRenderProfile } from '../../utils/RenderProfile';
 import NightSky from './NightSky';
+import { NOISE_PERIOD, seaNoise } from './seaNoise';
 import useHeave from '../../hooks/useHeave';
 
 // The sea is drawn at the own boat's scale (scene units per metre, see
@@ -15,7 +16,7 @@ import useHeave from '../../hooks/useHeave';
 // against the hull, whatever the AIS scale.
 const BOAT_SCALE = 0.7;
 const RADIUS = 2400;
-const SEGMENTS = 320;
+const SEGMENTS = getRenderProfile().id === 'pi' ? 200 : 320;
 const SKY_RADIUS = 3800;
 // Wake: a point every ~1.5 scene units of track, the last TRAIL kept
 const TRAIL = 32;
@@ -26,7 +27,7 @@ const HULL = [4.0, 1.35];
 // Shader budget: the Raspberry Pi profile halves the noise octaves, the
 // ripples and the wake history (a Pi 4 GPU is fill-rate bound)
 const shaderDefines = (pi) => ({
-    FBM_OCTAVES: pi ? 2 : 4,
+    NOISE_PERIOD: `${NOISE_PERIOD}.0`,
     RIPPLES: pi ? 3 : 6,
     TRAIL_SEGMENTS: pi ? 12 : TRAIL - 1,
 });
@@ -142,6 +143,7 @@ const skyFunction = `
 `;
 
 const noise = `
+    uniform sampler2D uNoise;
     // Sin-free hash (Dave Hoskins): sin() of large arguments loses float
     // precision on the GPU and the noise falls apart into blocks far from
     // the session origin. Lattice wrapped to keep the inputs small.
@@ -156,11 +158,10 @@ const noise = `
         vec2 u = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
     }
+    // Four octaves of value noise, computed once into a tiling texture
+    // (seaNoise.js): the sea asks for it eight times per pixel
     float fbm(vec2 p) {
-        float v = 0.0;
-        float a = 0.5;
-        for (int i = 0; i < FBM_OCTAVES; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(17.1, 9.3); a *= 0.5; }
-        return v;
+        return texture2D(uNoise, p / NOISE_PERIOD).r;
     }
 `;
 
@@ -176,6 +177,7 @@ const seaFragment = `
     uniform float uFog;
     uniform vec4 uTrail[${TRAIL}];
     uniform float uTrailReach;
+    uniform vec4 uTrailBox;
     uniform vec2 uBow;
     uniform float uSpeed;
     uniform vec2 uHull;
@@ -190,10 +192,17 @@ const seaFragment = `
     // Foam left by the hull: a turbulent band along our real track that
     // widens and fades with age, the two Kelvin arms (19.5°) and the bow wave
     float wakeFoam(vec2 p) {
-        if (length(p) > uTrailReach) return 0.0;
+        float moving = smoothstep(0.3, 1.6, uSpeed);
+        if (moving <= 0.0 || length(p) > uTrailReach) return 0.0;
+        // Boat frame: x ahead, y to port
+        vec2 side = vec2(-uBow.y, uBow.x);
+        float ahead = dot(p, uBow);
+        float lat = dot(p, side);
         float best = 1e6;
         float age = 0.0;
-        for (int i = 0; i < TRAIL_SEGMENTS; i++) {
+        // The search along the track only where the track is
+        bool onTrack = all(greaterThan(p, uTrailBox.xy)) && all(lessThan(p, uTrailBox.zw));
+        if (onTrack) for (int i = 0; i < TRAIL_SEGMENTS; i++) {
             vec4 a = uTrail[i];
             vec4 b = uTrail[i + 1];
             if (b.z < 0.0) break;
@@ -202,16 +211,11 @@ const seaFragment = `
             float d = length(p - a.xy - ab * t);
             if (d < best) { best = d; age = mix(a.z, b.z, t); }
         }
-        float moving = smoothstep(0.3, 1.6, uSpeed);
         float width = uHull.y * 0.55 + age * 0.12;
         float grain = fbm(vSea * 1.3 + vec2(0.0, uTime * 0.2));
         float band = (1.0 - smoothstep(width * 0.35, width, best)) * exp(-age / 22.0);
         band *= 0.45 + 0.75 * grain;
 
-        // Boat frame: x ahead, y to port
-        vec2 side = vec2(-uBow.y, uBow.x);
-        float ahead = dot(p, uBow);
-        float lat = dot(p, side);
         float behind = -ahead - uHull.x * 0.6;
         float arms = 0.0;
         if (behind > 0.0) {
@@ -454,6 +458,8 @@ const FsdOcean = ({ y = -0.3 }) => {
         uSpeed: { value: 0 },
         uHull: { value: new THREE.Vector2(...HULL) },
         uOcclude: { value: 0 },
+        uNoise: { value: seaNoise() },
+        uTrailBox: { value: new THREE.Vector4() },
     }), []);
 
     const defines = useMemo(() => shaderDefines(getRenderProfile().id === 'pi'), []);
@@ -576,6 +582,13 @@ const FsdOcean = ({ y = -0.3 }) => {
         }
         for (; n < TRAIL; n++) out[n].set(0, 0, -1, 0);
         uniforms.uTrailReach.value = reach + 60;
+        // Bounds of the track, widened by the oldest foam's half width
+        const box = uniforms.uTrailBox.value.set(Infinity, Infinity, -Infinity, -Infinity);
+        for (const p of out) {
+            if (p.z < 0) break;
+            const w = HULL[1] * 0.55 + p.z * 0.12 + 0.5;
+            box.set(Math.min(box.x, p.x - w), Math.min(box.y, p.y - w), Math.max(box.z, p.x + w), Math.max(box.w, p.y + w));
+        }
     });
 
     useEffect(() => () => {

@@ -13,7 +13,8 @@ export const subscribeForecast = (listener) => {
 };
 
 // Speed at the boat over the forecast, per layer ('wind', 'current'):
-// { start (ms), values (m/s per hour), top (m/s) } or null
+// { start (ms), values (m/s per hour), top (m/s) } or null; for the wind, also
+// `from`: where it comes from (rad per hour)
 let series = {};
 const seriesListeners = new Set();
 export const getSeries = () => series;

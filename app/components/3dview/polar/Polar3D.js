@@ -1,198 +1,310 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
-import Line from '../Line';
+import useHudClearance from '../hud/useHudClearance';
+import * as THREE from 'three';
+import { useTranslation } from 'react-i18next';
 import useTheme from '../../theme/useTheme';
+import configService from '../../settings/ConfigService';
 import { useSignalKPaths } from '../../hooks/useSignalK';
-import { optimalUpwind, polarSpeed, wrapPi } from '../../utils/Polar';
+import { optimalUpwind, polarSpeedSi } from '../../utils/Polar';
+import { convertDistanceUnit, getDistanceUnitLabel } from '../../utils/UnitConversions';
+import { vesselNow } from '../../utils/VesselClock';
+import useGroundMotion from '../fsd/useGroundMotion';
+import { getViewState, requestCamera, requestRecenter } from '../hud/viewStore';
+import usePolarPerformance from '../../hooks/usePolarPerformance';
+import Line from '../Line';
+import { HOLD_MS, HORIZON_S, MINUTES, STOPPED, fanSize, idealCourse, makeFan, pointAhead, progress, staleReason } from './timeFan';
 
 const KN_PER_MS = 1.943844;
 const DEG = Math.PI / 180;
-const STEP = 2 * DEG;
-const MINUTES = [5, 10, 15];
-// The last ring reaches this far (scene units, ~6 hull lengths) on the
-// fastest point of sail: a polar diagram laid around the boat, readable from
-// the default camera. Real distances are written on the rings.
-const OUTER_RADIUS = 45;
-const NM = 1852;
-// Flow lines drifting in towards the boat, for the feel of making way
-const FLOW_LINES = 6;
-const FLOW_SECONDS = 3;  // time for a line to move one spacing in
-// Lines sit just above the ground grid
-const LIFT = 0.08;
+const RINGS = 40;          // steps in time of the mesh
+const FADE_S = 0.7;        // the old curves leave, the new ones come
+// High enough to see the diagram whole around the boat
+const LOOKOUT = { position: [0, 62, 58], target: [0, 0, 2] };
 
 const PATHS = [
-    'environment.wind.speedTrue',
-    'environment.wind.angleTrueWater',
-    'environment.current',
-    'navigation.headingTrue',
+    'environment.wind.speedTrue', 'environment.wind.angleTrueWater', 'environment.wind.directionTrue',
+    'navigation.headingTrue', 'navigation.courseOverGroundTrue', 'navigation.speedOverGround',
 ];
 
-/**
- * Isochrones from the polar: where the boat will be after 5, 10 and 15
- * minutes for every heading it could steer, at the polar speed for the true
- * wind angle of that heading and the true wind speed, carried by the
- * current. Drawn in the boat frame (bow ahead) as a polar diagram around the
- * boat — the outer ring about six hull lengths out — with the real distance
- * along the current heading written on each ring.
- *
- * The no-go zone either side of the wind (inside the best upwind angle) is
- * left open: a dashed chord joins the two close-hauled points. The dot on
- * each ring is where the current heading takes you.
- */
-const smoothstep = (a, b, x) => {
-    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-};
+const vertexShader = `
+    attribute float aMinutes;
+    attribute float aSpeed;     // share of the fastest course's speed
+    attribute float aNoGo;
+    varying float vMinutes;
+    varying float vSpeed;
+    varying float vNoGo;
+    varying vec2 vGround;       // metres from the fan's origin
+    uniform float uScale;
+    void main() {
+        vMinutes = aMinutes;
+        vSpeed = aSpeed;
+        vNoGo = aNoGo;
+        vGround = position.xy / uScale;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+`;
+const fragmentShader = `
+    uniform vec3 uSlow;
+    uniform vec3 uFair;
+    uniform vec3 uFast;
+    uniform vec3 uLine;
+    uniform vec3 uEdge;
+    uniform float uOpacity;
+    uniform vec2 uCourse;
+    varying float vMinutes;
+    varying float vSpeed;
+    varying float vNoGo;
+    varying vec2 vGround;
+    float line(float value, float spacing, float px) {
+        float w = fwidth(value);
+        float d = abs(fract(value / spacing + 0.5) - 0.5) * spacing;
+        return (1.0 - smoothstep(w * (px - 0.5), w * (px + 0.5), d)) * (1.0 - smoothstep(0.12, 0.35, w / spacing));
+    }
+    void main() {
+        // The colour of each course says how fast it is
+        vec3 tone = mix(uSlow, uFair, smoothstep(0.45, 0.78, vSpeed));
+        tone = mix(tone, uFast, smoothstep(0.78, 0.97, vSpeed));
+        // Each five minutes fills towards its curve
+        float fill = 0.16 + 0.26 * pow(fract(vMinutes / 5.0 - 1e-4), 1.6);
+        // Into the wind: hatched, nothing to gain there
+        float hatch = smoothstep(0.35, 0.65, abs(fract((gl_FragCoord.x + gl_FragCoord.y) / 11.0) - 0.5) * 2.0);
+        fill *= mix(1.0, 0.35 + 0.5 * hatch, vNoGo);
+        float five = line(vMinutes, 5.0, 1.3);
+        float edge = line(vMinutes, 5.0, 3.0) * 0.5;
+        // Where the present course leads
+        float across = abs(dot(vGround, vec2(uCourse.y, -uCourse.x)));
+        float px = across / max(fwidth(across), 1e-5);
+        float ahead = step(0.0, dot(vGround, uCourse));
+        float way = (1.0 - smoothstep(0.7, 1.7, px)) * ahead;
+        edge = max(edge, (1.0 - smoothstep(2.2, 3.4, px)) * ahead * 0.5);
+        float bright = max(five * mix(0.95, 0.45, vNoGo), way);
 
-/**
- * Thin isochrones drifting in from the outer ring to the boat and fading
- * out as they arrive: the boat seems to sail into them. They turn with the
- * boat (boat frame), so a change of heading swings the whole pattern.
- */
-const FlowLines = ({ unitArc, outerSeconds, color }) => {
-    const groups = useRef([]);
-    const lines = useRef([]);
-    useFrame(({ clock }) => {
-        const phase = (clock.elapsedTime / FLOW_SECONDS) % 1;
-        for (let k = 0; k < FLOW_LINES; k++) {
-            const f = (k + 1 - phase) / FLOW_LINES;     // 1 at the outer ring -> 0 at the boat
-            const group = groups.current[k];
-            const line = lines.current[k];
-            if (!group || !line) continue;
-            const seconds = Math.max(1, f * outerSeconds);
-            group.scale.set(seconds, 1, seconds);
-            line.material.opacity = 0.35 * smoothstep(0.05, 0.25, f) * (1 - smoothstep(0.85, 1, f));
-        }
-    });
-    return Array.from({ length: FLOW_LINES }, (_, k) => (
-        <group key={k} ref={(g) => { groups.current[k] = g; }} position={[0, LIFT * 0.5, 0]}>
-            <Line ref={(l) => { lines.current[k] = l; }} points={unitArc} color={color} lineWidth={1} transparent opacity={0} />
-        </group>
-    ));
-};
+        vec4 c = vec4(tone, fill);
+        c = mix(c, vec4(uEdge, max(c.a, 0.55)), edge);
+        c = mix(c, vec4(uLine, 0.95), bright);
+        // Clear around the boat, whose compass is there
+        c.a *= smoothstep(0.2, 1.4, vMinutes) * (1.0 - smoothstep(20.02, 20.15, vMinutes));
+        gl_FragColor = vec4(c.rgb, c.a * uOpacity);
+        #include <colorspace_fragment>
+    }
+`;
 
-function PolarProjection() {
-    const { scene, accent } = useTheme();
-    const v = useSignalKPaths(PATHS);
-
-    const twsKn = (v['environment.wind.speedTrue'] ?? 0) * KN_PER_MS;
-    const twa = v['environment.wind.angleTrueWater'];
-    const current = v['environment.current'];
-    const heading = v['navigation.headingTrue'];
-
-    const rings = useMemo(() => {
-        if (!(twsKn > 0.5) || !Number.isFinite(twa)) return null;
-        const beat = (optimalUpwind(twsKn)?.twa ?? 42) * DEG;
-        // Fastest point of sail, for picking the ring step
-        let fastest = 0;
-        for (let a = 40; a <= 180; a += 10) fastest = Math.max(fastest, polarSpeed(twsKn, a) ?? 0);
-        const outerSeconds = MINUTES[MINUTES.length - 1] * 60;
-        const scale = OUTER_RADIUS / Math.max(1, (fastest / KN_PER_MS) * outerSeconds);
-
-        // Current drift in the boat frame (x starboard, z astern), m/s
-        let cx = 0;
-        let cz = 0;
-        if (current && Number.isFinite(current.drift) && Number.isFinite(current.setTrue) && Number.isFinite(heading)) {
-            const set = wrapPi(current.setTrue - heading);
-            cx = current.drift * Math.sin(set);
-            cz = -current.drift * Math.cos(set);
-        }
-
-        /** Scene position after `seconds` steering heading theta (rad, + to starboard of the bow) */
-        const at = (theta, seconds) => {
-            const kn = polarSpeed(twsKn, wrapPi(twa - theta) / DEG) ?? 0;
-            const d = (kn / KN_PER_MS) * seconds;
-            return [
-                (Math.sin(theta) * d + cx * seconds) * scale,
-                LIFT,
-                (-Math.cos(theta) * d + cz * seconds) * scale,
-            ];
-        };
-
-        // The same sailable arc for one second of sailing: rings are this shape scaled
-        const unitArc = [];
-        for (let theta = twa + beat; theta <= twa + 2 * Math.PI - beat + 1e-6; theta += STEP) unitArc.push(at(theta, 1).map((c, k) => (k === 1 ? 0 : c)));
-        unitArc.push(at(twa + 2 * Math.PI - beat, 1).map((c, k) => (k === 1 ? 0 : c)));
-
-        const fixed = MINUTES.map((min, i) => {
-            const seconds = min * 60;
-            // Sailable headings: from close-hauled on one tack, round through
-            // downwind, to close-hauled on the other
-            const arc = [];
-            for (let theta = twa + beat; theta <= twa + 2 * Math.PI - beat + 1e-6; theta += STEP) arc.push(at(theta, seconds));
-            arc.push(at(twa + 2 * Math.PI - beat, seconds));
-            const inNoGo = Math.abs(wrapPi(twa)) < beat;
-            const here = inNoGo ? null : at(0, seconds);
-            // Real distance made good along the current heading
-            const nm = inNoGo ? null : (polarSpeed(twsKn, wrapPi(twa) / DEG) ?? 0) / KN_PER_MS * seconds / NM;
-            // Label beside the point the current heading reaches (ahead, away
-            // from the camera), or the close-hauled point when pinching
-            const anchor = here ?? arc[0];
-            const label = [anchor[0], 0.6, anchor[2]];
-            return { min, nm, arc, chord: [arc[0], arc[arc.length - 1]], here, label, opacity: 0.8 - i * 0.15 };
+/** Fan mesh, x east and y north from its origin, scene units */
+const fanGeometry = (fan, scale) => {
+    const cols = fan.spokes.length;
+    const position = new Float32Array(cols * (RINGS + 1) * 3);
+    const minutes = new Float32Array(cols * (RINGS + 1));
+    const share = new Float32Array(cols * (RINGS + 1));
+    const noGo = new Float32Array(cols * (RINGS + 1));
+    const index = [];
+    // A hair past the last curve, which would be cut in half
+    const top = HORIZON_S * 1.01;
+    for (let r = 0; r <= RINGS; r++) {
+        const t = r / RINGS * top;
+        fan.spokes.forEach(({ course, speed, noGo: against }, i) => {
+            const k = r * cols + i;
+            position[k * 3] = Math.sin(course) * speed * t * scale;
+            position[k * 3 + 1] = Math.cos(course) * speed * t * scale;
+            minutes[k] = t / 60;
+            share[k] = speed / fan.fastest;
+            noGo[k] = against ? 1 : 0;
+            if (r && i) index.push(k - cols - 1, k - cols, k - 1, k - 1, k - cols, k);
         });
-        return { fixed, unitArc, outerSeconds };
-    }, [twsKn, twa, current, heading]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    g.setAttribute('aMinutes', new THREE.BufferAttribute(minutes, 1));
+    g.setAttribute('aSpeed', new THREE.BufferAttribute(share, 1));
+    g.setAttribute('aNoGo', new THREE.BufferAttribute(noGo, 1));
+    g.setIndex(index);
+    return g;
+};
 
-    if (!rings) return null;
+/**
+ * The boat's polar laid around it: how far each course would take it in 5,
+ * 10, 15 and 20 minutes, coloured from the slowest to the fastest, and the
+ * course to steer. Sized to be read whole at any zoom (see fanSize), it joins
+ * the chart's own scale when the view is wide enough.
+ *
+ * It is anchored where it was drawn: the boat sails into it, reaching the
+ * first curve after five minutes, and with the boat stopped nothing moves. It
+ * is drawn again on that curve, or when the course, the wind or the speed has
+ * really changed.
+ */
+const PolarProjection = ({ y = 0.1, climb = false }) => {
+    const { scene, id: themeId } = useTheme();
+    const { t, i18n } = useTranslation();
+    const v = useSignalKPaths(PATHS);
+    const { heading, hasFix, step } = useGroundMotion();
+    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const [fan, setFan] = useState(null);
+    const [clock, setClock] = useState(0);
 
+    // Switched on by the crew, the layer climbs to its lookout and comes back
+    // down with it, unless they have put the view somewhere else
+    useEffect(() => {
+        const mine = climb && !getViewState().moved;
+        if (mine) requestCamera(LOOKOUT);
+        return () => { if (mine) requestRecenter(); };
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const live = useRef(null);
+    useEffect(() => {
+        const tws = v['environment.wind.speedTrue'];
+        const hdg = v['navigation.headingTrue'] ?? heading;
+        const sog = v['navigation.speedOverGround'] ?? 0;
+        const twd = v['environment.wind.directionTrue'] ?? (Number.isFinite(v['environment.wind.angleTrueWater']) ? hdg + v['environment.wind.angleTrueWater'] : undefined);
+        live.current = hasFix && Number.isFinite(tws) && tws > 0.3 && Number.isFinite(twd)
+            ? { tws, twd, sog, course: sog >= STOPPED ? v['navigation.courseOverGroundTrue'] ?? hdg : hdg } : null;
+    }, [v, heading, hasFix]);
+
+    const group = useRef();
+    const rays = useRef();
+    const ideal = idealCourse(usePolarPerformance());
+    const boat = useRef({ east: 0, north: 0 });
+    const held = useRef({ reason: null, since: 0, tick: 0 });
+    const fade = useRef({ value: 0, next: null });
+
+    const material = useMemo(() => new THREE.ShaderMaterial({
+        uniforms: {
+            uSlow: { value: new THREE.Color() }, uFair: { value: new THREE.Color() }, uFast: { value: new THREE.Color() },
+            uLine: { value: new THREE.Color() }, uEdge: { value: new THREE.Color('#081018') },
+            uOpacity: { value: 0 }, uScale: { value: scale }, uCourse: { value: new THREE.Vector2(0, 1) },
+        },
+        vertexShader, fragmentShader, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    }), [scale]);
+    useEffect(() => () => material.dispose(), [material]);
+    useEffect(() => {
+        const u = material.uniforms;
+        u.uSlow.value.set(scene.wakeBad);
+        u.uFair.value.set(scene.wakeFair);
+        u.uFast.value.set(scene.wakeGood);
+        u.uLine.value.set(themeId === 'night' ? '#ffc4b4' : '#ffffff');
+    }, [material, scene, themeId]);
+    const geometry = useMemo(() => (fan ? fanGeometry(fan, scale) : null), [fan, scale]);
+    useEffect(() => () => geometry?.dispose(), [geometry]);
+
+    useFrame(({ camera }, delta) => {
+        const p = step(delta);
+        boat.current = { east: p.east, north: p.north };
+        const h = held.current;
+        const f = fade.current;
+
+        h.tick += delta;
+        if (h.tick > 0.5 && live.current) {
+            h.tick = 0;
+            const s = { ...live.current, east: p.east, north: p.north, time: vesselNow().getTime() };
+            const reason = staleReason(f.next ?? fan, s);
+            const now = performance.now();
+            if (reason !== h.reason) { h.reason = reason; h.since = now; }
+            if (reason && (reason === 'first' || reason === 'reached' || reason === 'moved' || now - h.since > HOLD_MS)) {
+                const beat = (optimalUpwind(s.tws * KN_PER_MS)?.twa ?? 42) * DEG;
+                f.next = makeFan(s, (a) => polarSpeedSi(s.tws, a) ?? 0, beat);
+                h.reason = null;
+            }
+        }
+        if (f.next) {
+            f.value = Math.max(0, f.value - delta / FADE_S);
+            if (f.value === 0 || !fan) { setFan(f.next); f.next = null; }
+        } else if (fan) f.value = Math.min(1, f.value + delta / FADE_S);
+
+        if (!group.current || !fan) return;
+        const e = p.east - fan.east;
+        const n = p.north - fan.north;
+        const reach = fan.fastest * HORIZON_S * scale;
+        const size = fanSize(reach, camera.position.length());
+        group.current.scale.set(size, size, 1);
+        group.current.position.set(-e * scale * size, -n * scale * size, 0);
+        rays.current?.scale.setScalar(reach * size);
+        const u = material.uniforms;
+        u.uOpacity.value = f.value;
+        u.uCourse.value.set(Math.sin(fan.course), Math.cos(fan.course));
+    });
+
+    // The countdown on the labels
+    useEffect(() => {
+        const id = setInterval(() => setClock((c) => c + 1), 5000);
+        return () => clearInterval(id);
+    }, []);
+    const labels = useMemo(() => {
+        if (!fan) return [];
+        const done = progress(fan, boat.current); // eslint-disable-line react-hooks/refs
+        return MINUTES.map((min) => {
+            const p = pointAhead(fan, min * 60);
+            const left = fan.speed > 0 ? Math.max(0, min * 60 - done / fan.speed) : 0;
+            return {
+                min, position: [p.east * scale, p.north * scale, 0.5],
+                left: Math.round(left / 60),
+                last: min === MINUTES[MINUTES.length - 1],
+                at: fan.moving ? new Date(vesselNow().getTime() + left * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) : null,
+                distance: `${Number(convertDistanceUnit(Math.max(0, fan.speed * min * 60 - done))).toFixed(1)} ${getDistanceUnitLabel()}`,
+            };
+        });
+    }, [fan, clock, scale, i18n.language]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    if (!geometry) return null;
     return (
-        <group>
-            <FlowLines unitArc={rings.unitArc} outerSeconds={rings.outerSeconds} color={scene.compass} />
-            {rings.fixed.map(ring => (
-                <group key={ring.min}>
-                    <Line points={ring.arc} color={scene.compass} lineWidth={2} transparent opacity={ring.opacity} />
-                    {/* No-go zone: not reachable directly */}
-                    <Line points={ring.chord} color={scene.compassDim} lineWidth={1.5} dashed dashSize={1} gapSize={1}
-                        transparent opacity={ring.opacity * 0.8} />
-                    {ring.here && (
-                        <mesh position={ring.here}>
-                            <sphereGeometry args={[0.5, 16, 12]} />
-                            <meshBasicMaterial color={accent} />
-                        </mesh>
-                    )}
+        // North-up layer turned into the boat frame; local x east, y north
+        <group rotation={[0, heading, 0]} position={[0, y, 0]}>
+            <group rotation={[-Math.PI / 2, 0, 0]}>
+                <group ref={group}>
+                    <mesh geometry={geometry} material={material} renderOrder={4} frustumCulled={false} />
+                    <TimeLabels items={labels} t={t} left={(ideal?.turn ?? -1) > 0} />
                 </group>
-            ))}
-            <RingLabels rings={rings.fixed} />
+            </group>
+            <group ref={rays}>{ideal && <IdealCourse {...ideal} color={scene.target} t={t} />}</group>
         </group>
     );
-}
+};
 
-/**
- * Ring labels at a fixed screen size (they used to grow near the camera),
- * beside the point each ring reaches. Seen from low, the points line up and
- * the labels would overlap: a label that touches an inner one is hidden.
- */
-function RingLabels({ rings }) {
-    const refs = useRef([]);
-    const frame = useRef(0);
+const degrees = (rad) => `${String(Math.round(rad / DEG + 720) % 360).padStart(3, '0')}°`;
+/** Within this the boat is on it */
+const ON_COURSE = 3 * DEG;
 
-    useFrame(() => {
-        // Layout reads are cheap for three chips, but no need every frame
-        if (frame.current++ % 6) return;
-        // All the reads first (a hidden label keeps its box), then only the
-        // styles that change: showing a label to measure it forced a layout
-        const els = refs.current.filter(Boolean);
-        const rects = els.map(el => el.getBoundingClientRect());
-        const shown = [];
-        els.forEach((el, i) => {
-            const r = rects[i];
-            const hit = shown.some(o => r.left < o.right + 4 && r.right > o.left - 4 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
-            if (!hit) shown.push(r);
-            const visibility = hit ? 'hidden' : 'visible';
-            if (el.style.visibility !== visibility) el.style.visibility = visibility;
-        });
-    });
+/** The course to steer: a ray from the boat past the last curve, and the turn to make */
+const IdealCourse = ({ heading, turn, kind, color, t }) => {
+    const ref = useRef(null);
+    useHudClearance(ref);
+    const end = [Math.sin(heading) * 1.1, 0.002, -Math.cos(heading) * 1.1];
+    const from = [end[0] * 0.18, 0.002, end[2] * 0.18];
+    const there = Math.abs(turn) < ON_COURSE;
+    return (
+        <>
+            <Line points={[from, end]} color="#081018" lineWidth={7} transparent opacity={0.5} depthWrite={false} renderOrder={6} />
+            <Line points={[from, end]} color={color} lineWidth={4} transparent depthWrite={false} renderOrder={7} />
+            <Html position={end} zIndexRange={[6, 0]} style={{ pointerEvents: 'none' }}>
+                <div ref={ref} data-rank="10" className="-translate-x-1/2 -translate-y-full whitespace-nowrap px-2.5 py-1 rounded-md text-center tabular-nums"
+                    style={{ color: '#111418', background: color }}>
+                    <div className="text-label font-bold leading-tight">{t('timeFan.ideal')} {degrees(heading)}</div>
+                    <div className="text-caption leading-tight">
+                        {there ? t('timeFan.onCourse') : t(turn > 0 ? 'timeFan.toStarboard' : 'timeFan.toPort', { deg: Math.round(Math.abs(turn) / DEG) })} · {t(`timeFan.${kind}`)}
+                    </div>
+                </div>
+            </Html>
+        </>
+    );
+};
 
-    return rings.map((ring, i) => (
-        <Html key={ring.min} position={ring.label} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
-            <div ref={(el) => { refs.current[i] = el; }}
-                className="ml-2 -translate-y-1/2 whitespace-nowrap px-1.5 py-px rounded-md text-caption font-semibold tabular-nums text-hud-main bg-hud-bg/70 backdrop-blur-sm">
-                {ring.min} min{ring.nm != null && <span className="text-hud-secondary"> · {ring.nm.toFixed(2)} NM</span>}
-            </div>
-        </Html>
-    ));
-}
+/** A label on the way ahead; the nearest wins where two would overlap */
+const TimeLabel = ({ it, rank, t, left }) => {
+    const ref = useRef(null);
+    useHudClearance(ref);
+    return (
+        <div ref={ref} data-rank={rank}
+            className={`${left ? '-translate-x-full -ml-3' : 'ml-3'} -translate-y-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-caption tabular-nums`} style={{ color: '#fff', background: 'rgba(10, 16, 22, 0.72)' }}>
+            <span className="font-semibold">{t('timeFan.minutes', { count: it.left })}</span>
+            <span className="opacity-80"> · {it.distance}{it.last && it.at && ` · ${it.at}`}</span>
+        </div>
+    );
+};
+
+/** On the side of the course away from the best one */
+const TimeLabels = ({ items, t, left }) => items.map((it, i) => (
+    <Html key={it.min} position={it.position} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+        <TimeLabel it={it} rank={20 + i} t={t} left={left} />
+    </Html>
+));
 
 export default PolarProjection;
