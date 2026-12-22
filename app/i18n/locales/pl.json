@@ -59,7 +59,7 @@
     "parkingMode": "Tryb parkowania",
     "nightMode": "Tryb nocny",
     "seaState": "Stan morza",
-    "polarView": "Widok polarny",
+    "polarView": "Biegunowa i najlepszy kurs",
     "laylines3D": "Laylines 3D",
     "aisRadar": "Radar AIS",
     "oceanBlack": "Siatka (bez morza)",
@@ -802,7 +802,9 @@
   },
   "laylines": {
     "tack": "Zwrot przez sztag",
-    "gybe": "Zwrot przez rufę"
+    "gybe": "Zwrot przez rufę",
+    "port": "Lewy hals",
+    "starboard": "Prawy hals"
   },
   "advice": {
     "avoid": "Uniknij: {{deg}}° na {{side}}",
@@ -874,8 +876,9 @@
     "advice": "Proponowana zmiana kursu (tylko porada)",
     "trim": "Wózki szotów i rumpel (kolor akcentu): położenia do odczytu",
     "loads": "Szoty, odciągacz bomu i achtersztag: obciążenie, od zielonego (luzowane) do czerwonego (wybrane)",
-    "isochrones": "Izochrony: gdzie będziesz za 5, 10, 15 min na każdym kursie (biegunowa, wiatr, prąd); kropka: obecny kurs",
-    "yields": "Fioletowy statek: ryzyko zderzenia, musi ci ustąpić (strzałka: oczekiwany manewr)"
+    "isochrones": "Biegunowa wokół łodzi: dokąd zaprowadzi każdy kurs za 5, 10, 15 i 20 min, od najwolniejszego (czerwony) do najszybszego (zielony), kreskowana pod wiatr. Po oddaleniu w skali mapy.",
+    "yields": "Fioletowy statek: ryzyko zderzenia, musi ci ustąpić (strzałka: oczekiwany manewr)",
+    "sailFlow": "Warstwa wiatru, strugi powietrza wokół żagli: spowolnione (pomarańczowe), wiatr swobodny (jasne), przyspieszone (zielone); z tyłu powietrze wyhamowane i zawirowane przez żagle. Obliczone, nie zmierzone"
   },
   "replay": {
     "title": "Odtwarzanie",
@@ -893,7 +896,13 @@
     "forecast": "Prognoza",
     "slack": "Martwa woda",
     "calm": "Cisza",
-    "now": "Teraz"
+    "now": "Teraz",
+    "sails": "Żagle",
+    "fullMain": "pełny grot",
+    "reefs": "ref {{n}}",
+    "spi": "spinaker",
+    "staysail": "sztaksel",
+    "apparent": "Pozorny"
   },
   "manual": {
     "unavailable": "Nie można wczytać instrukcji.",
@@ -963,9 +972,16 @@
     "wind": "Wiatr",
     "rain": "Deszcz",
     "voyages": "Rejsy",
-    "noForecast": "Brak prognozy"
+    "noForecast": "Brak prognozy: wiatr zmierzony na pokładzie"
   },
   "timeFan": {
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "ideal": "Najlepszy kurs",
+    "toStarboard": "{{deg}}° w prawo",
+    "toPort": "{{deg}}° w lewo",
+    "onCourse": "na kursie",
+    "waypoint": "do waypointu",
+    "upwind": "na wiatr",
+    "downwind": "z wiatrem"
   }
 }

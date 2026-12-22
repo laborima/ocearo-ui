@@ -272,7 +272,7 @@ const AISRadarWidget = React.memo(() => {
       {watchList.length > 0 && (
         <table className="mt-3 mb-auto w-full shrink-0 text-caption tabular-nums">
           <thead className="text-hud-muted">
-            <tr><th /><th /><th className="font-normal text-right pb-1">NM</th><th className="font-normal text-right pb-1">CPA</th><th className="font-normal text-right pb-1">TCPA</th></tr>
+            <tr><th /><th /><th className="font-normal text-right pb-1 pl-4">NM</th><th className="font-normal text-right pb-1 pl-4">CPA</th><th className="font-normal text-right pb-1 pl-4">TCPA</th></tr>
           </thead>
           <tbody>
             {watchList.slice(0, MAX_ROWS).map((target) => (

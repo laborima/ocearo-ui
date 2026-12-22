@@ -59,7 +59,7 @@
     "parkingMode": "Modo aparcamiento",
     "nightMode": "Modo nocturno",
     "seaState": "Estado del mar",
-    "polarView": "Vista polar",
+    "polarView": "Polar y rumbo ideal",
     "laylines3D": "Laylines 3D",
     "aisRadar": "Radar AIS",
     "oceanBlack": "Cuadrícula (sin mar)",
@@ -802,7 +802,9 @@
   },
   "laylines": {
     "tack": "Virada",
-    "gybe": "Trasluchada"
+    "gybe": "Trasluchada",
+    "port": "Amurado a babor",
+    "starboard": "Amurado a estribor"
   },
   "advice": {
     "avoid": "Evitar: {{deg}}° a {{side}}",
@@ -874,8 +876,9 @@
     "advice": "Cambio de rumbo sugerido (solo consejo)",
     "trim": "Carros y caña (color de acento): posiciones a leer",
     "loads": "Escotas, contra y backstay: carga, verde (largado) a rojo (cazado)",
-    "isochrones": "Isócronas: dónde estará en 5, 10, 15 min en cada rumbo (polar, viento, corriente); punto: rumbo actual",
-    "yields": "Barco violeta: riesgo de abordaje, debe apartarse de usted (flecha: su maniobra esperada)"
+    "isochrones": "Polar alrededor del barco: adónde le lleva cada rumbo en 5, 10, 15 y 20 min, del más lento (rojo) al más rápido (verde), rayado contra el viento. A escala de la carta al alejar la vista.",
+    "yields": "Barco violeta: riesgo de abordaje, debe apartarse de usted (flecha: su maniobra esperada)",
+    "sailFlow": "Capa de viento, hilos de aire en torno a las velas: frenado (naranja), viento libre (claro), acelerado (verde); detrás, el aire frenado y revuelto por las velas. Calculado, no medido"
   },
   "replay": {
     "title": "Repetición",
@@ -893,7 +896,13 @@
     "forecast": "Previsión",
     "slack": "Repunte",
     "calm": "Calma",
-    "now": "Ahora"
+    "now": "Ahora",
+    "sails": "Velas",
+    "fullMain": "mayor entera",
+    "reefs": "rizo {{n}}",
+    "spi": "spi",
+    "staysail": "trinqueta",
+    "apparent": "Aparente"
   },
   "manual": {
     "unavailable": "No se pueden cargar los manuales.",
@@ -963,9 +972,16 @@
     "wind": "Viento",
     "rain": "Lluvia",
     "voyages": "Travesías",
-    "noForecast": "Sin previsión"
+    "noForecast": "Sin previsión: viento medido a bordo"
   },
   "timeFan": {
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "ideal": "Rumbo ideal",
+    "toStarboard": "{{deg}}° a estribor",
+    "toPort": "{{deg}}° a babor",
+    "onCourse": "en rumbo",
+    "waypoint": "hacia el waypoint",
+    "upwind": "en ceñida",
+    "downwind": "en popa"
   }
 }

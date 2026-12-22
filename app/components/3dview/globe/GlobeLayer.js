@@ -13,7 +13,7 @@ import useOwnTrack from '../fsd/useOwnTrack';
 import { getGlobeState, onGlobeRequest, requestRecenter, setGlobeForecast, setGlobeState } from '../hud/viewStore';
 import GlobeTiles from './GlobeTiles';
 import GlobeWeather, { windAt } from './GlobeWeather';
-import { fetchForecast } from './globeForecast';
+import { fetchForecast, ownWindField } from './globeForecast';
 import { getForecastHour, getSeries, setSeries, subscribeForecast } from '../meteo/forecastStore';
 import { getSamples, listVoyages } from '../../replay/voyageStore';
 import { useGlobeActive, useGlobeLayers } from '../hud/GlobeHud';
@@ -29,6 +29,7 @@ const EXIT_RANGE = ENTER_RANGE * 0.94;
 // Away from the boat there is only the map to see: do not go under this
 const AWAY_MIN_RANGE = 1500;
 const FLIGHT_S = 2.6;
+const RETRY_MS = 3 * 60 * 1000;
 // Home camera of the boat view ([0, 5, 20] scene units)
 const HOME_RANGE = Math.hypot(5, 20);
 const HOME_TILT = Math.atan2(20, 5);
@@ -39,7 +40,7 @@ const MIN_VOYAGE_M = 300;
 // Drawing order: after everything of the boat scene
 const ORDER = { sky: 40, stars: 41, air: 42, satellite: 43, chart: 45, weather: 46, marks: 47 };
 
-const POSITION_PATHS = ['navigation.position', 'navigation.course.nextPoint', 'navigation.courseGreatCircle.nextPoint.position'];
+const POSITION_PATHS = ['navigation.position', 'navigation.course.nextPoint', 'navigation.courseGreatCircle.nextPoint.position', 'environment.wind.speedTrue', 'environment.wind.directionTrue'];
 
 const _ecefView = new THREE.Matrix4();
 const _m = new THREE.Matrix4();
@@ -286,8 +287,9 @@ const GlobeLayer = ({ localRef, y = -3.2 }) => {
             boat: Number.isFinite(position?.latitude) && Number.isFinite(position?.longitude) ? { lat: position.latitude, lon: position.longitude } : live.current.boat,
             next: Number.isFinite(next?.latitude) ? { lat: next.latitude, lon: next.longitude } : null,
             heading,
+            tws: values['environment.wind.speedTrue'], twd: values['environment.wind.directionTrue'],
         };
-    }, [position, next, heading]);
+    }, [position, next, heading, values]);
 
     const globe = useMemo(() => createGlobe({ dark: themeId !== 'day', scene: palette, themeId, pi: getRenderProfile().id === 'pi', invalidate }), [themeId, palette, invalidate]);
     useEffect(() => () => globe.dispose(), [globe]);
@@ -302,14 +304,24 @@ const GlobeLayer = ({ localRef, y = -3.2 }) => {
     useEffect(() => {
         if (!wanted || !live.current.boat) return undefined;
         let cancelled = false;
+        let retry = null;
         const load = () => fetchForecast(live.current.boat).then((f) => {
             if (cancelled) return;
             setForecast(f);
             setGlobeForecast(true);
-        }).catch(() => { if (!cancelled) setGlobeForecast(false); });
+        })
+            .catch(() => {
+                if (cancelled) return;
+                setGlobeForecast(false);
+                // The last forecast stays; without one, the wind measured on
+                // board rather than an empty map
+                const { boat, tws, twd } = live.current;
+                setForecast((f) => (f && !f.own ? f : Number.isFinite(tws) && Number.isFinite(twd) ? ownWindField(boat, tws, twd) : null));
+                retry = setTimeout(load, RETRY_MS);
+            });
         load();
         const id = setInterval(load, 10 * 60 * 1000);
-        return () => { cancelled = true; clearInterval(id); };
+        return () => { cancelled = true; clearInterval(id); clearTimeout(retry); };
     }, [wanted]);
     useEffect(() => {
         if (!active || !layers.voyages) return undefined;
@@ -331,7 +343,7 @@ const GlobeLayer = ({ localRef, y = -3.2 }) => {
     // The wind at the boat in the forecast bar, unless the boat's own wind
     // layer, finer, already gives it
     useEffect(() => {
-        if (!active || !forecast || !live.current.boat || getSeries().wind) return undefined;
+        if (!active || !forecast || forecast.own || !live.current.boat || getSeries().wind) return undefined;
         const values = windAt(forecast, live.current.boat);
         setSeries('wind', { start: Date.now(), values, top: Math.max(...values) });
         return () => setSeries('wind', null);

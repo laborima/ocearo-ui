@@ -25,22 +25,22 @@ const changed = (a, b, floor) => Math.max(a, b) > floor && Math.max(a, b) / Math
  * @param {number} beat  best upwind angle (rad)
  * @returns {object} the fan: origin, speed on every course, and the situation it was made for
  */
-export const makeFan = (s, polar, beat, steps = 90) => {
+export const makeFan = (s, polar, beat, steps = 144) => {
     const moving = s.sog >= STOPPED;
     const windAngle = wrap(s.twd - s.course);
     // The polar gives the shape, the boat's own speed the size: the curve goes
     // through the point really reached on the present course
     const own = polar(windAngle);
     const factor = moving && own > 0.2 ? Math.min(1.6, Math.max(0.3, s.sog / own)) : 1;
-    // Sailable courses, from close-hauled on one tack round through downwind to
-    // the other; opened up to the present course when it is closer to the wind
-    const open = moving ? Math.min(beat, Math.abs(windAngle)) : beat;
+    // All round, from the wind and back to it: the polar itself says how little
+    // is made inside the best upwind angle
     const spokes = Array.from({ length: steps + 1 }, (_, i) => {
-        const course = s.twd + open + (2 * Math.PI - 2 * open) * i / steps;
-        return { course, speed: polar(wrap(s.twd - course)) * factor };
+        const course = s.twd + 2 * Math.PI * i / steps;
+        const off = Math.abs(wrap(s.twd - course));
+        return { course, speed: polar(off) * factor, noGo: off < beat - 1e-6 };
     });
     const reached = moving ? s.sog : own;
-    return { ...s, moving, spokes, speed: reached, factor };
+    return { ...s, moving, spokes, speed: reached, fastest: Math.max(...spokes.map((k) => k.speed)), factor };
 };
 
 /** Point reached on the present course after `seconds`, metres from the origin of the fan */
@@ -48,6 +48,28 @@ export const pointAhead = (fan, seconds) => ({
     east: Math.sin(fan.course) * fan.speed * seconds,
     north: Math.cos(fan.course) * fan.speed * seconds,
 });
+
+/**
+ * Size of the diagram on the scene, as a share of the true scale. Twenty
+ * minutes are miles away: drawn at true scale they are lost at the horizon. It
+ * keeps to a share of the view instead, and joins the true scale, never
+ * more, once the view is wide enough for it.
+ */
+export const fanSize = (reach, distance) => Math.min(1, Math.max(SMALLEST, distance * VIEW_SHARE) / Math.max(reach, 1e-6));
+const SMALLEST = 34;      // scene units: well outside the compass
+const VIEW_SHARE = 0.5;
+
+/**
+ * The course that pays: to the waypoint, the one closing on it the fastest;
+ * without one, the best progress against or with the wind on this tack.
+ * @returns {null|{ heading: number, turn: number, kind: 'waypoint'|'upwind'|'downwind' }}
+ *   turn: from the present heading, positive to starboard
+ */
+export const idealCourse = ({ heading, vmc, targetHeading, upwind }) => {
+    const best = vmc?.best?.heading ?? targetHeading;
+    if (!Number.isFinite(best) || !Number.isFinite(heading)) return null;
+    return { heading: best, turn: wrap(best - heading), kind: vmc?.best ? 'waypoint' : upwind ? 'upwind' : 'downwind' };
+};
 
 /** Metres made good along the fan's course since it was drawn */
 export const progress = (fan, { east, north }) =>

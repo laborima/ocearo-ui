@@ -77,6 +77,8 @@ export const makeSailGeometry = ({ tack, head, clew, headWidth = 0, camber = 0.1
     for (let c = cols - 1; c >= 0; c--) outline.push(at(rows, c));
     for (let r = rows - 1; r >= 0; r--) outline.push(at(r, 0));
     geo.userData.outline = outline;
+    // Point of the sail at a height and along the chord, both 0..1
+    geo.userData.pointAt = (v, u) => point({ ...frame(v), v }, u);
 
     // Draft stripes, drawn just off both faces so they read from either side
     geo.userData.stripes = stripes.map((v) => {

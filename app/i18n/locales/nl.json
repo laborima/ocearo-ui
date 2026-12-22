@@ -59,7 +59,7 @@
     "parkingMode": "Parkeermodus",
     "nightMode": "Nachtmodus",
     "seaState": "Zeegang",
-    "polarView": "Polaire weergave",
+    "polarView": "Polair en beste koers",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS-radar",
     "oceanBlack": "Raster (zonder zee)",
@@ -802,7 +802,9 @@
   },
   "laylines": {
     "tack": "Overstag",
-    "gybe": "Gijpen"
+    "gybe": "Gijpen",
+    "port": "Over bakboord",
+    "starboard": "Over stuurboord"
   },
   "advice": {
     "avoid": "Uitwijken: {{deg}}° naar {{side}}",
@@ -874,8 +876,9 @@
     "advice": "Voorgestelde koerswijziging (alleen advies)",
     "trim": "Leioogwagens en helmstok (accentkleur): standen om af te lezen",
     "loads": "Schoten, neerhouder en achterstag: belasting, groen (gevierd) tot rood (doorgehaald)",
-    "isochrones": "Isochronen: waar u over 5, 10, 15 min bent op elke koers (polair, wind, stroom); punt: huidige koers",
-    "yields": "Paars schip: aanvaringsgevaar, het moet voor u uitwijken (pijl: verwachte manoeuvre)"
+    "isochrones": "Polair rond de boot: waar elke koers u brengt in 5, 10, 15 en 20 min, van de traagste (rood) naar de snelste (groen), gearceerd tegen de wind in. Uitgezoomd op de schaal van de kaart.",
+    "yields": "Paars schip: aanvaringsgevaar, het moet voor u uitwijken (pijl: verwachte manoeuvre)",
+    "sailFlow": "Windlaag, luchtdraden rond de zeilen: vertraagd (oranje), vrije wind (licht), versneld (groen); erachter de lucht die de zeilen hebben afgeremd en verstoord. Berekend, niet gemeten"
   },
   "replay": {
     "title": "Herhaling",
@@ -893,7 +896,13 @@
     "forecast": "Verwachting",
     "slack": "Kentering",
     "calm": "Windstil",
-    "now": "Nu"
+    "now": "Nu",
+    "sails": "Zeilen",
+    "fullMain": "vol grootzeil",
+    "reefs": "rif {{n}}",
+    "spi": "spinnaker",
+    "staysail": "kotterfok",
+    "apparent": "Schijnbaar"
   },
   "manual": {
     "unavailable": "De handleidingen kunnen niet worden geladen.",
@@ -963,9 +972,16 @@
     "wind": "Wind",
     "rain": "Regen",
     "voyages": "Reizen",
-    "noForecast": "Geen verwachting"
+    "noForecast": "Geen verwachting: aan boord gemeten wind"
   },
   "timeFan": {
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "ideal": "Beste koers",
+    "toStarboard": "{{deg}}° naar stuurboord",
+    "toPort": "{{deg}}° naar bakboord",
+    "onCourse": "op koers",
+    "waypoint": "naar het waypoint",
+    "upwind": "aan de wind",
+    "downwind": "voor de wind"
   }
 }

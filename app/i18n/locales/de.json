@@ -59,7 +59,7 @@
     "parkingMode": "Parkmodus",
     "nightMode": "Nachtmodus",
     "seaState": "Seegang",
-    "polarView": "Polaransicht",
+    "polarView": "Polare und bester Kurs",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS-Radar",
     "oceanBlack": "Raster (ohne Meer)",
@@ -802,7 +802,9 @@
   },
   "laylines": {
     "tack": "Wende",
-    "gybe": "Halse"
+    "gybe": "Halse",
+    "port": "Backbordbug",
+    "starboard": "Steuerbordbug"
   },
   "advice": {
     "avoid": "Ausweichen: {{deg}}° nach {{side}}",
@@ -874,8 +876,9 @@
     "advice": "Vorgeschlagene Kursänderung (nur Hinweis)",
     "trim": "Holepunkte und Pinne (Akzentfarbe): Stellungen zum Ablesen",
     "loads": "Schoten, Baumniederholer und Achterstag: Last, grün (gefiert) bis rot (dicht)",
-    "isochrones": "Isochronen: wo Sie in 5, 10, 15 Min auf jedem Kurs sind (Polare, Wind, Strom); Punkt: aktueller Kurs",
-    "yields": "Violettes Fahrzeug: Kollisionsgefahr, es muss Ihnen ausweichen (Pfeil: erwartete Kursänderung)"
+    "isochrones": "Polare um das Boot: wohin jeder Kurs in 5, 10, 15 und 20 Min führt, vom langsamsten (rot) zum schnellsten (grün), gegen den Wind schraffiert. Herausgezoomt im Maßstab der Karte.",
+    "yields": "Violettes Fahrzeug: Kollisionsgefahr, es muss Ihnen ausweichen (Pfeil: erwartete Kursänderung)",
+    "sailFlow": "Windebene, Luftfäden um die Segel: gebremst (orange), freier Wind (hell), beschleunigt (grün); dahinter die von den Segeln gebremste, verwirbelte Luft. Berechnet, nicht gemessen"
   },
   "replay": {
     "title": "Wiedergabe",
@@ -893,7 +896,13 @@
     "forecast": "Vorhersage",
     "slack": "Stauwasser",
     "calm": "Flaute",
-    "now": "Jetzt"
+    "now": "Jetzt",
+    "sails": "Segel",
+    "fullMain": "volles Groß",
+    "reefs": "Reff {{n}}",
+    "spi": "Spi",
+    "staysail": "Fock",
+    "apparent": "Scheinbar"
   },
   "manual": {
     "unavailable": "Die Handbücher können nicht geladen werden.",
@@ -963,9 +972,16 @@
     "wind": "Wind",
     "rain": "Regen",
     "voyages": "Törns",
-    "noForecast": "Keine Vorhersage"
+    "noForecast": "Keine Vorhersage: an Bord gemessener Wind"
   },
   "timeFan": {
-    "minutes": "{{count}} Min."
+    "minutes": "{{count}} Min.",
+    "ideal": "Bester Kurs",
+    "toStarboard": "{{deg}}° nach Steuerbord",
+    "toPort": "{{deg}}° nach Backbord",
+    "onCourse": "auf Kurs",
+    "waypoint": "zum Wegpunkt",
+    "upwind": "am Wind",
+    "downwind": "vor dem Wind"
   }
 }

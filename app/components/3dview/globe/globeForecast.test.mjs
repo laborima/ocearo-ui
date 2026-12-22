@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module';
 
 // The app's own imports have no extension
 registerHooks({ resolve: (s, c, next) => { try { return next(s, c); } catch { return next(`${s}.js`, c); } } });
-const { COLS, ROWS, STEP_LAT, STEP_LON, forecastGrid, forecastUrl, parseForecast, sampleForecast } = await import('./globeForecast.js');
+const { COLS, ROWS, STEP_LAT, STEP_LON, forecastGrid, forecastUrl, ownWindField, parseForecast, sampleForecast } = await import('./globeForecast.js');
 
 const grid = forecastGrid({ lat: 46.12, lon: -1.23 });
 const points = (speed, from, rain) => Array.from({ length: COLS * ROWS }, (_, k) => ({
@@ -32,6 +32,12 @@ test('values are met at the nodes, and none is given outside', () => {
 test('a grid over the date line stays in one piece', () => {
     const g = forecastGrid({ lat: -17, lon: 179 });
     const f = parseForecast(g, points(5, 0, (i) => i));
-    assert.ok(Math.abs(sampleForecast(f, f.rain[0], -17, 179) - 7) < 1e-4);
-    assert.ok(Math.abs(sampleForecast(f, f.rain[0], -17, -179) - 8) < 1e-4);
+    assert.ok(Math.abs(sampleForecast(f, f.rain[0], -17, 179) - 12.5 / STEP_LON) < 1e-4);
+    assert.ok(Math.abs(sampleForecast(f, f.rain[0], -17, -179) - 14.5 / STEP_LON) < 1e-4);
+});
+
+test("without a forecast, the boat's wind blows everywhere the same way", () => {
+    const f = ownWindField({ lat: 46.12, lon: -1.23 }, 8, Math.PI);
+    assert.ok(Math.abs(sampleForecast(f, f.v[0], 48, -4) - 8) < 1e-4);
+    assert.ok(Math.abs(sampleForecast(f, f.u[0], 48, -4)) < 1e-4);
 });

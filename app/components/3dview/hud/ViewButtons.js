@@ -11,7 +11,9 @@ import fr from '../../../i18n/locales/fr.json';
 import { getViewState, subscribeView, requestGlobe, requestRecenter, setPlacingWaypoint, setViewMessage } from './viewStore';
 
 const MESSAGE_MS = 6000;
-const COURSE_PATHS = coursePaths('distance');
+// The point itself too: a server without course provider computes no distance
+const POINT = 'navigation.courseGreatCircle.nextPoint.position';
+const COURSE_PATHS = [POINT, ...coursePaths('distance')];
 // Waypoints the 3D view created carry this description (in either language):
 // clearing the destination deletes them, others (Freeboard, routes) are kept
 const PICKED = new Set([en.waypointPicker.description, fr.waypointPicker.description]);
@@ -42,16 +44,18 @@ const ViewButtons = ({ canPlace, row = false }) => {
     const { t } = useTranslation();
     const { moved, placingWaypoint, message, globe } = useSyncExternalStore(subscribeView, getViewState, getViewState);
     const course = useSignalKPaths(COURSE_PATHS);
-    const distance = courseValue(course, 'distance');
+    const point = course[POINT];
+    const destination = Number.isFinite(point?.latitude) ? `${point.latitude},${point.longitude}` : courseValue(course, 'distance') ?? null;
     // Hidden right after clearing, until the server's course values change
     const [clearedAt, setClearedAt] = useState(null);
-    const hasDestination = Number.isFinite(distance) && distance !== clearedAt;
+    if (destination === null && clearedAt !== null) setClearedAt(null);
+    const hasDestination = destination !== null && destination !== clearedAt;
     const [clearing, setClearing] = useState(false);
     const clear = async () => {
         setClearing(true);
         try {
             await clearDestination();
-            setClearedAt(distance);
+            setClearedAt(destination);
             setViewMessage(t('waypointPicker.cleared'));
         } catch (error) {
             setViewMessage(t('waypointPicker.clearFailed', { error: error.message }));

@@ -59,7 +59,7 @@
     "parkingMode": "Parking Mode",
     "nightMode": "Night Mode",
     "seaState": "Sea State",
-    "polarView": "Where I will be (5–20 min)",
+    "polarView": "Polar and best course",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS Radar",
     "oceanBlack": "Grid (no sea)",
@@ -803,7 +803,9 @@
   "laylines": {
     "tack": "Tack",
     "gybe": "Gybe",
-    "forecastWind": "forecast wind"
+    "forecastWind": "forecast wind",
+    "port": "Port tack",
+    "starboard": "Starboard tack"
   },
   "advice": {
     "avoid": "Avoid: {{deg}}° to {{side}}",
@@ -875,8 +877,9 @@
     "advice": "Suggested course change (advice only)",
     "trim": "Trim cars and tiller (accent colour): positions to read",
     "loads": "Sheets, vang and backstay: load, green (eased) to red (hard on)",
-    "isochrones": "Curves laid on the water: where you will be in 5, 10, 15 and 20 min, on your course and on the others. The boat sails into them; stopped, they do not move.",
-    "yields": "Violet vessel: risk of collision, it must keep clear of you (arrow: its expected turn)"
+    "isochrones": "Polar around the boat: where each course takes you in 5, 10, 15 and 20 min, from the slowest (red) to the fastest (green), hatched into the wind. At chart scale once zoomed out.",
+    "yields": "Violet vessel: risk of collision, it must keep clear of you (arrow: its expected turn)",
+    "sailFlow": "Wind layer, threads of air around the sails: slowed (amber), free wind (light), hurried (green); behind, the air slowed and stirred by the sails. Computed, not measured"
   },
   "replay": {
     "title": "Replay",
@@ -894,7 +897,13 @@
     "forecast": "Forecast",
     "slack": "Slack",
     "calm": "Calm",
-    "now": "Now"
+    "now": "Now",
+    "sails": "Sails",
+    "fullMain": "full main",
+    "reefs": "reef {{n}}",
+    "spi": "spinnaker",
+    "staysail": "staysail",
+    "apparent": "Apparent"
   },
   "manual": {
     "unavailable": "The manuals cannot be loaded.",
@@ -1363,9 +1372,16 @@
     "wind": "Wind",
     "rain": "Rain",
     "voyages": "Voyages",
-    "noForecast": "No forecast available"
+    "noForecast": "No forecast: wind measured on board"
   },
   "timeFan": {
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "ideal": "Best course",
+    "toStarboard": "{{deg}}° to starboard",
+    "toPort": "{{deg}}° to port",
+    "onCourse": "on it",
+    "waypoint": "to the waypoint",
+    "upwind": "upwind",
+    "downwind": "downwind"
   }
 }

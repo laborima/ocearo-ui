@@ -8,6 +8,8 @@ import { tintForTheme } from '../../../theme/themes';
 import { tensionToColor } from '../../sail/SailTrimUtils';
 import { RIG } from './rig';
 import { makeSailGeometry } from './sailGeometry';
+import SailFlow from './SailFlow';
+import { useOcearoContext } from '../../../context/OcearoContext';
 
 export { makeSailGeometry };
 
@@ -165,6 +167,7 @@ const SailPlan = ({ awa = 0.6, boomAngle, sails, trim, mainCarAt, jibCarAt, rig 
     const theme = useTheme();
     const { t } = useTranslation();
     const { scene, accent } = theme;
+    const { states } = useOcearoContext();
     // Wind from starboard -> sails to port
     const leeward = (awa || 0) >= 0 ? -1 : 1;
     const boom = boomAngle ?? boomAngleFor(awa) * leeward;
@@ -267,6 +270,11 @@ const SailPlan = ({ awa = 0.6, boomAngle, sails, trim, mainCarAt, jibCarAt, rig 
             <SailMesh geometry={geometry.fore} color={isSpi ? scene.route : scene.sail} opacity={isSpi ? 0.7 : 0.85}
                 edge={isSpi ? scene.route : scene.rigging} stripe={scene.compass} accent={accent} labelOutline={scene.background}
                 label={isSpi ? null : `${t('hud.sailDepth')} ${pct(jibCamber)}%`} />
+            {/* The wind layer: the air around the sails */}
+            {states.showWind && (
+                <SailFlow awa={awa || 0} speed={trim?.windData?.aws || trim?.windData?.tws || 0} main={geometry.main} fore={geometry.fore}
+                    trimKey={[Math.round(boom / DEG), headsail, reef, mainCamber.toFixed(2), jibCamber.toFixed(2), mainTwist.toFixed(2), jibTwist.toFixed(2), Math.round(jibSheetAngle / DEG)].join()} />
+            )}
             {!isSpi && <Telltales geometry={geometry.fore} at={0.12} states={jibStates} colors={telltaleColors} />}
             <Telltales geometry={geometry.main} at={0.97} states={mainStates} colors={telltaleColors} />
             {/* Jib sheet from the clew to its car: the sheeting angle */}

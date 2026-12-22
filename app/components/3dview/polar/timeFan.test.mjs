@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeFan, pointAhead, progress, staleReason } from './timeFan.js';
+import { fanSize, idealCourse, makeFan, pointAhead, progress, staleReason } from './timeFan.js';
 
 const DEG = Math.PI / 180;
 const polar = (a) => 3 * Math.sin(Math.min(Math.abs(a), 100 * DEG) * 0.9);
@@ -47,4 +47,28 @@ test('a tack, a shift and a new speed redraw it', () => {
     assert.equal(staleReason(fan, after(10, { twd: 340 * DEG })), 'wind');
     assert.equal(staleReason(fan, after(10, { sog: 2 })), 'speed');
     assert.equal(staleReason(makeFan({ ...s, sog: 0 }, polar, 42 * DEG), s), 'started');
+});
+
+test('the diagram goes all round, the no-go zone marked', () => {
+    assert.ok(fan.spokes.some((k) => k.noGo) && fan.spokes.some((k) => !k.noGo));
+    const span = fan.spokes[fan.spokes.length - 1].course - fan.spokes[0].course;
+    assert.ok(Math.abs(span - 2 * Math.PI) < 1e-9);
+});
+
+test('readable from the boat, never larger than the chart', () => {
+    const reach = 3000;
+    assert.ok(reach * fanSize(reach, 20) >= 30 && reach * fanSize(reach, 20) < 60);
+    assert.ok(fanSize(reach, 200) > fanSize(reach, 90));
+    assert.equal(fanSize(reach, 50000), 1);
+    assert.equal(fanSize(10, 20), 1);
+});
+
+test('the best course: the waypoint first, else the wind; the turn takes the short way', () => {
+    const wind = idealCourse({ heading: 350 * DEG, targetHeading: 10 * DEG, upwind: true });
+    assert.equal(wind.kind, 'upwind');
+    assert.ok(Math.abs(wind.turn - 20 * DEG) < 1e-9);
+    const mark = idealCourse({ heading: 0, targetHeading: 10 * DEG, upwind: true, vmc: { best: { heading: -30 * DEG } } });
+    assert.equal(mark.kind, 'waypoint');
+    assert.ok(mark.turn < 0);
+    assert.equal(idealCourse({ heading: 0 }), null);
 });

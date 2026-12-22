@@ -73,6 +73,7 @@ export const useLegendRows = () => {
         { kind: 'hull', colors: [scene.giveWay, scene.giveWay], label: t('legend.giveWay') },
         { kind: 'dashed', colors: [scene.target], label: t('legend.advice') },
         { kind: 'bands', colors: [accent], label: t('legend.trim') },
+        { kind: 'bands', colors: [scene.wakeFair, scene.compass, scene.wakeGood], label: t('legend.sailFlow') },
         { kind: 'bands', colors: LOAD_COLORS, label: t('legend.loads') },
     ];
 };

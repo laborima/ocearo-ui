@@ -59,7 +59,7 @@
     "parkingMode": "Pysäköintitila",
     "nightMode": "Yötila",
     "seaState": "Merenkäynti",
-    "polarView": "Polaarinäkymä",
+    "polarView": "Polaari ja paras suunta",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS-tutka",
     "oceanBlack": "Ruudukko (ilman merta)",
@@ -802,7 +802,9 @@
   },
   "laylines": {
     "tack": "Vastakäännös",
-    "gybe": "Myötäkäännös"
+    "gybe": "Myötäkäännös",
+    "port": "Vasen halssi",
+    "starboard": "Oikea halssi"
   },
   "advice": {
     "avoid": "Väistä: {{deg}}° {{side}}",
@@ -874,8 +876,9 @@
     "advice": "Ehdotettu suunnanmuutos (vain neuvo)",
     "trim": "Skuuttivaunut ja ruorinvarsi (korostusväri): luettavat asennot",
     "loads": "Skuutit, puomin alasveto ja peräharus: kuorma, vihreästä (löysätty) punaiseen (kireä)",
-    "isochrones": "Isokronit: missä olet 5, 10, 15 min kuluttua kullakin suunnalla (polaari, tuuli, virta); piste: nykyinen suunta",
-    "yields": "Violetti alus: yhteentörmäyksen vaara, sen on väistettävä sinua (nuoli: odotettu liike)"
+    "isochrones": "Polaari veneen ympärillä: minne kukin suunta vie 5, 10, 15 ja 20 minuutissa, hitaimmasta (punainen) nopeimpaan (vihreä), vastatuuli viivoitettu. Kartan mittakaavassa, kun näkymä on loitonnettu.",
+    "yields": "Violetti alus: yhteentörmäyksen vaara, sen on väistettävä sinua (nuoli: odotettu liike)",
+    "sailFlow": "Tuulitaso, ilmavirrat purjeiden ympärillä: hidastunut (oranssi), vapaa tuuli (vaalea), kiihtynyt (vihreä); takana purjeiden hidastama ja pyörteinen ilma. Laskettu, ei mitattu"
   },
   "replay": {
     "title": "Toisto",
@@ -893,7 +896,13 @@
     "forecast": "Ennuste",
     "slack": "Virtauksen käänne",
     "calm": "Tyyni",
-    "now": "Nyt"
+    "now": "Nyt",
+    "sails": "Purjeet",
+    "fullMain": "täysi isopurje",
+    "reefs": "reivi {{n}}",
+    "spi": "spinnaker",
+    "staysail": "sisäfokka",
+    "apparent": "Näennäinen"
   },
   "manual": {
     "unavailable": "Käsikirjoja ei voi ladata.",
@@ -963,9 +972,16 @@
     "wind": "Tuuli",
     "rain": "Sade",
     "voyages": "Purjehdukset",
-    "noForecast": "Ei ennustetta"
+    "noForecast": "Ei ennustetta: veneessä mitattu tuuli"
   },
   "timeFan": {
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "ideal": "Paras suunta",
+    "toStarboard": "{{deg}}° oikealle",
+    "toPort": "{{deg}}° vasemmalle",
+    "onCourse": "suunnassa",
+    "waypoint": "reittipisteelle",
+    "upwind": "vastatuuleen",
+    "downwind": "myötätuuleen"
   }
 }

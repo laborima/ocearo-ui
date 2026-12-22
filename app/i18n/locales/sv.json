@@ -59,7 +59,7 @@
     "parkingMode": "Parkeringsläge",
     "nightMode": "Nattläge",
     "seaState": "Sjöhävning",
-    "polarView": "Polarvy",
+    "polarView": "Polar och bästa kurs",
     "laylines3D": "Laylines 3D",
     "aisRadar": "AIS-radar",
     "oceanBlack": "Rutnät (utan hav)",
@@ -802,7 +802,9 @@
   },
   "laylines": {
     "tack": "Slag",
-    "gybe": "Gipp"
+    "gybe": "Gipp",
+    "port": "Babords halsar",
+    "starboard": "Styrbords halsar"
   },
   "advice": {
     "avoid": "Undvik: {{deg}}° åt {{side}}",
@@ -874,8 +876,9 @@
     "advice": "Föreslagen kursändring (endast råd)",
     "trim": "Skotvagnar och rorkult (accentfärg): lägen att läsa av",
     "loads": "Skot, kicker och akterstag: last, grönt (släckt) till rött (hårt skotat)",
-    "isochrones": "Isokroner: var du är om 5, 10, 15 min på varje kurs (polar, vind, ström); prick: nuvarande kurs",
-    "yields": "Violett fartyg: kollisionsrisk, det ska hålla undan för dig (pil: förväntad manöver)"
+    "isochrones": "Polar runt båten: vart varje kurs tar dig på 5, 10, 15 och 20 min, från långsammast (röd) till snabbast (grön), streckad mot vinden. I kartans skala när du zoomat ut.",
+    "yields": "Violett fartyg: kollisionsrisk, det ska hålla undan för dig (pil: förväntad manöver)",
+    "sailFlow": "Vindlager, lufttrådar runt seglen: bromsad (orange), fri vind (ljus), accelererad (grön); bakom, luften som seglen bromsat och rört om. Beräknat, inte uppmätt"
   },
   "replay": {
     "title": "Uppspelning",
@@ -893,7 +896,13 @@
     "forecast": "Prognos",
     "slack": "Strömvändning",
     "calm": "Stiltje",
-    "now": "Nu"
+    "now": "Nu",
+    "sails": "Segel",
+    "fullMain": "fullt storsegel",
+    "reefs": "rev {{n}}",
+    "spi": "spinnaker",
+    "staysail": "stagfock",
+    "apparent": "Skenbar"
   },
   "manual": {
     "unavailable": "Handböckerna kan inte laddas.",
@@ -963,9 +972,16 @@
     "wind": "Vind",
     "rain": "Regn",
     "voyages": "Seglatser",
-    "noForecast": "Ingen prognos"
+    "noForecast": "Ingen prognos: vind uppmätt ombord"
   },
   "timeFan": {
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "ideal": "Bästa kurs",
+    "toStarboard": "{{deg}}° åt styrbord",
+    "toPort": "{{deg}}° åt babord",
+    "onCourse": "på kursen",
+    "waypoint": "mot waypointen",
+    "upwind": "på kryss",
+    "downwind": "på läns"
   }
 }

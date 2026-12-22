@@ -33,7 +33,8 @@ test('soundings stay on the same ground as the boat moves', () => {
     const b = at(1050, 2000);
     const kept = [...a].filter((k) => b.has(k)).length;
     assert.ok(kept / a.size > 0.85);
-    assert.ok(a.size < 450);
+    assert.ok(a.size < 120);
+    assert.ok(soundingSpots(0, 0).find((s) => s.east === 0 && s.north === 0).step > soundingSpots(0, 0).find((s) => s.east === 120 && s.north === 0).step);
 });
 
 test('uncrowd undoes crowd, edges included', () => {

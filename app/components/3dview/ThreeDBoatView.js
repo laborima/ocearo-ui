@@ -150,7 +150,7 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
                 <PerformanceWake />
 
                 {/* Laylines */}
-                {states.showLaylines3D && <LayLines3D />}
+                {states.showLaylines3D && <LayLines3D y={states.oceanMode === 'water' ? 1 : 0.2} />}
 
                 {/* Suggested course change (avoidance or VMG), advisory only */}
                 <AdvicePath3D />

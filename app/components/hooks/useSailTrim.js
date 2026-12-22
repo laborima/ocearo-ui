@@ -2,6 +2,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useSignalKPaths } from './useSignalK';
 import configService from '../settings/ConfigService';
+import useForecastSailWind from './useForecastSailWind';
 
 /**
  * Default sail trim state values.
@@ -42,6 +43,8 @@ const useSailTrim = () => {
     ], [preferredSpeed, preferredDir]);
 
     const skWind = useSignalKPaths(windPaths);
+    // The forecast slider moved on: the sails for the wind of that hour
+    const forecast = useForecastSailWind();
 
     const trueWindSpeed = skWind[`environment.wind.${preferredSpeed}`]
         ?? skWind['environment.wind.speedTrue'] ?? 0;
@@ -111,19 +114,19 @@ const useSailTrim = () => {
     }, []);
 
     const reefLevel = useMemo(
-        () => computeReefLevel(trueWindSpeed),
-        [trueWindSpeed, computeReefLevel]
+        () => computeReefLevel(forecast?.tws ?? trueWindSpeed),
+        [forecast, trueWindSpeed, computeReefLevel]
     );
 
     /**
      * Aggregated wind data object for downstream consumers.
      */
-    const windData = useMemo(() => ({
+    const windData = useMemo(() => forecast ?? ({
         tws: trueWindSpeed,
         twa: trueWindAngle,
         awa: appWindAngle,
         aws: appWindSpeed,
-    }), [trueWindSpeed, trueWindAngle, appWindAngle, appWindSpeed]);
+    }), [forecast, trueWindSpeed, trueWindAngle, appWindAngle, appWindSpeed]);
 
     /**
      * Complete sail trim parameters combining slider state and computed values.

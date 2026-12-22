@@ -31,11 +31,13 @@ export const sampleGrid = (heights, width, height, fx, fy) => {
 
 /**
  * Where the soundings are written, in metres of a ground-fixed lattice: every
- * 60 m close to the boat, then 120 m and 240 m, so they stay about evenly
- * spread on the screen. A point of a wide lattice belongs to the finer ones:
- * a number never moves, more of them appear as the boat comes closer.
+ * 120 m close to the boat, then 240 m and 480 m. A point of a wide lattice
+ * belongs to the finer ones: a number never moves, more of them appear as the
+ * boat comes closer. `step` is the widest lattice a point belongs to: seen
+ * from far, only the widest are drawn.
  */
-const RINGS = [[260, 60], [720, 120], [1500, 240]];
+const RINGS = [[360, 120], [900, 240], [1500, 480]];
+const WIDEST = 1920;
 export const soundingSpots = (refEast, refNorth) => {
     const [fine] = RINGS.map(([, step]) => step);
     const far = RINGS[RINGS.length - 1][0];
@@ -46,7 +48,11 @@ export const soundingSpots = (refEast, refNorth) => {
             const north = n * fine - refNorth;
             const d = Math.hypot(east, north);
             const ring = RINGS.find(([radius]) => d <= radius);
-            if (ring && (e * fine) % ring[1] === 0 && (n * fine) % ring[1] === 0) spots.push({ east, north });
+            if (ring && (e * fine) % ring[1] === 0 && (n * fine) % ring[1] === 0) {
+                let step = fine;
+                while (step < WIDEST && (e * fine) % (step * 2) === 0 && (n * fine) % (step * 2) === 0) step *= 2;
+                spots.push({ east, north, step });
+            }
         }
     }
     return spots;

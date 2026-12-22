@@ -59,7 +59,7 @@
     "parkingMode": "Modalità parcheggio",
     "nightMode": "Modalità notturna",
     "seaState": "Stato del mare",
-    "polarView": "Vista polare",
+    "polarView": "Polare e rotta ideale",
     "laylines3D": "Laylines 3D",
     "aisRadar": "Radar AIS",
     "oceanBlack": "Griglia (senza mare)",
@@ -802,7 +802,9 @@
   },
   "laylines": {
     "tack": "Virata",
-    "gybe": "Strambata"
+    "gybe": "Strambata",
+    "port": "Mure a sinistra",
+    "starboard": "Mure a dritta"
   },
   "advice": {
     "avoid": "Evitare: {{deg}}° a {{side}}",
@@ -874,8 +876,9 @@
     "advice": "Cambio di rotta suggerito (solo consiglio)",
     "trim": "Carrelli e barra (colore d'accento): posizioni da leggere",
     "loads": "Scotte, vang e paterazzo: carico, da verde (lasco) a rosso (cazzato)",
-    "isochrones": "Isocrone: dove sarete fra 5, 10, 15 min su ogni rotta (polare, vento, corrente); punto: rotta attuale",
-    "yields": "Nave viola: rischio di collisione, deve lasciarvi libera la rotta (freccia: la sua manovra attesa)"
+    "isochrones": "Polare attorno alla barca: dove porta ogni rotta in 5, 10, 15 e 20 min, dalla più lenta (rosso) alla più veloce (verde), tratteggiata controvento. In scala con la carta quando si allontana la vista.",
+    "yields": "Nave viola: rischio di collisione, deve lasciarvi libera la rotta (freccia: la sua manovra attesa)",
+    "sailFlow": "Livello vento, fili d'aria attorno alle vele: rallentata (arancione), vento libero (chiaro), accelerata (verde); dietro, l'aria frenata e rimescolata dalle vele. Calcolato, non misurato"
   },
   "replay": {
     "title": "Riproduzione",
@@ -893,7 +896,13 @@
     "forecast": "Previsione",
     "slack": "Stanca",
     "calm": "Calma",
-    "now": "Ora"
+    "now": "Ora",
+    "sails": "Vele",
+    "fullMain": "randa piena",
+    "reefs": "{{n}} mani",
+    "spi": "spi",
+    "staysail": "trinchetta",
+    "apparent": "Apparente"
   },
   "manual": {
     "unavailable": "Impossibile caricare i manuali.",
@@ -963,9 +972,16 @@
     "wind": "Vento",
     "rain": "Pioggia",
     "voyages": "Navigazioni",
-    "noForecast": "Previsione non disponibile"
+    "noForecast": "Previsione assente: vento misurato a bordo"
   },
   "timeFan": {
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "ideal": "Rotta ideale",
+    "toStarboard": "{{deg}}° a dritta",
+    "toPort": "{{deg}}° a sinistra",
+    "onCourse": "in rotta",
+    "waypoint": "verso il waypoint",
+    "upwind": "di bolina",
+    "downwind": "in poppa"
   }
 }

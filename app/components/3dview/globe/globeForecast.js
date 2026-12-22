@@ -5,10 +5,11 @@
  */
 import { cachedFetch } from '../../utils/offlineCache.js';
 
-export const COLS = 15;
-export const ROWS = 13;
-export const STEP_LON = 2;
-export const STEP_LAT = 1.5;
+// Open-Meteo counts every point as a request, under an hourly limit
+export const COLS = 11;
+export const ROWS = 9;
+export const STEP_LON = 2.5;
+export const STEP_LAT = 2;
 const HOURS = 48;
 
 /** Grid centred on the boat, rounded so that sailing on reuses it */
@@ -44,11 +45,17 @@ export const parseForecast = (grid, data) => {
     };
 };
 
+/** The boat's own wind (m/s, blowing from `twd` rad) everywhere, when no forecast can be had */
+export const ownWindField = (boat, tws, twd) => {
+    const table = (value) => [new Float32Array(COLS * ROWS).fill(value)];
+    return { ...forecastGrid(boat), hours: 1, own: true, u: table(-tws * Math.sin(twd)), v: table(-tws * Math.cos(twd)), rain: table(0) };
+};
+
 let last = { url: null, at: 0, field: null };
 export const fetchForecast = async (boat) => {
     const grid = forecastGrid(boat);
     const url = forecastUrl(grid);
-    if (last.url === url && Date.now() - last.at < 30 * 60 * 1000) return last.field;
+    if (last.url === url && Date.now() - last.at < 60 * 60 * 1000) return last.field;
     const res = await cachedFetch(url, { kind: 'forecast' });
     if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
     const field = parseForecast(grid, await res.json());

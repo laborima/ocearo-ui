@@ -59,7 +59,7 @@
     "parkingMode": "Mode parking",
     "nightMode": "Mode nuit",
     "seaState": "État de la mer",
-    "polarView": "Où serai-je (5–20 min)",
+    "polarView": "Polaires et cap idéal",
     "laylines3D": "Laylines 3D",
     "aisRadar": "Radar AIS",
     "oceanBlack": "Grille (sans mer)",
@@ -803,7 +803,9 @@
   "laylines": {
     "tack": "Virer",
     "gybe": "Empanner",
-    "forecastWind": "vent prévu"
+    "forecastWind": "vent prévu",
+    "port": "Bâbord amures",
+    "starboard": "Tribord amures"
   },
   "advice": {
     "avoid": "Éviter : {{deg}}° sur {{side}}",
@@ -875,8 +877,9 @@
     "advice": "Changement de cap suggéré (conseil seulement)",
     "trim": "Chariots et barre (couleur d'accent) : positions à lire",
     "loads": "Écoutes, hale-bas et pataras : charge, du vert (choqué) au rouge (étarqué)",
-    "isochrones": "Courbes posées sur l'eau : où vous serez dans 5, 10, 15 et 20 min, sur votre route et sur les autres caps. Le bateau avance dedans ; à l'arrêt, elles ne bougent pas.",
-    "yields": "Navire violet : risque de collision, c'est à lui de s'écarter (flèche : sa manœuvre attendue)"
+    "isochrones": "Polaires autour du bateau : où chaque cap vous mène en 5, 10, 15 et 20 min, du plus lent (rouge) au plus rapide (vert), hachuré face au vent. À l'échelle de la carte une fois dézoomé.",
+    "yields": "Navire violet : risque de collision, c'est à lui de s'écarter (flèche : sa manœuvre attendue)",
+    "sailFlow": "Couche Vent, filets d'air autour des voiles : ralentis (orange), au vent libre (clair), accélérés (vert) ; derrière, l'air freiné et brassé par les voiles. Calculé, non mesuré"
   },
   "replay": {
     "title": "Rejeu",
@@ -894,7 +897,13 @@
     "forecast": "Prévision",
     "slack": "Étale",
     "calm": "Calme",
-    "now": "Maintenant"
+    "now": "Maintenant",
+    "sails": "Voiles",
+    "fullMain": "GV haute",
+    "reefs": "{{n}} ris",
+    "spi": "spi",
+    "staysail": "trinquette",
+    "apparent": "Apparent"
   },
   "manual": {
     "unavailable": "Impossible de charger les manuels.",
@@ -1363,9 +1372,16 @@
     "wind": "Vent",
     "rain": "Pluie",
     "voyages": "Navigations",
-    "noForecast": "Prévision indisponible"
+    "noForecast": "Prévision indisponible : vent mesuré à bord"
   },
   "timeFan": {
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "ideal": "Cap idéal",
+    "toStarboard": "{{deg}}° à tribord",
+    "toPort": "{{deg}}° à bâbord",
+    "onCourse": "vous y êtes",
+    "waypoint": "vers le waypoint",
+    "upwind": "au près",
+    "downwind": "au portant"
   }
 }

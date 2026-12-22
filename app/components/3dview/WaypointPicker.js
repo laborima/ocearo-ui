@@ -16,7 +16,8 @@ const PICK_MATERIAL = new THREE.MeshBasicMaterial({ transparent: true, opacity: 
 /**
  * While the "set destination" mode is on, a tap on the sea creates a Signal K
  * waypoint there and makes it the active destination (course API): the
- * route ribbon and the laylines follow from it.
+ * route ribbon and the laylines follow from it. Where the server cannot store
+ * waypoints, the position itself is the destination.
  *
  * Lives in the boat's group (sea level), in a north-up layer turned by the
  * heading like the AIS and the laylines: east = x / scale, north = -z / scale.
@@ -47,8 +48,15 @@ const WaypointPicker = ({ y = -0.3 }) => {
         busy.current = true;
         try {
             const id = signalKService.generateUUID();
-            await signalKService.saveWaypoint(id, signalKService.createWaypointFeature(lon, lat, name, t('waypointPicker.description')));
-            await signalKService.setDestinationWaypoint(id);
+            try {
+                await signalKService.saveWaypoint(id, signalKService.createWaypointFeature(lon, lat, name, t('waypointPicker.description')));
+                await signalKService.setDestinationWaypoint(id);
+            } catch (error) {
+                // 404: no plugin stores waypoints on this server (resources
+                // provider off). Steering there needs the position only
+                if (error.status !== 404) throw error;
+                await signalKService.setDestinationPosition(lat, lon);
+            }
             setPlacingWaypoint(false);
             setViewMessage(t('waypointPicker.set', { name, distance: (Math.hypot(east, north) / 1852).toFixed(2) }));
         } catch (error) {

@@ -34,7 +34,7 @@ const washFragment = `
         vec2 e = smoothstep(vec2(0.0), vec2(0.12), vUv) * smoothstep(vec2(0.0), vec2(0.12), 1.0 - vUv);
         float edge = e.x * e.y * vFacing;
         vec3 c = texture2D(uMap, vec2(clamp(f.r / ${WIND_TOP.toFixed(1)}, 0.0, 1.0), 0.5)).rgb;
-        float a = uWind * mix(0.12, 0.42, smoothstep(2.0, 16.0, f.r));
+        float a = uWind * mix(0.2, 0.46, smoothstep(2.0, 14.0, f.r));
         // Rain in cells rather than in squares of the forecast grid
         float n = texture2D(uNoise, vUv * 5.0 + vec2(uTime * 0.002, 0.0)).r * 0.6 + texture2D(uNoise, vUv * 17.0 - vec2(0.0, uTime * 0.004)).r * 0.4;
         float mm = f.g * mix(0.6, 1.5, smoothstep(0.2, 0.75, n));
@@ -72,7 +72,7 @@ const lineFragment = `
         float x = fract(vT - uTime * (0.12 + vSpeed * 0.035) + vPhase);
         float run = smoothstep(0.25, 0.92, x) * (1.0 - smoothstep(0.95, 1.0, x));
         float ends = smoothstep(0.0, 0.2, vT) * (1.0 - smoothstep(0.8, 1.0, vT));
-        float a = mix(1.0, (0.12 + 0.88 * run) * ends * smoothstep(0.5, 4.0, vSpeed), uPulse);
+        float a = mix(1.0, (0.22 + 0.78 * run) * ends * smoothstep(0.5, 4.0, vSpeed), uPulse);
         a *= (1.0 - smoothstep(0.55, 1.0, abs(vSide))) * vFacing * uOpacity;
         gl_FragColor = vec4(uColor, a);
         #include <colorspace_fragment>
@@ -148,7 +148,7 @@ export default class GlobeWeather {
             uniforms: uniforms({ uColor: { value: new THREE.Color(color) }, uPixel: { value: new THREE.Vector2() }, uWidth: { value: width }, uPulse: { value: pulse } }),
             vertexShader: lineVertex, fragmentShader: lineFragment, ...overlay,
         }));
-        this.threads = ribbons(night ? '#ffb09c' : '#ffffff', 1.5, 1);
+        this.threads = ribbons(night ? '#ffb09c' : '#ffffff', 2.2, 1);
         this.voyages = ribbons(night ? '#ff8a5c' : '#ffb43c', 2.6, 0);
         this.parts = [this.wash, this.threads, this.voyages];
         this.parts.forEach((m, i) => {
@@ -219,7 +219,7 @@ export default class GlobeWeather {
     buildThreads(focus, range) {
         const { field } = this;
         const half = Math.min(range * 1.15, field.spanLat * 0.5 * 111000);
-        const [nx, ny] = this.pi ? [14, 10] : [26, 18];
+        const [nx, ny] = this.pi ? [12, 8] : [18, 12];
         const lines = [];
         for (let j = 0; j < ny; j++) {
             for (let i = 0; i < nx; i++) {
@@ -264,7 +264,7 @@ export default class GlobeWeather {
             this.fresh = 0;
         }
         this.fresh = Math.min(1, (this.fresh ?? 0) + delta * 3);
-        const strength = [this.field ? Math.max(s.wind, s.rain) : 0, this.field ? s.wind * this.fresh * 0.6 * (1 - logStep(range, 2500000, 6000000)) : 0, s.voyages];
+        const strength = [this.field ? Math.max(s.wind, s.rain) : 0, this.field ? s.wind * this.fresh * 0.75 * (1 - logStep(range, 2500000, 6000000)) : 0, s.voyages];
         this.parts.forEach((m, i) => {
             const { origin } = m.userData;
             m.visible = Boolean(origin) && strength[i] * opacity > 0.01;

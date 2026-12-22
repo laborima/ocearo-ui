@@ -17,7 +17,7 @@ import FlowMarkers from './FlowMarkers';
 import { markerLattice, sameMarkers, onScreenTest } from './markerLattice';
 import useTheme from '../../theme/useTheme';
 
-const PATHS = ['navigation.position', 'environment.wind.speedTrue', 'environment.wind.directionTrue'];
+const PATHS = ['navigation.position', 'environment.wind.speedTrue', 'environment.wind.directionTrue', 'environment.wind.angleApparent'];
 const TEX = 128;
 const PARTICLES = 1100;
 // Each streak is a short streamline: its head plus TRAIL points traced back
@@ -62,19 +62,14 @@ const windyTexture = () => {
     return t;
 };
 
-// The air as a mass: sheets of flow one above the other, the higher the
-// faster, sliding over each other as the view moves. Heights in metres; none
-// at the height of the cockpit camera, which would see it edge-on
+// Low down, the wind is read on the water: cat's-paws, and threads only once
+// seen from high up. Aloft, a sheet of air in the sky. Nothing in between: seen
+// from the cockpit it would be drawn over the sea too. Heights in metres
 const AIR_SHEETS = [
-    { z: 0, opacity: 1.3, rate: 1, thread: 3.2, mass: 0.17 },
-    { z: 3, opacity: 0.95, rate: 1.15, thread: 4.5, mass: 0.04 },
-    { z: 7, opacity: 0.7, rate: 1.3, thread: 6, mass: 0.03 },
-    { z: 26, opacity: 0.22, rate: 1.6, thread: 12, mass: 0.02 },
+    { z: 0, opacity: 1.3, rate: 1, thread: 3.2, mass: 0.17, paws: true },
+    { z: 26, opacity: 0.3, rate: 1.6, thread: 12, mass: 0.02 },
 ];
-const AIR_SHEETS_PI = [
-    { z: 0, opacity: 1.4, rate: 1, thread: 3.6, mass: 0.15 },
-    { z: 7, opacity: 0.8, rate: 1.3, thread: 6, mass: 0.04 },
-];
+const AIR_SHEETS_PI = [{ z: 0, opacity: 1.4, rate: 1, thread: 3.6, mass: 0.15, paws: true }, AIR_SHEETS[1]];
 // Arrows with the speed only once the view is this high (m): around the boat
 // the HUD has the wind, and the air shows where it goes
 const MARKERS_FROM = 150;
@@ -116,6 +111,7 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
     const roundedKey = Number.isFinite(lat) ? `${lat.toFixed(1)},${lon.toFixed(1)}` : null;
     const tws = v['environment.wind.speedTrue'];
     const twd = v['environment.wind.directionTrue'];
+    const awa = v['environment.wind.angleApparent'];
 
     // Forecast grid around the boat; the boat's own wind when offline
     useEffect(() => {
@@ -186,11 +182,10 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
     useEffect(() => {
         if (!field || !Number.isFinite(lat)) return undefined;
         const at = offsetM(field.origin, { latitude: lat, longitude: lon });
-        const values = Array.from({ length: field.hours }, (_, h) => {
-            const w = sampleWind(field, at.east, at.north, h);
-            return Math.hypot(w.u, w.v);
-        });
-        setSeries('wind', { start: field.start, values, top: Math.max(...values) });
+        const winds = Array.from({ length: field.hours }, (_, h) => sampleWind(field, at.east, at.north, h));
+        const values = winds.map((w) => Math.hypot(w.u, w.v));
+        // Where it comes from: the sails follow it too
+        setSeries('wind', { start: field.start, values, from: winds.map((w) => Math.atan2(-w.u, -w.v)), top: Math.max(...values) });
         return () => setSeries('wind', null);
     }, [field, Math.round(lat * 100), Math.round(lon * 100)]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -335,7 +330,8 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
                 {volume ? (
                     <FlowVeil fieldTexture={fieldTexture} map={airMap} half={HALF_EXTENT_M} range={FIELD_RANGE} maxSpeed={WIND_MAP_TOP}
                         sample={windHere} step={ownStep} sheets={airSheets} scale={scale} light={LIGHT[themeId] ?? LIGHT.dark}
-                        tint={themeId === 'day' ? 0.25 : 0.4} lee opacity={(Number(configService.get('windOpacity')) || 0.7) / 0.7} />
+                        tint={themeId === 'day' ? 0.25 : 0.4} lee wake={Number.isFinite(awa) ? heading + awa + Math.PI : null}
+                        opacity={(Number(configService.get('windOpacity')) || 0.7) / 0.7} />
                 ) : <primitive object={particles.object} />}
                 <FlowMarkers items={markers} width={MARKER_WIDTH} screen={1} format={(kn) => String(Math.round(kn))} slackLabel="calm" maxLabels={6} />
             </group>

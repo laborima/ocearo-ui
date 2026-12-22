@@ -353,6 +353,7 @@ const SOUNDING_CELL = [96, 40];
 const soundingVertex = `
     attribute vec3 aCenter;
     attribute vec2 aCell;
+    attribute vec2 aRank;    // spacing of its lattice (scene units), 1 where it is too shallow
     uniform vec2 uAtlas;
     uniform float uSize;
     uniform float uClear;   // clip space x of the values' right edge
@@ -369,6 +370,10 @@ const soundingVertex = `
         // horizon: they fade with the angle they are seen at
         float grazing = (cameraPosition.y - (modelMatrix * vec4(aCenter, 1.0)).y) / d;
         vFade = (1.0 - smoothstep(1100.0, 1700.0, length(aCenter.xz))) * smoothstep(25.0, 60.0, d) * smoothstep(0.05, 0.11, grazing);
+        // Far fewer than the screen could hold: a hint of the depth, the
+        // isobaths say the rest
+        vFade *= smoothstep(0.15, 0.22, aRank.x / d * mix(0.5, 1.0, clamp(grazing * 1.4, 0.0, 1.0)));
+        vFade *= mix(0.6, 1.0, aRank.y);
         gl_Position = projectionMatrix * mv;
         // None under the column of values, at the left of the view
         vec4 at = projectionMatrix * modelViewMatrix * vec4(aCenter, 1.0);
@@ -410,27 +415,30 @@ const Soundings = ({ items, palette }) => {
         geo.setAttribute('position', quad.attributes.position);
         const centers = new Float32Array(items.length * 3);
         const cells = new Float32Array(items.length * 2);
+        const ranks = new Float32Array(items.length * 2);
         items.forEach((it, k) => {
             const cx = (k % cols) * cw;
             const cy = Math.floor(k / cols) * ch;
             ctx.font = `${it.danger ? 700 : 600} 28px Inter, Roboto, Arial, sans-serif`;
-            ctx.lineWidth = 7;
+            ctx.lineWidth = it.danger ? 7 : 4;
             ctx.strokeStyle = palette.halo;
             ctx.strokeText(it.text, cx + cw / 2, cy + ch / 2 + 1);
             ctx.fillStyle = it.danger ? palette.danger : palette.text;
             ctx.fillText(it.text, cx + cw / 2, cy + ch / 2 + 1);
             centers.set(it.position, k * 3);
             cells.set([k % cols, Math.floor(k / cols)], k * 2);
+            ranks.set([it.spacing, it.danger ? 1 : 0], k * 2);
         });
         geo.setAttribute('aCenter', new THREE.InstancedBufferAttribute(centers, 3));
         geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
+        geo.setAttribute('aRank', new THREE.InstancedBufferAttribute(ranks, 2));
         geo.instanceCount = items.length;
         const texture = new THREE.CanvasTexture(canvas);
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.flipY = false;
         texture.anisotropy = 4;
         const mat = new THREE.ShaderMaterial({
-            uniforms: { uMap: { value: texture }, uAtlas: { value: new THREE.Vector2(cols, rows) }, uSize: { value: 0.03 }, uClear: { value: -2 } },
+            uniforms: { uMap: { value: texture }, uAtlas: { value: new THREE.Vector2(cols, rows) }, uSize: { value: 0.025 }, uClear: { value: -2 } },
             vertexShader: soundingVertex,
             fragmentShader: soundingFragment,
             transparent: true,
@@ -653,13 +661,14 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
         // Soundings on a ground-anchored lattice, in the mesh's frame
         // (x east, y north, z up before the group's rotation)
         const items = [];
-        soundingSpots(ref.east, ref.north).forEach(({ east, north }) => {
+        soundingSpots(ref.east, ref.north).forEach(({ east, north, step }) => {
             const s = sample(lat + north / mPerDegLat, lon + east / mPerDegLon);
             if (!s || s.h >= -0.1) return;
             const d = -s.h;
             items.push({
                 text: formatDepth(d),
                 danger: d < draft + SAFETY_MARGIN,
+                spacing: step * scale,
                 // Group frame (y up, north towards -z), just above the bottom
                 position: [east * scale, s.h * exaggeration * scale + 2, -north * scale],
             });
@@ -760,7 +769,8 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
         );
     }
     // The sounder line goes to the measured bottom; when the chart (at this
-    // water level) disagrees, its bottom gets a second ring and both depths show
+    // water level) disagrees, the label gives both depths. No ring at the
+    // chart's bottom: cut by the relief, it looked like a loading spinner
     const here = sample?.(lat, lon);
     const chartDepth = here ? -here.h : null;
     const bottom = here && here.h < 0 ? here.h * built.exaggeration * scale : null;
@@ -789,12 +799,6 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
                         <ringGeometry args={[1.2, 1.8, 32]} />
                         <meshBasicMaterial color={palette.line} transparent opacity={0.8} side={THREE.DoubleSide} />
                     </mesh>
-                    {showGap && bottom !== null && (
-                        <mesh position={[0, bottom, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                            <ringGeometry args={[1.0, 1.4, 32]} />
-                            <meshBasicMaterial color={palette.danger} transparent opacity={0.8} side={THREE.DoubleSide} />
-                        </mesh>
-                    )}
                     {Number.isFinite(depthLabel) && (
                         <Html position={[0, sounderBottom, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
                             <SounderLabel>
