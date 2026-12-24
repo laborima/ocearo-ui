@@ -193,7 +193,16 @@
     "seamarksOverpass": "Von OpenSeaMap laden",
     "seamarksOverpassHint": "Tonnen und Baken über Overpass, offline gespeichert. Aus: nur AIS-Seezeichen.",
     "enabled": "Ein",
-    "disabled": "Aus"
+    "disabled": "Aus",
+    "alarmSound": "Alarmton",
+    "keepScreenOn": "Bildschirm anlassen",
+    "needsHttps": "Erfordert HTTPS",
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "signedInAs": "Angemeldet als {{name}}",
+    "signInRefused": "Falscher Benutzername oder falsches Passwort",
+    "signInFailed": "Server antwortet nicht",
+    "sessionOver": "Sitzung abgelaufen: neu anmelden"
   },
   "dashboard": {
     "environment": "Umgebung",
@@ -986,5 +995,29 @@
     "waypoint": "zum Wegpunkt",
     "upwind": "am Wind",
     "downwind": "vor dem Wind"
+  },
+  "distress": {
+    "title": "Notsender",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "Test",
+    "positionAge": "Alter der Position",
+    "noPosition": "Noch keine Position",
+    "navigateTo": "Zum Sender",
+    "silence": "Stumm",
+    "tapForSound": "Für Ton antippen",
+    "collision": "Kollisionsgefahr"
+  },
+  "anchor": {
+    "title": "Ankerposition",
+    "rode": "Kette draußen",
+    "depth": "Tiefe",
+    "bearing": "Peilung",
+    "auto": "Auto",
+    "preview": "Vorschau",
+    "apply": "Anker versetzen",
+    "undo": "Rückgängig",
+    "noBearing": "Kurs unbekannt: Peilung eingeben"
   }
 }

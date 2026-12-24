@@ -193,7 +193,16 @@
     "seamarksOverpass": "Download from OpenSeaMap",
     "seamarksOverpassHint": "Buoys and beacons through Overpass, kept for offline use. Off: AIS marks only.",
     "enabled": "Enabled",
-    "disabled": "Disabled"
+    "disabled": "Disabled",
+    "alarmSound": "Alarm sound",
+    "keepScreenOn": "Keep screen on",
+    "needsHttps": "Needs HTTPS",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {{name}}",
+    "signInRefused": "Wrong user name or password",
+    "signInFailed": "The server does not answer",
+    "sessionOver": "Session expired: sign in again"
   },
   "dashboard": {
     "environment": "Environment",
@@ -1390,5 +1399,29 @@
     "waypoint": "to the waypoint",
     "upwind": "upwind",
     "downwind": "downwind"
+  },
+  "distress": {
+    "title": "Distress beacon",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "position age",
+    "noPosition": "No position yet",
+    "navigateTo": "Go to beacon",
+    "silence": "Silence",
+    "tapForSound": "Tap for sound",
+    "collision": "Collision risk"
+  },
+  "anchor": {
+    "title": "Anchor position",
+    "rode": "Rode out",
+    "depth": "Depth",
+    "bearing": "Bearing",
+    "auto": "Auto",
+    "preview": "Preview",
+    "apply": "Move anchor",
+    "undo": "Undo",
+    "noBearing": "Heading unknown: enter a bearing"
   }
 }

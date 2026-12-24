@@ -193,7 +193,16 @@
     "seamarksOverpass": "Λήψη από το OpenSeaMap",
     "seamarksOverpassHint": "Σημαντήρες και φάροι μέσω Overpass, αποθηκευμένοι για χρήση εκτός σύνδεσης. Ανενεργό: μόνο σημάνσεις AIS.",
     "enabled": "Ενεργό",
-    "disabled": "Ανενεργό"
+    "disabled": "Ανενεργό",
+    "alarmSound": "Ήχος συναγερμού",
+    "keepScreenOn": "Οθόνη πάντα ανοιχτή",
+    "needsHttps": "Απαιτεί HTTPS",
+    "signIn": "Σύνδεση",
+    "signOut": "Αποσύνδεση",
+    "signedInAs": "Συνδεδεμένος ως {{name}}",
+    "signInRefused": "Λάθος όνομα χρήστη ή κωδικός",
+    "signInFailed": "Ο διακομιστής δεν απαντά",
+    "sessionOver": "Η συνεδρία έληξε: συνδεθείτε ξανά"
   },
   "dashboard": {
     "environment": "Περιβάλλον",
@@ -986,5 +995,29 @@
     "waypoint": "προς το waypoint",
     "upwind": "όρτσα",
     "downwind": "πρίμα"
+  },
+  "distress": {
+    "title": "Πομπός κινδύνου",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "δοκιμή",
+    "positionAge": "ηλικία θέσης",
+    "noPosition": "Χωρίς θέση ακόμη",
+    "navigateTo": "Προς τον πομπό",
+    "silence": "Σίγαση",
+    "tapForSound": "Πατήστε για ήχο",
+    "collision": "Κίνδυνος σύγκρουσης"
+  },
+  "anchor": {
+    "title": "Θέση άγκυρας",
+    "rode": "Καδένα έξω",
+    "depth": "Βάθος",
+    "bearing": "Διόπτευση",
+    "auto": "Αυτόματα",
+    "preview": "Προεπισκόπηση",
+    "apply": "Μετακίνηση",
+    "undo": "Αναίρεση",
+    "noBearing": "Άγνωστη πορεία: δώστε διόπτευση"
   }
 }

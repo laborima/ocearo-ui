@@ -193,7 +193,16 @@
     "seamarksOverpass": "Télécharger depuis OpenSeaMap",
     "seamarksOverpassHint": "Bouées et balises via Overpass, gardées pour le hors-ligne. Désactivé : balises AIS seulement.",
     "enabled": "Activé",
-    "disabled": "Désactivé"
+    "disabled": "Désactivé",
+    "alarmSound": "Son des alarmes",
+    "keepScreenOn": "Garder l'écran allumé",
+    "needsHttps": "Nécessite HTTPS",
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "signedInAs": "Connecté : {{name}}",
+    "signInRefused": "Nom d'utilisateur ou mot de passe incorrect",
+    "signInFailed": "Le serveur ne répond pas",
+    "sessionOver": "Session expirée : reconnectez-vous"
   },
   "dashboard": {
     "environment": "Environnement",
@@ -1390,5 +1399,29 @@
     "waypoint": "vers le waypoint",
     "upwind": "au près",
     "downwind": "au portant"
+  },
+  "distress": {
+    "title": "Balise de détresse",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "âge de la position",
+    "noPosition": "Pas encore de position",
+    "navigateTo": "Aller à la balise",
+    "silence": "Couper le son",
+    "tapForSound": "Touchez pour le son",
+    "collision": "Risque de collision"
+  },
+  "anchor": {
+    "title": "Position de l'ancre",
+    "rode": "Mouillage filé",
+    "depth": "Profondeur",
+    "bearing": "Relèvement",
+    "auto": "Auto",
+    "preview": "Aperçu",
+    "apply": "Déplacer l'ancre",
+    "undo": "Annuler",
+    "noBearing": "Cap inconnu : indiquez un relèvement"
   }
 }

@@ -193,7 +193,16 @@
     "seamarksOverpass": "Lataa OpenSeaMapista",
     "seamarksOverpassHint": "Poijut ja viitat Overpassin kautta, tallennetaan offline-käyttöön. Pois: vain AIS-merkit.",
     "enabled": "Päällä",
-    "disabled": "Pois"
+    "disabled": "Pois",
+    "alarmSound": "Hälytysääni",
+    "keepScreenOn": "Pidä näyttö päällä",
+    "needsHttps": "Vaatii HTTPS:n",
+    "signIn": "Kirjaudu sisään",
+    "signOut": "Kirjaudu ulos",
+    "signedInAs": "Kirjautunut: {{name}}",
+    "signInRefused": "Väärä käyttäjätunnus tai salasana",
+    "signInFailed": "Palvelin ei vastaa",
+    "sessionOver": "Istunto päättyi: kirjaudu uudelleen"
   },
   "dashboard": {
     "environment": "Ympäristö",
@@ -986,5 +995,29 @@
     "waypoint": "reittipisteelle",
     "upwind": "vastatuuleen",
     "downwind": "myötätuuleen"
+  },
+  "distress": {
+    "title": "Hätälähetin",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "testi",
+    "positionAge": "sijainnin ikä",
+    "noPosition": "Ei sijaintia vielä",
+    "navigateTo": "Mene lähettimelle",
+    "silence": "Hiljennä",
+    "tapForSound": "Napauta kuullaksesi",
+    "collision": "Törmäysvaara"
+  },
+  "anchor": {
+    "title": "Ankkurin sijainti",
+    "rode": "Köyttä ulkona",
+    "depth": "Syvyys",
+    "bearing": "Suuntima",
+    "auto": "Auto",
+    "preview": "Esikatsele",
+    "apply": "Siirrä ankkuri",
+    "undo": "Kumoa",
+    "noBearing": "Keulasuunta tuntematon: anna suuntima"
   }
 }

@@ -23,7 +23,7 @@ const BottomNavigation = dynamic(() => import('./components/BottomNavigation'));
 
 const AppMenu = dynamic(() => import('./components/AppMenu'));
 
-const MobAlert = dynamic(() => import('./components/mob/MobAlert'));
+const AlertStack = dynamic(() => import('./components/alarms/AlertStack'));
 
 // Keep ThreeDMainView import dynamic with custom loading component
 const ThreeDMainView = dynamic(() => import('./components/3dview/ThreeDMainView'), {
@@ -305,7 +305,7 @@ export default function Home() {
                             />
                         </div>
 
-                        <MobAlert />
+                        <AlertStack />
 
                         {showAppMenu && (
                             <AppMenu

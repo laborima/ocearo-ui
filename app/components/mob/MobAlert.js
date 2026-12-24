@@ -14,7 +14,7 @@ import { useMobDriftRecorder } from './driftStore';
 const SHORT_RANGE_M = 200;
 const CONFIRM_MS = 5000;
 
-const formatElapsed = (ms) => {
+export const formatElapsed = (ms) => {
   if (!Number.isFinite(ms) || ms < 0) return '--:--';
   const total = Math.floor(ms / 1000);
   const h = Math.floor(total / 3600);
@@ -23,12 +23,12 @@ const formatElapsed = (ms) => {
   return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
 };
 
-const formatDistance = (metres) => {
+export const formatDistance = (metres) => {
   if (metres < SHORT_RANGE_M) return `${Math.round(metres)} m`;
   return `${convertDistanceUnit(metres)} ${getDistanceUnitLabel()}`;
 };
 
-const actionClass = 'px-3 py-2 rounded-lg font-bold uppercase tracking-wider text-label border-2 border-white/80 disabled:opacity-40 transition-colors';
+export const actionClass = 'px-3 py-2 rounded-lg font-bold uppercase tracking-wider text-label border-2 border-white/80 disabled:opacity-40 transition-colors';
 
 const MobEntry = ({ mob, now, ownPosition, heading, canNavigate }) => {
   const { t } = useTranslation();
@@ -142,7 +142,7 @@ const MobBanner = ({ mobs, canNavigate }) => {
   return (
     <div
       role="alert"
-      className="absolute top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-40 w-[min(32rem,calc(100%-2rem))] max-h-[70%] overflow-y-auto bg-oRed text-white rounded-2xl shadow-2xl border-2 border-white/60 p-4 flex flex-col gap-4 divide-y divide-white/30"
+      className="bg-oRed text-white rounded-2xl shadow-2xl border-2 border-white/60 p-4 flex flex-col gap-4 divide-y divide-white/30"
     >
       {mobs.map((mob) => (
         <div key={mob.path} className="pt-4 first:pt-0">

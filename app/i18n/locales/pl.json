@@ -193,7 +193,16 @@
     "seamarksOverpass": "Pobieraj z OpenSeaMap",
     "seamarksOverpassHint": "Pławy i stawy przez Overpass, zapisane do użytku offline. Wyłączone: tylko znaki AIS.",
     "enabled": "Włączone",
-    "disabled": "Wyłączone"
+    "disabled": "Wyłączone",
+    "alarmSound": "Dźwięk alarmów",
+    "keepScreenOn": "Nie wygaszaj ekranu",
+    "needsHttps": "Wymaga HTTPS",
+    "signIn": "Zaloguj",
+    "signOut": "Wyloguj",
+    "signedInAs": "Zalogowano jako {{name}}",
+    "signInRefused": "Błędna nazwa użytkownika lub hasło",
+    "signInFailed": "Serwer nie odpowiada",
+    "sessionOver": "Sesja wygasła: zaloguj się ponownie"
   },
   "dashboard": {
     "environment": "Środowisko",
@@ -986,5 +995,29 @@
     "waypoint": "do waypointu",
     "upwind": "na wiatr",
     "downwind": "z wiatrem"
+  },
+  "distress": {
+    "title": "Nadajnik ratunkowy",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "wiek pozycji",
+    "noPosition": "Brak pozycji",
+    "navigateTo": "Płyń do nadajnika",
+    "silence": "Wycisz",
+    "tapForSound": "Dotknij, aby włączyć dźwięk",
+    "collision": "Ryzyko kolizji"
+  },
+  "anchor": {
+    "title": "Pozycja kotwicy",
+    "rode": "Wydany łańcuch",
+    "depth": "Głębokość",
+    "bearing": "Namiar",
+    "auto": "Auto",
+    "preview": "Podgląd",
+    "apply": "Przesuń kotwicę",
+    "undo": "Cofnij",
+    "noBearing": "Kurs nieznany: podaj namiar"
   }
 }

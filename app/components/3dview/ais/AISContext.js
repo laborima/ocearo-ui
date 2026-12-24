@@ -4,6 +4,7 @@ import signalKService from '../../services/SignalKService';
 import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPath } from '../../hooks/useSignalK';
 import { createReportClock, isSilent } from './reportTime';
+import { isDistressBeacon } from '../../utils/Colregs';
 import { closestApproach, collisionRisk, getCollisionThresholds } from '../../utils/Collision';
 
 const AISContext = createContext(null);
@@ -57,7 +58,7 @@ const ATON_SUBSCRIPTION = ['navigation.position', 'atonType', 'name', 'virtual',
 
 // Identity of the 3D boat list: membership plus what picks/scales the model.
 // Positions are deliberately excluded — they are read per frame.
-const renderSignature = (list) => list.map(t => `${t.mmsi}|${t.shipType}|${t.length}|${t.beam}`).join(',');
+const renderSignature = (list) => list.map(t => `${t.mmsi}|${t.shipType}|${t.length}|${t.beam}|${isDistressBeacon(t)}`).join(',');
 
 const getPath = (source, path) => path.split('.').reduce((acc, part) => acc?.[part], source);
 

@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import configService from './ConfigService';
 import { THEME_MODES } from '../theme/themes';
+import { canKeepScreenOn } from '../alarms/useWakeLock';
 import { RENDER_QUALITIES } from '../utils/RenderProfile';
 import { useOcearoContext } from '../context/OcearoContext';
 import { SUPPORTED_LANGUAGES } from '../../i18n/i18n';
@@ -513,6 +514,41 @@ const ConfigPage = ({ onSave }) => {
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="p-4 rounded-xl bg-hud-bg tesla-hover border border-hud">
+                                    <label className="flex items-center justify-between cursor-pointer">
+                                        <div className="space-y-1">
+                                            <span className="text-label font-bold uppercase tracking-widest text-hud-secondary">{t('settings.alarmSound')}</span>
+                                            <p className="text-caption text-hud-muted font-medium uppercase tracking-wider">
+                                                {config.alarmSound ? t('settings.enabled') : t('settings.disabled')}
+                                            </p>
+                                        </div>
+                                        <input
+                                            type="checkbox"
+                                            className="sr-only peer"
+                                            checked={config.alarmSound || false}
+                                            onChange={(e) => updateConfig({ alarmSound: e.target.checked })}
+                                        />
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                    </label>
+                                </div>
+                                <div className="p-4 rounded-xl bg-hud-bg tesla-hover border border-hud">
+                                    <label className="flex items-center justify-between cursor-pointer">
+                                        <div className="space-y-1">
+                                            <span className="text-label font-bold uppercase tracking-widest text-hud-secondary">{t('settings.keepScreenOn')}</span>
+                                            <p className="text-caption text-hud-muted font-medium uppercase tracking-wider">
+                                                {!canKeepScreenOn() ? t('settings.needsHttps') : config.keepScreenOn ? t('settings.enabled') : t('settings.disabled')}
+                                            </p>
+                                        </div>
+                                        <input
+                                            type="checkbox"
+                                            className="sr-only peer"
+                                            checked={config.keepScreenOn || false}
+                                            disabled={!canKeepScreenOn()}
+                                            onChange={(e) => updateConfig({ keepScreenOn: e.target.checked })}
+                                        />
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                    </label>
+                                </div>
                                 <div className="p-4 rounded-xl bg-hud-bg tesla-hover border border-hud">
                                     <label className="flex items-center justify-between cursor-pointer">
                                         <div className="space-y-1">

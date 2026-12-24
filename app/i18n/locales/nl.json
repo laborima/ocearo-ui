@@ -193,7 +193,16 @@
     "seamarksOverpass": "Downloaden van OpenSeaMap",
     "seamarksOverpassHint": "Boeien en bakens via Overpass, bewaard voor offline gebruik. Uit: alleen AIS-markeringen.",
     "enabled": "Aan",
-    "disabled": "Uit"
+    "disabled": "Uit",
+    "alarmSound": "Alarmgeluid",
+    "keepScreenOn": "Scherm aan houden",
+    "needsHttps": "Vereist HTTPS",
+    "signIn": "Aanmelden",
+    "signOut": "Afmelden",
+    "signedInAs": "Aangemeld als {{name}}",
+    "signInRefused": "Verkeerde gebruikersnaam of wachtwoord",
+    "signInFailed": "De server antwoordt niet",
+    "sessionOver": "Sessie verlopen: meld opnieuw aan"
   },
   "dashboard": {
     "environment": "Omgeving",
@@ -986,5 +995,29 @@
     "waypoint": "naar het waypoint",
     "upwind": "aan de wind",
     "downwind": "voor de wind"
+  },
+  "distress": {
+    "title": "Noodbaken",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "leeftijd positie",
+    "noPosition": "Nog geen positie",
+    "navigateTo": "Naar het baken",
+    "silence": "Stil",
+    "tapForSound": "Tik voor geluid",
+    "collision": "Aanvaringsgevaar"
+  },
+  "anchor": {
+    "title": "Ankerpositie",
+    "rode": "Ketting uit",
+    "depth": "Diepte",
+    "bearing": "Peiling",
+    "auto": "Auto",
+    "preview": "Voorbeeld",
+    "apply": "Anker verplaatsen",
+    "undo": "Ongedaan maken",
+    "noBearing": "Koers onbekend: geef een peiling"
   }
 }

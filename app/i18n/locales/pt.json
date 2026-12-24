@@ -193,7 +193,16 @@
     "seamarksOverpass": "Descarregar do OpenSeaMap",
     "seamarksOverpassHint": "Boias e balizas via Overpass, guardadas para uso offline. Desligado: só marcas AIS.",
     "enabled": "Ligado",
-    "disabled": "Desligado"
+    "disabled": "Desligado",
+    "alarmSound": "Som dos alarmes",
+    "keepScreenOn": "Manter o ecrã ligado",
+    "needsHttps": "Requer HTTPS",
+    "signIn": "Iniciar sessão",
+    "signOut": "Terminar sessão",
+    "signedInAs": "Sessão de {{name}}",
+    "signInRefused": "Utilizador ou palavra-passe incorretos",
+    "signInFailed": "O servidor não responde",
+    "sessionOver": "Sessão expirada: inicie sessão novamente"
   },
   "dashboard": {
     "environment": "Ambiente",
@@ -986,5 +995,29 @@
     "waypoint": "para o waypoint",
     "upwind": "à bolina",
     "downwind": "à popa"
+  },
+  "distress": {
+    "title": "Baliza de socorro",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "teste",
+    "positionAge": "idade da posição",
+    "noPosition": "Ainda sem posição",
+    "navigateTo": "Ir à baliza",
+    "silence": "Silenciar",
+    "tapForSound": "Toque para ouvir",
+    "collision": "Risco de colisão"
+  },
+  "anchor": {
+    "title": "Posição da âncora",
+    "rode": "Amarra largada",
+    "depth": "Profundidade",
+    "bearing": "Marcação",
+    "auto": "Auto",
+    "preview": "Pré-visualizar",
+    "apply": "Mover a âncora",
+    "undo": "Desfazer",
+    "noBearing": "Rumo desconhecido: indique a marcação"
   }
 }

@@ -193,7 +193,16 @@
     "seamarksOverpass": "Hämta från OpenSeaMap",
     "seamarksOverpassHint": "Bojar och prickar via Overpass, sparade för offlineanvändning. Av: endast AIS-märken.",
     "enabled": "På",
-    "disabled": "Av"
+    "disabled": "Av",
+    "alarmSound": "Larmljud",
+    "keepScreenOn": "Håll skärmen tänd",
+    "needsHttps": "Kräver HTTPS",
+    "signIn": "Logga in",
+    "signOut": "Logga ut",
+    "signedInAs": "Inloggad som {{name}}",
+    "signInRefused": "Fel användarnamn eller lösenord",
+    "signInFailed": "Servern svarar inte",
+    "sessionOver": "Sessionen har gått ut: logga in igen"
   },
   "dashboard": {
     "environment": "Miljö",
@@ -986,5 +995,29 @@
     "waypoint": "mot waypointen",
     "upwind": "på kryss",
     "downwind": "på läns"
+  },
+  "distress": {
+    "title": "Nödsändare",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "positionens ålder",
+    "noPosition": "Ingen position ännu",
+    "navigateTo": "Gå till sändaren",
+    "silence": "Tysta",
+    "tapForSound": "Tryck för ljud",
+    "collision": "Kollisionsrisk"
+  },
+  "anchor": {
+    "title": "Ankarets position",
+    "rode": "Utlagd kätting",
+    "depth": "Djup",
+    "bearing": "Bäring",
+    "auto": "Auto",
+    "preview": "Förhandsvisa",
+    "apply": "Flytta ankaret",
+    "undo": "Ångra",
+    "noBearing": "Okänd kurs: ange bäring"
   }
 }

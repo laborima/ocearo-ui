@@ -193,7 +193,16 @@
     "seamarksOverpass": "Hent fra OpenSeaMap",
     "seamarksOverpassHint": "Bøjer og sømærker via Overpass, gemt til offline brug. Fra: kun AIS-mærker.",
     "enabled": "Til",
-    "disabled": "Fra"
+    "disabled": "Fra",
+    "alarmSound": "Alarmlyd",
+    "keepScreenOn": "Hold skærmen tændt",
+    "needsHttps": "Kræver HTTPS",
+    "signIn": "Log ind",
+    "signOut": "Log ud",
+    "signedInAs": "Logget ind som {{name}}",
+    "signInRefused": "Forkert brugernavn eller adgangskode",
+    "signInFailed": "Serveren svarer ikke",
+    "sessionOver": "Session udløbet: log ind igen"
   },
   "dashboard": {
     "environment": "Miljø",
@@ -986,5 +995,29 @@
     "waypoint": "mod waypoint",
     "upwind": "på kryds",
     "downwind": "på læns"
+  },
+  "distress": {
+    "title": "Nødsender",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "positionens alder",
+    "noPosition": "Ingen position endnu",
+    "navigateTo": "Gå til senderen",
+    "silence": "Lydløs",
+    "tapForSound": "Tryk for lyd",
+    "collision": "Kollisionsfare"
+  },
+  "anchor": {
+    "title": "Ankerets position",
+    "rode": "Kæde ude",
+    "depth": "Dybde",
+    "bearing": "Pejling",
+    "auto": "Auto",
+    "preview": "Vis",
+    "apply": "Flyt ankeret",
+    "undo": "Fortryd",
+    "noBearing": "Ukendt kurs: angiv pejling"
   }
 }

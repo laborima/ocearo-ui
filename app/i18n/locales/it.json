@@ -193,7 +193,16 @@
     "seamarksOverpass": "Scarica da OpenSeaMap",
     "seamarksOverpassHint": "Boe e mede tramite Overpass, conservate per l'uso offline. Disattivato: solo segnalamenti AIS.",
     "enabled": "Attivo",
-    "disabled": "Disattivo"
+    "disabled": "Disattivo",
+    "alarmSound": "Suono allarmi",
+    "keepScreenOn": "Schermo sempre acceso",
+    "needsHttps": "Richiede HTTPS",
+    "signIn": "Accedi",
+    "signOut": "Esci",
+    "signedInAs": "Connesso come {{name}}",
+    "signInRefused": "Nome utente o password errati",
+    "signInFailed": "Il server non risponde",
+    "sessionOver": "Sessione scaduta: accedi di nuovo"
   },
   "dashboard": {
     "environment": "Ambiente",
@@ -986,5 +995,29 @@
     "waypoint": "verso il waypoint",
     "upwind": "di bolina",
     "downwind": "in poppa"
+  },
+  "distress": {
+    "title": "Radiofaro di soccorso",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "prova",
+    "positionAge": "età posizione",
+    "noPosition": "Ancora nessuna posizione",
+    "navigateTo": "Vai al radiofaro",
+    "silence": "Silenzia",
+    "tapForSound": "Tocca per il suono",
+    "collision": "Rischio di collisione"
+  },
+  "anchor": {
+    "title": "Posizione dell'ancora",
+    "rode": "Calumo filato",
+    "depth": "Profondità",
+    "bearing": "Rilevamento",
+    "auto": "Auto",
+    "preview": "Anteprima",
+    "apply": "Sposta l'ancora",
+    "undo": "Annulla",
+    "noBearing": "Prua sconosciuta: indicare il rilevamento"
   }
 }
