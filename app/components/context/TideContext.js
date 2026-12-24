@@ -212,7 +212,9 @@ export const TideContextProvider = ({ children }) => {
     updateSignalKDataRef.current = updateSignalKData;
 
     // Changes only when the boat enters or leaves the waters of the tables
-    const inLocalWaters = localTidesApply(useSignalKPath('navigation.position'));
+    const position = useSignalKPath('navigation.position');
+    const [inLocalWaters, setInLocalWaters] = useState(false);
+    useEffect(() => { setInLocalWaters((previous) => localTidesApply(position, previous)); }, [position]);
     const localShownRef = useRef(false);
 
     /** Tide from the local tables, taken off the screen away from their port */

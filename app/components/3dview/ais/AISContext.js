@@ -421,8 +421,12 @@ export const AISProvider = ({ children }) => {
             const store = targetsRef.current;
             const now = Date.now();
             const reportOf = (data) => getPath(data, 'navigation.position.timestamp');
-            // Our own position included: the freshest one tells the server's time
-            Object.values(vessels).forEach((data) => reportClock.see(reportOf(data), now));
+            // The freshest report tells the server's time. Not our own position: the
+            // GPS stamps it with satellite time, hours ahead of a Pi without RTC,
+            // and every live target would then pass for an old one
+            for (const [id, data] of Object.entries(vessels)) {
+                if (!isSelf(id)) reportClock.see(reportOf(data), now);
+            }
             for (const [id, data] of Object.entries(vessels)) {
                 if (isSelf(id)) continue;
                 if (isAtonIdentity(id)) {
