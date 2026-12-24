@@ -135,6 +135,13 @@ const OwnBoatCard = ({ onClose }) => {
 
 const stripUrn = (id) => String(id).replace(/^urn:mrn:(imo:mmsi|signalk:uuid):/, '');
 
+/** What kind of vessel to say: at anchor, moored or aground rather than the class the rules put her in */
+const categoryLabel = (target) => {
+    if (isDistressBeacon(target)) return 'infoPanel.category.distress';
+    const still = String(target.navState || '').toLowerCase().match(/anchored|moored|aground/);
+    return still ? `infoPanel.navState.${still[0]}` : `infoPanel.category.${targetCategory(target)}`;
+};
+
 /** An AIS target, live: what the rules of the road expect, range and closest approach */
 const AisVesselCard = ({ mmsi, onClose }) => {
     const { t } = useTranslation();
@@ -167,7 +174,7 @@ const AisVesselCard = ({ mmsi, onClose }) => {
     return (
         <VesselCard onClose={onClose} card={{
             title: name,
-            subtitle: [t(`infoPanel.category.${isDistressBeacon(target) ? 'distress' : targetCategory(target)}`), Number.isFinite(target.length) ? `${Math.round(target.length)} m` : null]
+            subtitle: [t(categoryLabel(target)), Number.isFinite(target.length) ? `${Math.round(target.length)} m` : null]
                 .filter(Boolean).join(' · '),
             status,
             primary: [

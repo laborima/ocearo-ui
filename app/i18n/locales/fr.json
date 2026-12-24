@@ -838,7 +838,7 @@
     "crossingPort": "{{name}} vous voit sur son tribord et doit s'écarter",
     "giveWayTo_sail": "Au moteur : écartez-vous du voilier {{name}}",
     "giveWayTo_fishing": "Écartez-vous de {{name}}, en pêche",
-    "giveWayTo_restricted": "Écartez-vous de {{name}}, à capacité de manœuvre restreinte",
+    "giveWayTo_restricted": "Écartez-vous de {{name}}, qui ne peut pas manœuvrer librement",
     "giveWayTo_power": "Écartez-vous de {{name}}",
     "standOnFrom_power": "{{name}} est à moteur et doit s'écarter de vous",
     "standOnFrom_sail": "{{name}} doit s'écarter de vous",

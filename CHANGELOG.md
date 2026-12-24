@@ -5,6 +5,7 @@ Fixes from the code review by Carlos Fernández Arco (Tunatunes).
 ### Fixed
 
 - **True wind frozen when the wind instrument stops**, when it is computed here: it now goes away with the apparent wind.
+- **Depth and wind missing next to a GPS** when the clock of the server is late (a Pi without RTC): the satellite time of the GPS made every other instrument look out of date. A clock running ahead no longer hides the GPS either.
 - **AIS targets after a reload** keep the age of their last position: the ones heard long ago no longer show as fresh, and a name received since does not keep them on screen. The call sign shows whatever its form.
 - **Rules of the road**: a vessel at anchor, moored or aground is no longer said to have to keep clear of us, and a distress beacon (SART, MOB, EPIRB) gets no right of way. The same categories as ocearo-core.
 - **Autopilot**: a server that does not answer, or refuses the access, is no longer shown as "no provider installed".
