@@ -5,8 +5,13 @@ class ConfigService {
     // Default configuration
     this.defaultConfig = {
       signalkUrl: 'http://localhost:3000',
+      // Signed in to the server: its token, and the server that issued it. The
+      // password is only here in settings saved by older versions, until it has
+      // been exchanged for a token (services/signalkSession.js)
       username: '',
       password: '',
+      authToken: '',
+      authServer: '',
       useAuthentication: false,
       signalKUrlSet: false,
       debugMode: false,

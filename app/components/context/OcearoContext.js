@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useContext, useRef, useCallback, useMemo } from 'react';
 import configService from '../settings/ConfigService';
 import { isReplaying } from '../replay/replayEngine';
+import session from '../services/session';
 import signalKService from '../services/SignalKService';
 import { updateOcearoCoreMode, isOcearoCoreEnabled, handleOcearoCoreError, getOcearoCoreStatus } from '../utils/OcearoCoreUtils';
 import { MathUtils } from 'three';
@@ -612,7 +613,8 @@ export const OcearoContextProvider = ({ children }) => {
             }
             
             try {
-                // Use SignalKService to create client with proper authentication
+                await session.ready();
+                if (!isMounted) return;
                 const client = signalKService.createClient({
                     deltaStreamBehaviour: 'self',
                     sendMeta: 'all'

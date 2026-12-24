@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import configService from '../../settings/ConfigService';
+import session from '../../services/session';
 import signalKService from '../../services/SignalKService';
 import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPath } from '../../hooks/useSignalK';
@@ -469,6 +470,8 @@ export const AISProvider = ({ children }) => {
 
         const connect = async () => {
             try {
+                await session.ready();
+                if (cancelled) return;
                 client = signalKService.createClient({
                     // Only the vessels.* subscription below: without this the
                     // connection would also stream all of our own boat's data

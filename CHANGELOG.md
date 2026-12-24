@@ -1,6 +1,20 @@
 ## [Unreleased]
 
-Fixes from the code review by Carlos Fernández Arco (Tunatunes).
+Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes).
+
+### Added
+
+- **Distress beacons raise the alarm.** A SART, MOB or EPIRB beacon received by AIS shows a banner in every view, a marker of its own on the water and a sound, with distance, bearing and the age of its position. A beacon under test is shown, without the alarm.
+- **Alarm sound on the display itself.** A person overboard and a distress beacon always sound; the alarms of the boat and a collision risk where we must keep clear do so when ocearo-core is not there to speak. Can be silenced, and switched off in the settings. Browsers let a page sound only after a first tap: the banner says so.
+- **Keep the screen on**, in the settings, off by default. Browsers allow it over HTTPS only.
+- **Correct where the anchor is**, from the rode out, the depth and the bearing (the boat's heading, or by hand): the new place is drawn before anything changes, and the move can be undone. Needs the matching version of ocearo-core.
+- **Rule 19** in reduced visibility, when the server publishes it.
+- **"Unknown" vessels**: without a clear type or status, a vessel is no longer taken for a motor boat.
+
+### Changed
+
+- **The Signal K password is no longer stored.** Sign in from the settings: only the token answered by the server is kept, and only that server gets it. A password saved by an older version is exchanged for a token at the first start, then erased.
+- **Person overboard**: the drift is added up over time from the current and wind measured since the fall, instead of the present ones applied to the whole time.
 
 ### Fixed
 
