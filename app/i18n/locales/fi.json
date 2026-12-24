@@ -1015,9 +1015,8 @@
     "depth": "Syvyys",
     "bearing": "Suuntima",
     "auto": "Auto",
-    "preview": "Esikatsele",
     "apply": "Siirrä ankkuri",
-    "undo": "Kumoa",
+    "undo": "Peru siirto",
     "noBearing": "Keulasuunta tuntematon: anna suuntima"
   }
 }

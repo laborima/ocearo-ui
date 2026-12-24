@@ -1419,9 +1419,8 @@
     "depth": "Profondeur",
     "bearing": "Relèvement",
     "auto": "Auto",
-    "preview": "Aperçu",
     "apply": "Déplacer l'ancre",
-    "undo": "Annuler",
+    "undo": "Annuler le déplacement",
     "noBearing": "Cap inconnu : indiquez un relèvement"
   }
 }

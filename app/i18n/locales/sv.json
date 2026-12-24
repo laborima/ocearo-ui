@@ -1015,9 +1015,8 @@
     "depth": "Djup",
     "bearing": "Bäring",
     "auto": "Auto",
-    "preview": "Förhandsvisa",
     "apply": "Flytta ankaret",
-    "undo": "Ångra",
+    "undo": "Ångra flytten",
     "noBearing": "Okänd kurs: ange bäring"
   }
 }

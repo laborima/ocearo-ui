@@ -1015,9 +1015,8 @@
     "depth": "Głębokość",
     "bearing": "Namiar",
     "auto": "Auto",
-    "preview": "Podgląd",
     "apply": "Przesuń kotwicę",
-    "undo": "Cofnij",
+    "undo": "Cofnij przesunięcie",
     "noBearing": "Kurs nieznany: podaj namiar"
   }
 }

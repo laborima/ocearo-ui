@@ -1015,9 +1015,8 @@
     "depth": "Profondità",
     "bearing": "Rilevamento",
     "auto": "Auto",
-    "preview": "Anteprima",
     "apply": "Sposta l'ancora",
-    "undo": "Annulla",
+    "undo": "Annulla spostamento",
     "noBearing": "Prua sconosciuta: indicare il rilevamento"
   }
 }

@@ -1015,9 +1015,8 @@
     "depth": "Tiefe",
     "bearing": "Peilung",
     "auto": "Auto",
-    "preview": "Vorschau",
     "apply": "Anker versetzen",
-    "undo": "Rückgängig",
+    "undo": "Versetzen rückgängig",
     "noBearing": "Kurs unbekannt: Peilung eingeben"
   }
 }

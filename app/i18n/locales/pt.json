@@ -1015,9 +1015,8 @@
     "depth": "Profundidade",
     "bearing": "Marcação",
     "auto": "Auto",
-    "preview": "Pré-visualizar",
     "apply": "Mover a âncora",
-    "undo": "Desfazer",
+    "undo": "Desfazer a mudança",
     "noBearing": "Rumo desconhecido: indique a marcação"
   }
 }

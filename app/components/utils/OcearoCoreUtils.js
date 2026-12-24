@@ -586,15 +586,26 @@ export const anchorSetRadius = async (radiusMetres) => {
  * Reposition anchor using rode length and depth
  * @param {number} rodeLength  metres
  * @param {number} anchorDepth metres
- * @returns {Promise<Object>}
+ * @param {Object} [options]
+ * @param {number|null} [options.bearing] direction of the anchor from the boat,
+ *        degrees true; the boat's heading when not given
+ * @param {boolean} [options.preview] only say where it would go
+ * @returns {Promise<Object>} { anchorPosition, bearing, bearingSource: 'manual'|'auto'|'none', canUndo }
  */
-export const anchorReposition = async (rodeLength, anchorDepth) => {
+export const anchorReposition = async (rodeLength, anchorDepth, { bearing = null, preview = false } = {}) => {
   if (!rodeLength || rodeLength <= 0) throw new Error('rodeLength must be a positive number (metres)');
   if (!anchorDepth || anchorDepth <= 0) throw new Error('anchorDepth must be a positive number (metres)');
   return await makeOcearoCoreApiCall('/navigation/anchor/reposition', {
     method: 'POST',
-    body: JSON.stringify({ rodeLength, anchorDepth })
+    body: JSON.stringify({ rodeLength, anchorDepth, ...(bearing === null ? {} : { bearing }), ...(preview ? { preview } : {}) })
   });
+};
+
+/**
+ * Put the anchor back where it was before the last repositioning
+ */
+export const undoAnchorReposition = async () => {
+  return await makeOcearoCoreApiCall('/navigation/anchor/reposition/undo', { method: 'POST', body: '{}' });
 };
 
 /**
@@ -856,6 +867,7 @@ const OcearoCoreUtils = {
   anchorRaise,
   anchorSetRadius,
   anchorReposition,
+  undoAnchorReposition,
   getAnchorStatus,
   
   // Utility functions

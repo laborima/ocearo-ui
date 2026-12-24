@@ -1015,9 +1015,8 @@
     "depth": "Profundidad",
     "bearing": "Demora",
     "auto": "Auto",
-    "preview": "Vista previa",
     "apply": "Mover el ancla",
-    "undo": "Deshacer",
+    "undo": "Deshacer el cambio",
     "noBearing": "Rumbo desconocido: indique la demora"
   }
 }

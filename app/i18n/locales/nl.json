@@ -1015,9 +1015,8 @@
     "depth": "Diepte",
     "bearing": "Peiling",
     "auto": "Auto",
-    "preview": "Voorbeeld",
     "apply": "Anker verplaatsen",
-    "undo": "Ongedaan maken",
+    "undo": "Verplaatsing ongedaan maken",
     "noBearing": "Koers onbekend: geef een peiling"
   }
 }

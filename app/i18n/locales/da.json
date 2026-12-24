@@ -1015,9 +1015,8 @@
     "depth": "Dybde",
     "bearing": "Pejling",
     "auto": "Auto",
-    "preview": "Vis",
     "apply": "Flyt ankeret",
-    "undo": "Fortryd",
+    "undo": "Fortryd flytning",
     "noBearing": "Ukendt kurs: angiv pejling"
   }
 }

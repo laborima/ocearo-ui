@@ -30,6 +30,7 @@ const InfoPanel = dynamic(() => import('./InfoPanel'));
 const ModeHud = dynamic(() => import('./ModeHud'));
 const AdvicePanel = dynamic(() => import('./AdvicePanel'));
 const ParkingPanel = dynamic(() => import('./parkassist/ParkingPanel'));
+const AnchorPanel = dynamic(() => import('./anchored/AnchorPanel'));
 const ReplayBar = dynamic(() => import('../replay/ReplayBar'));
 const MeteoBar = dynamic(() => import('./meteo/MeteoBar'));
 const GiveWayBanner = dynamic(() => import('./hud/GiveWayBanner'));
@@ -168,6 +169,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false }) => {
             {globe && <GlobeHud />}
             <div className="empty:hidden shrink-0 max-w-full"><ReplayBar /></div>
             {states.parkingMode && <div className={`empty:hidden shrink-0 max-w-full ${rich || classic ? '' : 'tesla-card !p-3 !rounded-2xl'}`}><ParkingPanel /></div>}
+            {states.anchorWatch && !globe && !replaying && <div className={`empty:hidden shrink-0 max-w-full ${rich || classic ? '' : 'tesla-card !p-3 !rounded-2xl'}`}><AnchorPanel /></div>}
             {showAdvice && <div className="empty:hidden shrink-0 max-w-full"><AdvicePanel /></div>}
             {classic && !states.anchorWatch && <ThreeDBoatRudderIndicator />}
         </>

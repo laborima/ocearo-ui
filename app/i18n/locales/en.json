@@ -1419,9 +1419,8 @@
     "depth": "Depth",
     "bearing": "Bearing",
     "auto": "Auto",
-    "preview": "Preview",
     "apply": "Move anchor",
-    "undo": "Undo",
+    "undo": "Undo move",
     "noBearing": "Heading unknown: enter a bearing"
   }
 }

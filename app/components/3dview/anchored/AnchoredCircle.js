@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import Line from '../Line';
 import useTheme from '../../theme/useTheme';
 import { useSignalKPath } from '../../hooks/useSignalK';
+import { useAnchorPreview } from './repositionStore';
 import { getAnchorTrack } from '../../utils/OcearoCoreUtils';
 
 /** Scene plane the anchorage is drawn on, just under the hull. */
@@ -97,7 +98,7 @@ const project = (pos, ref) => {
  * relative to the current vessel position.
  */
 const AnchoredCircle = () => {
-    const { warn: oYellow, danger: oRed, neutral: oGray } = useTheme();
+    const { warn: oYellow, danger: oRed, neutral: oGray, accent: oBlue } = useTheme();
     const skPosition = useSignalKPath('navigation.position');
     const skAnchorPosition = useSignalKPath('navigation.anchor.position');
     const skMaxRadius = useSignalKPath('navigation.anchor.maxRadius');
@@ -249,7 +250,15 @@ const AnchoredCircle = () => {
         [anchorScene, anchorPosition]
     );
 
+    // Where the repositioning being prepared would put the anchor
+    const preview = useAnchorPreview();
+
     if (!anchorScene) return null;
+
+    const previewScene = preview && (() => {
+        const [x, z] = project(preview, skPosition);
+        return [x, PLANE_Y + 0.1, z];
+    })();
 
     // Drag colouring needs both a real drop point and a real alarm radius:
     // against the 30 m default, a boat lying correctly at 40 m on a 60 m scope
@@ -284,6 +293,19 @@ const AnchoredCircle = () => {
                     <meshBasicMaterial color={oYellow} transparent opacity={0.9} />
                 </mesh>
             </group>
+
+            {previewScene && (
+                <>
+                    <group position={previewScene}>
+                        <Line points={circlePoints} color={oBlue} lineWidth={2} dashed dashSize={1.5} gapSize={1} transparent opacity={0.9} />
+                        <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                            <circleGeometry args={[Math.max(0.6, radius * 0.03), 16]} />
+                            <meshBasicMaterial color={oBlue} />
+                        </mesh>
+                    </group>
+                    <Line points={[previewScene, [0, PLANE_Y + 0.1, 0]]} color={oBlue} lineWidth={1} transparent opacity={0.7} />
+                </>
+            )}
 
             {rodePoints && (
                 <Line
