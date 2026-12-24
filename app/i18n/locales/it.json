@@ -817,7 +817,8 @@
     "confirm": "Conferma",
     "applied": "Inviato al pilota automatico",
     "standOn": "Nave privilegiata: mantenere rotta e velocità",
-    "avoidNoSolution": "Tenersi lontani: nessun cambio di rotta libera da tutte le navi, rallentare"
+    "avoidNoSolution": "Tenersi lontani: nessun cambio di rotta libera da tutte le navi, rallentare",
+    "slowDown": "Tenersi lontani: rallentare, non accostare verso la nave"
   },
   "colregs": {
     "rule": "regola {{rule}}",
@@ -841,7 +842,9 @@
     "standOnFrom_sail": "{{name}} deve lasciarvi libera la rotta",
     "standOnFrom_fishing": "{{name}} deve lasciarvi libera la rotta",
     "standOnFrom_restricted": "{{name}} deve lasciarvi libera la rotta",
-    "youGiveWay": "Dovete dare la precedenza"
+    "youGiveWay": "Dovete dare la precedenza",
+    "unknownVessel": "{{name}}: tipo sconosciuto, può avere la precedenza. Tenersi lontani",
+    "restrictedVisibility": "Visibilità ridotta: nessuno ha la precedenza, tenersi lontani da {{name}}"
   },
   "parking": {
     "type_bow": "Ormeggio di prua",

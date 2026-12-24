@@ -1,27 +1,38 @@
 /**
  * Right of way between two vessels on a collision course (COLREG / RIPAM,
- * rules 12 to 18), from what AIS and our instruments tell us.
+ * rules 12 to 19), from what AIS and our instruments tell us. The same rules
+ * as ocearo-core (plugin/src/analyses/colregs.js): colregs-cases.json holds
+ * the cases both must agree on.
  *
- * Simplified on purpose: it ignores restricted visibility (rule 19), narrow
- * channels and traffic separation schemes (rules 9-10), and vessels whose
- * status AIS does not report. It is a display aid, never a decision.
+ * Simplified on purpose: it ignores narrow channels and traffic separation
+ * schemes (rules 9-10). A vessel whose status and type say nothing is
+ * `unknown`: never counted on to keep clear. It is a display aid, never a
+ * decision.
  *
  * Angles in radians from true north, positions in East/North metres with our
  * boat at the origin, speeds in m/s.
  */
-import { wrapPi } from './Polar';
+import { wrapPi } from './angles.js';
 
 const DEG = Math.PI / 180;
 
 // Rule 18 hierarchy: a vessel keeps out of the way of any vessel ranked above it
 export const CATEGORY_RANK = { power: 1, sail: 2, fishing: 3, restricted: 4 };
 
+/** Rule 19 applies under this visibility (metres) */
+export const RESTRICTED_VISIBILITY_M = 2 * 1852;
+
+// Ship types (AIS) that are power-driven unless the status says otherwise:
+// WIG, towing, military, high-speed craft, special craft, passenger, cargo, tanker
+const isPowerType = (type) =>
+    (type >= 20 && type <= 29) || [31, 32, 35].includes(type) || (type >= 40 && type <= 89);
+
 /**
  * Category of an AIS target from its navigation status (most reliable) or its
- * ship type. Pleasure craft (37) report no propulsion: treated as power
- * unless the status says sailing. A vessel at anchor, moored or aground does
- * not get out of the way: we keep clear of her as of one that cannot manoeuvre.
- * The same as ocearo-core (plugin/src/analyses/colregs.js).
+ * ship type. A pleasure craft (37) or a vessel without a type that reports no
+ * status may be under sail, under power or fishing: unknown. A vessel at
+ * anchor, moored or aground does not get out of the way: we keep clear of her
+ * as of one that cannot manoeuvre.
  */
 export const targetCategory = (target) => {
     const state = String(target.navState || '').toLowerCase();
@@ -33,7 +44,7 @@ export const targetCategory = (target) => {
     if (type === 36) return 'sail';
     if (type === 30) return 'fishing';
     if (type === 33) return 'restricted'; // dredging / underwater operations
-    return 'power';
+    return isPowerType(type) ? 'power' : 'unknown';
 };
 
 /**
@@ -42,6 +53,12 @@ export const targetCategory = (target) => {
  */
 export const isDistressBeacon = ({ mmsi, navState }) =>
     /(^|:)97[024]\d{6}$/.test(String(mmsi || '')) || /ais-sart/i.test(String(navState || ''));
+
+/**
+ * A beacon being tested sends its own MMSI with an undefined status (15)
+ * instead of 14, AIS-SART active (ITU-R M.1371). Without a status, it is real.
+ */
+export const isBeaconTest = ({ navState }) => /^(default|undefined|not defined)/i.test(String(navState || ''));
 
 /** Relative bearing of `to` seen from a vessel at `from` heading `course` (-PI..PI) */
 const relativeBearing = (from, to, course) => wrapPi(Math.atan2(to.x - from.x, to.y - from.y) - course);
@@ -52,15 +69,25 @@ const relativeBearing = (from, to, course) => wrapPi(Math.atan2(to.x - from.x, t
  * @param {Object} own - { course, speed, category: 'sail'|'power', twa? }
  * @param {Object} target - { x, y, course, speed, category }
  * @param {number|null} twd - true wind direction (from), for sailing vessels
+ * @param {number|null} [visibility] - outside visibility, metres (rule 19 below 2 NM)
  * @returns {{ ownRole: 'give-way'|'stand-on'|'both', rule: string,
- *            reason: string, targetTurn: number }}
+ *            reason: string, targetTurn: number, neverPort?: boolean, slowDown?: boolean }}
  *   reason: i18n key suffix; targetTurn: suggested alteration side for the
- *   give-way target (+1 starboard, -1 port, 0 none)
+ *   give-way target (+1 starboard, -1 port, 0 none); neverPort: she may turn
+ *   to starboard too, do not avoid her by turning to port; slowDown: she is
+ *   abaft the beam, a turn to starboard may bring us towards her
  */
-export const rightOfWay = (own, target, twd) => {
+export const rightOfWay = (own, target, twd, visibility = null) => {
     const origin = { x: 0, y: 0 };
     const targetFromOwn = relativeBearing(origin, target, own.course);
     const ownFromTarget = relativeBearing(target, origin, target.course);
+    const caution = { ownRole: 'give-way', targetTurn: 0, neverPort: true, slowDown: Math.abs(targetFromOwn) >= 90 * DEG };
+
+    // Rule 19: in restricted visibility there is no stand-on vessel
+    if (Number.isFinite(visibility) && visibility < RESTRICTED_VISIBILITY_M) {
+        return { ...caution, rule: '19', reason: 'restrictedVisibility' };
+    }
+
     // A give-way target passes astern of us by turning towards our side
     const passAstern = Math.sign(ownFromTarget) || 1;
 
@@ -71,6 +98,11 @@ export const rightOfWay = (own, target, twd) => {
     }
     if (abaft(ownFromTarget) && own.speed > target.speed) {
         return { ownRole: 'give-way', rule: '13', reason: 'overtaking', targetTurn: 0 };
+    }
+
+    // Who she is decides who gives way, and nobody knows: assume it is us
+    if (target.category === 'unknown') {
+        return { ...caution, rule: '2', reason: 'unknownVessel' };
     }
 
     // Rule 18: different categories

@@ -9,7 +9,7 @@ import { useOcearoContext } from '../context/OcearoContext';
 
 const NO_TARGETS = [];
 
-const PATHS = ['navigation.speedOverGround', 'navigation.courseOverGroundTrue'];
+const PATHS = ['navigation.speedOverGround', 'navigation.courseOverGroundTrue', 'environment.outside.visibility'];
 
 /**
  * Our COLREG category: power when an engine turns (a sailing yacht under
@@ -69,6 +69,7 @@ const useColregs = ({ always = false } = {}) => {
                     { course, speed, category: ownCategory },
                     { x: t.sceneX / scale, y: -t.sceneZ / scale, course: targetCourse, speed: t.sog ?? 0, category: targetCategory(t) },
                     twd,
+                    v['environment.outside.visibility'],
                 );
                 // Snapshot: the AIS store mutates targets in place
                 encounters.push({ target: { ...t }, role });

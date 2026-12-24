@@ -11,6 +11,9 @@
  * Signal K units (m/s, radians).
  */
 import polarData from '@/public/boats/default/polar/polar.json';
+import { wrapPi } from './angles';
+
+export { wrapPi };
 
 const KN_PER_MS = 1.943844;
 const DEG = 180 / Math.PI;
@@ -89,13 +92,6 @@ export const optimalDownwind = (twsKn) => {
 export const polarSpeedSi = (twsMs, twaRad) => {
     const kn = polarSpeed(twsMs * KN_PER_MS, twaRad * DEG);
     return kn === null ? null : kn / KN_PER_MS;
-};
-
-/** Normalise an angle to (-PI, PI] */
-export const wrapPi = (a) => {
-    let x = (a + Math.PI) % (2 * Math.PI);
-    if (x < 0) x += 2 * Math.PI;
-    return x - Math.PI;
 };
 
 /**

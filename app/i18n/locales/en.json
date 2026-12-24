@@ -820,7 +820,8 @@
     "confirm": "Confirm",
     "applied": "Sent to the autopilot",
     "standOn": "Right of way: hold course and speed",
-    "avoidNoSolution": "Keep clear: no single course change clears every vessel, slow down"
+    "avoidNoSolution": "Keep clear: no single course change clears every vessel, slow down",
+    "slowDown": "Keep clear: slow down, do not turn towards her"
   },
   "colregs": {
     "rule": "rule {{rule}}",
@@ -844,7 +845,9 @@
     "standOnFrom_sail": "{{name}} must keep clear of you",
     "standOnFrom_fishing": "{{name}} must keep clear of you",
     "standOnFrom_restricted": "{{name}} must keep clear of you",
-    "youGiveWay": "You must give way"
+    "youGiveWay": "You must give way",
+    "unknownVessel": "{{name}}: type unknown, she may have right of way. Keep clear",
+    "restrictedVisibility": "Restricted visibility: nobody has right of way, keep clear of {{name}}"
   },
   "parking": {
     "type_bow": "Bow-in berth",
@@ -1304,7 +1307,8 @@
       "sail": "Sailing",
       "fishing": "Fishing",
       "restricted": "Restricted in ability to manoeuvre",
-      "distress": "Distress beacon (SART, MOB, EPIRB)"
+      "distress": "Distress beacon (SART, MOB, EPIRB)",
+      "unknown": "Type unknown"
     },
     "navState": {
       "motoring": "Under engine",

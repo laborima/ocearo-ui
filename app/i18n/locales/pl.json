@@ -817,7 +817,8 @@
     "confirm": "Potwierdź",
     "applied": "Wysłano do autopilota",
     "standOn": "Pierwszeństwo: utrzymaj kurs i prędkość",
-    "avoidNoSolution": "Ustąp: żadna pojedyncza zmiana kursu nie omija wszystkich, zwolnij"
+    "avoidNoSolution": "Ustąp: żadna pojedyncza zmiana kursu nie omija wszystkich, zwolnij",
+    "slowDown": "Ustąp: zwolnij, nie skręcaj w stronę statku"
   },
   "colregs": {
     "rule": "prawidło {{rule}}",
@@ -841,7 +842,9 @@
     "standOnFrom_sail": "{{name}} musi ci ustąpić",
     "standOnFrom_fishing": "{{name}} musi ci ustąpić",
     "standOnFrom_restricted": "{{name}} musi ci ustąpić",
-    "youGiveWay": "Musisz ustąpić"
+    "youGiveWay": "Musisz ustąpić",
+    "unknownVessel": "{{name}}: typ nieznany, może mieć pierwszeństwo. Ustąp",
+    "restrictedVisibility": "Ograniczona widzialność: nikt nie ma pierwszeństwa, ustąp {{name}}"
   },
   "parking": {
     "type_bow": "Dziobem do kei",

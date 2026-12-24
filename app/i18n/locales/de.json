@@ -817,7 +817,8 @@
     "confirm": "Bestätigen",
     "applied": "An den Autopiloten gesendet",
     "standOn": "Kurshalter: Kurs und Geschwindigkeit beibehalten",
-    "avoidNoSolution": "Ausweichen: keine einzelne Kursänderung hält alle frei, Fahrt verringern"
+    "avoidNoSolution": "Ausweichen: keine einzelne Kursänderung hält alle frei, Fahrt verringern",
+    "slowDown": "Ausweichen: Fahrt verringern, nicht auf das Schiff zudrehen"
   },
   "colregs": {
     "rule": "Regel {{rule}}",
@@ -841,7 +842,9 @@
     "standOnFrom_sail": "{{name}} muss Ihnen ausweichen",
     "standOnFrom_fishing": "{{name}} muss Ihnen ausweichen",
     "standOnFrom_restricted": "{{name}} muss Ihnen ausweichen",
-    "youGiveWay": "Sie müssen ausweichen"
+    "youGiveWay": "Sie müssen ausweichen",
+    "unknownVessel": "{{name}}: Typ unbekannt, evtl. Kurshalter. Ausweichen",
+    "restrictedVisibility": "Verminderte Sicht: niemand hat Vorrang, {{name}} ausweichen"
   },
   "parking": {
     "type_bow": "Bug voraus in die Box",

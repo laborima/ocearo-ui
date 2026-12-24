@@ -817,7 +817,8 @@
     "confirm": "Vahvista",
     "applied": "Lähetetty autopilotille",
     "standOn": "Etuoikeus: pidä suunta ja nopeus",
-    "avoidNoSolution": "Väistä: mikään yksittäinen suunnanmuutos ei vapauta kaikkia, hidasta"
+    "avoidNoSolution": "Väistä: mikään yksittäinen suunnanmuutos ei vapauta kaikkia, hidasta",
+    "slowDown": "Väistä: hidasta, älä käänny alusta kohti"
   },
   "colregs": {
     "rule": "sääntö {{rule}}",
@@ -841,7 +842,9 @@
     "standOnFrom_sail": "{{name}} on väistettävä sinua",
     "standOnFrom_fishing": "{{name}} on väistettävä sinua",
     "standOnFrom_restricted": "{{name}} on väistettävä sinua",
-    "youGiveWay": "Sinun on väistettävä"
+    "youGiveWay": "Sinun on väistettävä",
+    "unknownVessel": "{{name}}: tyyppi tuntematon, voi olla etuoikeutettu. Väistä",
+    "restrictedVisibility": "Rajoitettu näkyvyys: kenelläkään ei ole etuoikeutta, väistä alusta {{name}}"
   },
   "parking": {
     "type_bow": "Keula edellä",

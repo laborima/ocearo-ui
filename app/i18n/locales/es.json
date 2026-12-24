@@ -817,7 +817,8 @@
     "confirm": "Confirmar",
     "applied": "Enviado al piloto automático",
     "standOn": "Buque que sigue a rumbo: mantenga rumbo y velocidad",
-    "avoidNoSolution": "Manténgase apartado: ningún cambio de rumbo libra a todos, reduzca velocidad"
+    "avoidNoSolution": "Manténgase apartado: ningún cambio de rumbo libra a todos, reduzca velocidad",
+    "slowDown": "Manténgase apartado: reduzca velocidad, no caiga hacia él"
   },
   "colregs": {
     "rule": "regla {{rule}}",
@@ -841,7 +842,9 @@
     "standOnFrom_sail": "{{name}} debe apartarse de usted",
     "standOnFrom_fishing": "{{name}} debe apartarse de usted",
     "standOnFrom_restricted": "{{name}} debe apartarse de usted",
-    "youGiveWay": "Debe ceder el paso"
+    "youGiveWay": "Debe ceder el paso",
+    "unknownVessel": "{{name}}: tipo desconocido, puede tener preferencia. Manténgase apartado",
+    "restrictedVisibility": "Visibilidad reducida: nadie tiene preferencia, apártese de {{name}}"
   },
   "parking": {
     "type_bow": "Amarre de proa",

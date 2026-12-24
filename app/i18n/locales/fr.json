@@ -820,7 +820,8 @@
     "confirm": "Confirmer",
     "applied": "Envoyé au pilote",
     "standOn": "Privilégié : conservez cap et vitesse",
-    "avoidNoSolution": "Écartez-vous : aucune déviation seule ne suffit, réduisez la vitesse"
+    "avoidNoSolution": "Écartez-vous : aucune déviation seule ne suffit, réduisez la vitesse",
+    "slowDown": "Écartez-vous : ralentissez, sans venir vers lui"
   },
   "colregs": {
     "rule": "règle {{rule}}",
@@ -844,7 +845,9 @@
     "standOnFrom_sail": "{{name}} doit s'écarter de vous",
     "standOnFrom_fishing": "{{name}} doit s'écarter de vous",
     "standOnFrom_restricted": "{{name}} doit s'écarter de vous",
-    "youGiveWay": "Vous devez manœuvrer"
+    "youGiveWay": "Vous devez manœuvrer",
+    "unknownVessel": "{{name}} : type inconnu, peut-être prioritaire. Écartez-vous",
+    "restrictedVisibility": "Visibilité réduite : personne n'est prioritaire, écartez-vous de {{name}}"
   },
   "parking": {
     "type_bow": "Catway avant",
@@ -1304,7 +1307,8 @@
       "sail": "Voilier",
       "fishing": "En pêche",
       "restricted": "Manœuvre restreinte",
-      "distress": "Balise de détresse (SART, MOB, EPIRB)"
+      "distress": "Balise de détresse (SART, MOB, EPIRB)",
+      "unknown": "Type inconnu"
     },
     "navState": {
       "motoring": "Au moteur",

@@ -817,7 +817,8 @@
     "confirm": "Bekräfta",
     "applied": "Skickat till autopiloten",
     "standOn": "Den andra har väjningsplikt: håll kurs och fart",
-    "avoidNoSolution": "Håll undan: ingen enskild kursändring klarar alla, minska farten"
+    "avoidNoSolution": "Håll undan: ingen enskild kursändring klarar alla, minska farten",
+    "slowDown": "Håll undan: minska farten, gira inte mot fartyget"
   },
   "colregs": {
     "rule": "regel {{rule}}",
@@ -841,7 +842,9 @@
     "standOnFrom_sail": "{{name}} ska hålla undan för dig",
     "standOnFrom_fishing": "{{name}} ska hålla undan för dig",
     "standOnFrom_restricted": "{{name}} ska hålla undan för dig",
-    "youGiveWay": "Du har väjningsplikt"
+    "youGiveWay": "Du har väjningsplikt",
+    "unknownVessel": "{{name}}: okänd typ, kan ha företräde. Håll undan",
+    "restrictedVisibility": "Nedsatt sikt: ingen har företräde, håll undan för {{name}}"
   },
   "parking": {
     "type_bow": "Fören in",

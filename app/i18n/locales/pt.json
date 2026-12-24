@@ -817,7 +817,8 @@
     "confirm": "Confirmar",
     "applied": "Enviado ao piloto automático",
     "standOn": "Navio com prioridade: manter rumo e velocidade",
-    "avoidNoSolution": "Afaste-se: nenhuma mudança de rumo livra todos, reduza a velocidade"
+    "avoidNoSolution": "Afaste-se: nenhuma mudança de rumo livra todos, reduza a velocidade",
+    "slowDown": "Afaste-se: reduza a velocidade, não guine para ele"
   },
   "colregs": {
     "rule": "regra {{rule}}",
@@ -841,7 +842,9 @@
     "standOnFrom_sail": "{{name}} deve afastar-se de si",
     "standOnFrom_fishing": "{{name}} deve afastar-se de si",
     "standOnFrom_restricted": "{{name}} deve afastar-se de si",
-    "youGiveWay": "Deve dar passagem"
+    "youGiveWay": "Deve dar passagem",
+    "unknownVessel": "{{name}}: tipo desconhecido, pode ter prioridade. Afaste-se",
+    "restrictedVisibility": "Visibilidade reduzida: ninguém tem prioridade, afaste-se de {{name}}"
   },
   "parking": {
     "type_bow": "Amarração de proa",

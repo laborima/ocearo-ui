@@ -817,7 +817,8 @@
     "confirm": "Bevestigen",
     "applied": "Naar de stuurautomaat gestuurd",
     "standOn": "Voorrang: koers en vaart aanhouden",
-    "avoidNoSolution": "Uitwijken: geen enkele koerswijziging maakt alles vrij, vaart minderen"
+    "avoidNoSolution": "Uitwijken: geen enkele koerswijziging maakt alles vrij, vaart minderen",
+    "slowDown": "Uitwijken: vaart minderen, niet naar het schip toe draaien"
   },
   "colregs": {
     "rule": "regel {{rule}}",
@@ -841,7 +842,9 @@
     "standOnFrom_sail": "{{name}} moet voor u uitwijken",
     "standOnFrom_fishing": "{{name}} moet voor u uitwijken",
     "standOnFrom_restricted": "{{name}} moet voor u uitwijken",
-    "youGiveWay": "U moet uitwijken"
+    "youGiveWay": "U moet uitwijken",
+    "unknownVessel": "{{name}}: type onbekend, heeft mogelijk voorrang. Wijk uit",
+    "restrictedVisibility": "Beperkt zicht: niemand heeft voorrang, wijk uit voor {{name}}"
   },
   "parking": {
     "type_bow": "Boeg naar de steiger",
