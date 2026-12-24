@@ -1085,15 +1085,17 @@ class SignalKService {
 
     /**
      * Get list of available autopilot devices
-     * @returns {Promise<Array<string>>} List of autopilot device IDs
+     * @returns {Promise<Array<string>>} List of autopilot device IDs, empty
+     *   when the server has no provider (or no v2 autopilot API)
+     * @throws when the server cannot be reached or refuses the access
      */
     async getAutopilotDevices() {
         try {
             const data = await this.apiCall('/signalk/v2/api/vessels/self/autopilots');
             return Object.keys(data || {});
         } catch (error) {
-            console.warn('SignalKService: Could not fetch autopilot devices:', error.message);
-            return [];
+            if (error.status === 404 || error.status === 501) return [];
+            throw error;
         }
     }
 

@@ -312,6 +312,8 @@
     "failedToTack": "Échec du virement : {{message}}",
     "failedToGybe": "Échec de l'empannage : {{message}}",
     "failedToSaveConfig": "Échec de la sauvegarde de la configuration : {{message}}",
+    "serverUnreachable": "Le serveur Signal K ne répond pas ({{url}}) — vérifiez l'adresse dans les réglages et le réseau. Cette vue est en lecture seule.",
+    "accessDenied": "Le serveur Signal K ({{url}}) refuse l'accès au pilote automatique — vérifiez l'identifiant dans les réglages. Cette vue est en lecture seule.",
     "providerMissing": "Aucun fournisseur d'autopilote installé sur le serveur Signal K — cette vue est en lecture seule.",
     "providerMissingButDetected": "Pilote détecté sur le bus NMEA2000, mais aucun fournisseur d'autopilote n'est installé sur le serveur Signal K — les commandes sont désactivées.",
     "noDeviceRegistered": "L'API autopilote répond mais aucun appareil n'est enregistré — vérifiez la configuration du plugin fournisseur.",
@@ -1301,7 +1303,8 @@
       "power": "Navire à moteur",
       "sail": "Voilier",
       "fishing": "En pêche",
-      "restricted": "Manœuvre restreinte"
+      "restricted": "Manœuvre restreinte",
+      "distress": "Balise de détresse (SART, MOB, EPIRB)"
     },
     "navState": {
       "motoring": "Au moteur",

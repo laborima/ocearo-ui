@@ -21,6 +21,9 @@ import { createStaleTracker, staleTimeoutMs, STALE_CHECK_INTERVAL_MS } from './S
 import { THEMES, applyThemeTokens, normalizeThemeMode, themeForSunElevation } from '../theme/themes';
 import { sunPosition } from '../utils/SunUtils';
 import { vesselNow } from '../utils/VesselClock';
+import { TRUE_WIND_PATHS, trueWindUpdate } from '../utils/TrueWind';
+
+export { trueWindFromApparent } from '../utils/TrueWind';
 
 const OcearoContext = createContext();
 
@@ -60,26 +63,9 @@ const PERSISTED_STATE_KEYS = ['oceanMode', 'ais', 'showPolar', 'showLaylines3D',
 
 // True wind from the apparent wind and the boat's speed and heading, when the
 // server publishes none (TRUE_WIND_QUIET_MS without one)
-const TRUE_WIND_PATHS = ['environment.wind.speedTrue', 'environment.wind.angleTrueWater', 'environment.wind.directionTrue'];
 const TRUE_WIND_INPUTS = ['environment.wind.angleApparent', 'environment.wind.speedApparent', 'navigation.speedThroughWater',
     'navigation.speedOverGround', 'navigation.headingTrue', 'navigation.courseOverGroundTrue'];
 const TRUE_WIND_QUIET_MS = 10000;
-export const trueWindFromApparent = (data) => {
-    const awa = data['environment.wind.angleApparent'];
-    const aws = data['environment.wind.speedApparent'];
-    if (!Number.isFinite(awa) || !Number.isFinite(aws)) return null;
-    // Through the water when the log gives it, else over the ground
-    const stw = data['navigation.speedThroughWater'];
-    const v = Number.isFinite(stw) ? stw : (data['navigation.speedOverGround'] ?? 0);
-    const u = aws * Math.cos(awa) - (Number.isFinite(v) ? v : 0);
-    const w = aws * Math.sin(awa);
-    const tws = Math.hypot(u, w);
-    const twa = tws > 0.05 ? Math.atan2(w, u) : awa;
-    const out = { 'environment.wind.speedTrue': tws, 'environment.wind.angleTrueWater': twa };
-    const heading = data['navigation.headingTrue'] ?? data['navigation.courseOverGroundTrue'];
-    if (Number.isFinite(heading)) out['environment.wind.directionTrue'] = ((heading + twa) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-    return out;
-};
 
 // The base modes, in the order the button cycles through them
 export const OCEAN_MODES = ['water', 'black', 'depth'];
@@ -206,9 +192,13 @@ export const OcearoContextProvider = ({ children }) => {
     // (many instruments, and the Signal K demo server): without it the polar,
     // the sail plan and the laylines took 0 kn of wind from dead ahead
     const serverTrueWindAt = useRef(0);
+    const trueWindComputed = useRef(false);
     const updateSignalKData = useCallback((updates) => {
         const current = signalkDataRef.current;
-        if (TRUE_WIND_PATHS.some((p) => Number.isFinite(updates[p]))) serverTrueWindAt.current = Date.now();
+        if (TRUE_WIND_PATHS.some((p) => Number.isFinite(updates[p]))) {
+            serverTrueWindAt.current = Date.now();
+            trueWindComputed.current = false;
+        }
 
         // Store the values that changed and tell their subscribers
         const apply = (values) => {
@@ -231,8 +221,11 @@ export const OcearoContextProvider = ({ children }) => {
         const hasChanges = apply(updates);
         if (hasChanges && Date.now() - serverTrueWindAt.current > TRUE_WIND_QUIET_MS
             && TRUE_WIND_INPUTS.some((p) => p in updates)) {
-            const trueWind = trueWindFromApparent(current);
-            if (trueWind) apply(trueWind);
+            const trueWind = trueWindUpdate(current, trueWindComputed.current);
+            if (trueWind) {
+                apply(trueWind);
+                trueWindComputed.current = Number.isFinite(trueWind['environment.wind.speedTrue']);
+            }
         }
         if (hasChanges) {
             signalkDataRef.current = current;

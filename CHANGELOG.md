@@ -1,3 +1,15 @@
+## [Unreleased]
+
+Fixes from the code review by Carlos Fernández Arco (Tunatunes).
+
+### Fixed
+
+- **True wind frozen when the wind instrument stops**, when it is computed here: it now goes away with the apparent wind.
+- **AIS targets after a reload** keep the age of their last position: the ones heard long ago no longer show as fresh, and a name received since does not keep them on screen. The call sign shows whatever its form.
+- **Rules of the road**: a vessel at anchor, moored or aground is no longer said to have to keep clear of us, and a distress beacon (SART, MOB, EPIRB) gets no right of way. The same categories as ocearo-core.
+- **Autopilot**: a server that does not answer, or refuses the access, is no longer shown as "no provider installed".
+- **The tide tables of La Rochelle** are used within 50 km of it only.
+
 ## [2.2.0] - 2026-12-22
 
 Zoom out of the boat and the sea becomes the Earth: chart of the region, then a globe to turn. A faster sea, values easier to read over the 3D view, and every library up to date.

@@ -312,6 +312,8 @@
     "failedToTack": "Failed to tack: {{message}}",
     "failedToGybe": "Failed to gybe: {{message}}",
     "failedToSaveConfig": "Failed to save controller config: {{message}}",
+    "serverUnreachable": "The Signal K server does not answer ({{url}}) — check the address in the settings and the network. This view is read-only.",
+    "accessDenied": "The Signal K server ({{url}}) refuses the access to the autopilot — check the login in the settings. This view is read-only.",
     "providerMissing": "No autopilot provider installed on the Signal K server — this view is read-only.",
     "providerMissingButDetected": "Pilot detected on the NMEA2000 bus, but no autopilot provider is installed on the Signal K server — controls are disabled.",
     "noDeviceRegistered": "The autopilot API is available but no device is registered — check the provider plugin configuration.",
@@ -1301,7 +1303,8 @@
       "power": "Power-driven",
       "sail": "Sailing",
       "fishing": "Fishing",
-      "restricted": "Restricted in ability to manoeuvre"
+      "restricted": "Restricted in ability to manoeuvre",
+      "distress": "Distress beacon (SART, MOB, EPIRB)"
     },
     "navState": {
       "motoring": "Under engine",

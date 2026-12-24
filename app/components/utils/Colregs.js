@@ -19,20 +19,29 @@ export const CATEGORY_RANK = { power: 1, sail: 2, fishing: 3, restricted: 4 };
 /**
  * Category of an AIS target from its navigation status (most reliable) or its
  * ship type. Pleasure craft (37) report no propulsion: treated as power
- * unless the status says sailing.
+ * unless the status says sailing. A vessel at anchor, moored or aground does
+ * not get out of the way: we keep clear of her as of one that cannot manoeuvre.
+ * The same as ocearo-core (plugin/src/analyses/colregs.js).
  */
 export const targetCategory = (target) => {
     const state = String(target.navState || '').toLowerCase();
-    if (/not under command|restricted|constrained/.test(state)) return 'restricted';
-    if (/fishing/.test(state)) return 'fishing';
+    if (/not under command|restricted|constrained|aground|anchored|moored/.test(state)) return 'restricted';
+    if (/fishing|trawling/.test(state)) return 'fishing';
     if (/sailing/.test(state)) return 'sail';
-    if (/motoring|engine/.test(state)) return 'power';
+    if (/motoring|engine|under way using/.test(state)) return 'power';
     const type = Number(target.shipType);
     if (type === 36) return 'sail';
     if (type === 30) return 'fishing';
     if (type === 33) return 'restricted'; // dredging / underwater operations
     return 'power';
 };
+
+/**
+ * AIS-SART (970), man overboard (972) and EPIRB (974) beacons are filed among
+ * the vessels, but they are people in distress: no right of way applies.
+ */
+export const isDistressBeacon = ({ mmsi, navState }) =>
+    /(^|:)97[024]\d{6}$/.test(String(mmsi || '')) || /ais-sart/i.test(String(navState || ''));
 
 /** Relative bearing of `to` seen from a vessel at `from` heading `course` (-PI..PI) */
 const relativeBearing = (from, to, course) => wrapPi(Math.atan2(to.x - from.x, to.y - from.y) - course);

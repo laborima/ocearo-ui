@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useAIS } from '../3dview/ais/AISContext';
 import { useSignalKPaths, useSignalKPrefix } from './useSignalK';
 import usePolarPerformance from './usePolarPerformance';
-import { rightOfWay, targetCategory } from '../utils/Colregs';
+import { isDistressBeacon, rightOfWay, targetCategory } from '../utils/Colregs';
 import configService from '../settings/ConfigService';
 import { useOcearoContext } from '../context/OcearoContext';
 
@@ -62,7 +62,7 @@ const useColregs = ({ always = false } = {}) => {
         const encounters = [];
         if (Number.isFinite(course)) {
             for (const t of targets) {
-                if (t.risk !== 'danger') continue;
+                if (t.risk !== 'danger' || isDistressBeacon(t)) continue;
                 const targetCourse = t.cog ?? t.cogMagnetic ?? t.heading;
                 if (!Number.isFinite(targetCourse) || t.sceneX === null) continue;
                 const role = rightOfWay(

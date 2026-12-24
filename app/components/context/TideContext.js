@@ -10,9 +10,10 @@
 import React, { createContext, useState, useEffect, useContext, useCallback, useRef, useMemo } from 'react';
 import signalKService from '../services/SignalKService';
 import { useOcearoContext } from './OcearoContext';
-import { useSignalKPaths } from '../hooks/useSignalK';
+import { useSignalKPath, useSignalKPaths } from '../hooks/useSignalK';
 import { useVesselClock, vesselNow } from '../utils/VesselClock';
 import { tideShare } from '../utils/Tide';
+import { localTidesApply } from '../utils/LocalTides';
 
 const TideContext = createContext();
 
@@ -96,7 +97,8 @@ export const tideHeightBetweenTurns = (highTideHeight, lowTideHeight, currentTim
 
 /**
  * Fetch tide data from local JSON files (fallback when SignalK plugin is unavailable).
- * Files are expected at tides/larochelle/MM_YYYY.json next to the app.
+ * Files are expected at tides/larochelle/MM_YYYY.json next to the app, and
+ * only used near La Rochelle (localTidesApply).
  *
  * @param {Function} updateSignalKData - Callback to inject tide values into the SignalK data store
  */
@@ -209,6 +211,26 @@ export const TideContextProvider = ({ children }) => {
     const updateSignalKDataRef = useRef(updateSignalKData);
     updateSignalKDataRef.current = updateSignalKData;
 
+    // Changes only when the boat enters or leaves the waters of the tables
+    const inLocalWaters = localTidesApply(useSignalKPath('navigation.position'));
+    const localShownRef = useRef(false);
+
+    /** Tide from the local tables, taken off the screen away from their port */
+    const loadLocalTide = useCallback(async () => {
+        if (inLocalWaters) {
+            setSource('local');
+            localShownRef.current = true;
+            await fetchLocalTideData(updateSignalKDataRef.current);
+        } else {
+            setSource(null);
+            if (localShownRef.current) {
+                updateSignalKDataRef.current(Object.fromEntries(TIDE_PATHS.map((path) => [path, null])));
+            }
+            localShownRef.current = false;
+        }
+        setLastFetchTime(new Date());
+    }, [inLocalWaters]);
+
     /**
      * Fetch tide data from SignalK REST API and inject into data store.
      * This ensures tide data is available immediately, not just via WebSocket.
@@ -223,6 +245,7 @@ export const TideContextProvider = ({ children }) => {
 
             if (isAvailable) {
                 setSource('signalk');
+                localShownRef.current = false;
                 // Fetch tide data via REST API and inject into SignalK data store
                 const tideApiData = await signalKService.getTideData();
                 if (tideApiData) {
@@ -251,24 +274,20 @@ export const TideContextProvider = ({ children }) => {
                 }
                 setLastFetchTime(new Date());
             } else {
-                setSource('local');
-                await fetchLocalTideData(updateSignalKDataRef.current);
-                setLastFetchTime(new Date());
+                await loadLocalTide();
             }
         } catch (err) {
             console.warn('TideContext: Failed to fetch tide data:', err.message);
             setError(err.message);
             try {
-                setSource('local');
-                await fetchLocalTideData(updateSignalKDataRef.current);
-                setLastFetchTime(new Date());
+                await loadLocalTide();
             } catch (fallbackErr) {
                 console.warn('TideContext: Local fallback also failed:', fallbackErr.message);
             }
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [loadLocalTide]);
 
     // The GPS reference can land after the first fetch: on a cold Pi the
     // websocket connect plus the first navigation.datetime delta easily exceeds

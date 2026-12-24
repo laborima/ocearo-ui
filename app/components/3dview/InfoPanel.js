@@ -8,7 +8,7 @@ import configService from '../settings/ConfigService';
 import useTheme from '../theme/useTheme';
 import { useAIS } from './ais/AISContext';
 import useColregs from '../hooks/useColregs';
-import { targetCategory } from '../utils/Colregs';
+import { isDistressBeacon, targetCategory } from '../utils/Colregs';
 
 /** 46°8.364'N */
 export const formatCoordinate = (value, isLatitude) => {
@@ -167,7 +167,7 @@ const AisVesselCard = ({ mmsi, onClose }) => {
     return (
         <VesselCard onClose={onClose} card={{
             title: name,
-            subtitle: [t(`infoPanel.category.${targetCategory(target)}`), Number.isFinite(target.length) ? `${Math.round(target.length)} m` : null]
+            subtitle: [t(`infoPanel.category.${isDistressBeacon(target) ? 'distress' : targetCategory(target)}`), Number.isFinite(target.length) ? `${Math.round(target.length)} m` : null]
                 .filter(Boolean).join(' · '),
             status,
             primary: [
