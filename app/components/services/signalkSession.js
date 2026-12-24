@@ -7,7 +7,8 @@
  * password itself: it is exchanged for a token at the first start, then erased.
  */
 const LOGIN_PATH = '/signalk/v1/auth/login';
-const STATUS_PATH = '/skServer/loginStatus';
+/** Any path that needs a session: refused with a 401 when the token is not valid */
+const CHECK_PATH = '/signalk/v1/api/self';
 const TIMEOUT_MS = 10000;
 
 /** Settings of a display that is not signed in */
@@ -84,7 +85,7 @@ export const createSession = (config, fetchFn = (...args) => fetch(...args)) => 
         const current = token();
         if (!current) return;
         try {
-            const response = await request(`${config.getSignalKUrl()}${STATUS_PATH}`, { headers: { Authorization: `Bearer ${current}` } });
+            const response = await request(`${config.getSignalKUrl()}${CHECK_PATH}`, { headers: { Authorization: `Bearer ${current}` } });
             if (response.status === 401) expire(current);
         } catch {
             // Server not reached: nothing known about the token

@@ -32,7 +32,7 @@ const answered = (value) => !!(value.status?.acknowledged || value.status?.silen
  * @param {Object} input.notifications - path -> notification value
  * @param {Array} input.giveWay - encounters where we must keep clear
  * @param {boolean} input.coreSpeaks - ocearo-core answers
- * @param {Object} input.muted - key -> true, silenced on this display
+ * @param {Object} input.muted - key -> anything true, silenced on this display
  * @returns {Array<{key, level: 'distress'|'alarm', kind, message}>}
  */
 export const soundingAlarms = ({ mobs, beacons, notifications, giveWay, coreSpeaks, muted }) => {

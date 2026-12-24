@@ -8,7 +8,7 @@ import { useSignalKPaths } from '../hooks/useSignalK';
 import { actionClass, formatDistance, formatElapsed } from '../mob/MobAlert';
 import { distanceAndBearing, useMobSupport } from '../mob/useMob';
 import { beaconKind } from './alarmLogic';
-import { mute } from './muteStore';
+import { acknowledge } from './muteStore';
 
 const PATHS = ['navigation.position', 'navigation.headingTrue', 'navigation.courseOverGroundTrue'];
 
@@ -60,7 +60,7 @@ const Beacon = ({ beacon, now, own, heading, canNavigate }) => {
                 )}
             </div>
             <div className="flex flex-wrap gap-2">
-                <button type="button" className={`${actionClass} bg-white text-oRed`} onClick={() => mute([key])}>
+                <button type="button" className={`${actionClass} bg-white text-oRed`} onClick={() => acknowledge([key])}>
                     {t('mob.acknowledge')}
                 </button>
                 {canNavigate && Number.isFinite(target.latitude) && (

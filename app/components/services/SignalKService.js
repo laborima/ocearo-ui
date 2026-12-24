@@ -12,7 +12,7 @@
 import Client from '@signalk/client';
 import configService from '../settings/ConfigService';
 import session, { sessionFetch } from './session';
-import './tokenStream';
+import './clientToken';
 import { kelvinToCelsius as _kelvinToCelsius, msToKnots as _msToKnots, radiansToDegrees as _radiansToDegrees } from '../utils/UnitConversions';
 
 // Default HTTP timeout for Signal K REST calls
@@ -41,7 +41,7 @@ class SignalKService {
             // No port in the URL: the scheme's default (behind a proxy on 80 / 443)
             port: parseInt(port) || (useTLS ? 443 : 80),
             useTLS,
-            // The session's token goes with the address (tokenStream.js); the
+            // The session's token is added by clientToken.js; the
             // client itself can only sign in with a password
             useAuthentication: false,
             reconnect: true,

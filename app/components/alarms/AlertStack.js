@@ -12,7 +12,7 @@ import { useActiveMobs } from '../mob/useMob';
 import DistressAlert from './DistressAlert';
 import { distressBeacons, soundingAlarms } from './alarmLogic';
 import { isSoundReady, setAlarmSound, subscribeSound, unlockSound } from './alarmSound';
-import { keepMuted, mute, useMuted } from './muteStore';
+import { keepMuted, silence, useMuted } from './muteStore';
 import useCoreSpeaks from './useCoreSpeaks';
 import useWakeLock from './useWakeLock';
 
@@ -38,13 +38,13 @@ const AlertStack = () => {
     const soundOn = configService.get('alarmSound') !== false;
 
     const beacons = useMemo(() => distressBeacons(Object.values(aisData)), [aisData]);
-    const shown = beacons.filter((beacon) => !beacon.test && !muted[beacon.key]);
+    const shown = beacons.filter((beacon) => !beacon.test && muted[beacon.key] !== 'acknowledged');
     const giveWay = encounters.filter(({ role }) => role.ownRole !== 'stand-on');
     const all = soundingAlarms({ mobs, beacons, notifications, giveWay, coreSpeaks, muted: NOTHING });
     const sounding = soundOn ? all.filter(({ key }) => !muted[key]) : [];
     const level = sounding.some((alarm) => alarm.level === 'distress') ? 'distress' : sounding.length ? 'alarm' : null;
 
-    // Beacons stay in the list with the sound off: their banner is muted too
+    // Beacons stay in the list with the sound off: their banner is answered too
     const activeKeys = all.map(({ key }) => key).join('\n');
     useEffect(() => { keepMuted(activeKeys.split('\n')); }, [activeKeys]);
 
@@ -72,7 +72,7 @@ const AlertStack = () => {
             <MobAlert />
             {shown.length > 0 && <DistressAlert beacons={shown} />}
             {level && (
-                <div className="bg-hud-bg text-hud-main border-2 border-oRed rounded-2xl shadow-2xl px-4 py-2 flex items-center gap-3">
+                <div className="bg-hud-menu text-hud-main border-2 border-oRed rounded-2xl shadow-2xl px-4 py-2 flex items-center gap-3">
                     <FontAwesomeIcon icon={soundReady ? faVolumeHigh : faVolumeXmark} className="text-oRed text-value" />
                     <div className="flex-1 min-w-0 text-label font-semibold">
                         {others.map(({ key, kind, message }) => (
@@ -81,7 +81,7 @@ const AlertStack = () => {
                         {!soundReady && <div className="text-hud-secondary">{t('distress.tapForSound')}</div>}
                     </div>
                     <button type="button" className="px-3 py-2 rounded-lg font-bold uppercase tracking-wider text-label border border-oRed text-oRed"
-                        onClick={() => mute(sounding.map(({ key }) => key))}>
+                        onClick={() => silence(sounding.map(({ key }) => key))}>
                         {t('distress.silence')}
                     </button>
                 </div>
