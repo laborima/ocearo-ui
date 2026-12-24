@@ -8,6 +8,7 @@ import { useSignalKPath } from '../hooks/useSignalK';
 import { convertDistanceUnit, getDistanceUnitLabel } from '../utils/UnitConversions';
 import { vesselNow } from '../utils/VesselClock';
 import { useActiveMobs, useMobSupport, distanceAndBearing } from './useMob';
+import { useMobDriftRecorder } from './driftStore';
 
 // Under this the boat is close: metres read better than 0.05 nm
 const SHORT_RANGE_M = 200;
@@ -131,6 +132,7 @@ const MobBanner = ({ mobs, canNavigate }) => {
   const cog = useSignalKPath('navigation.courseOverGroundTrue');
   const heading = Number.isFinite(headingTrue) ? headingTrue : cog;
   const [now, setNow] = useState(() => vesselNow().getTime());
+  useMobDriftRecorder(mobs);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(vesselNow().getTime()), 1000);
