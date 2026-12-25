@@ -4,6 +4,14 @@ import { aboveHorizon, tileBounds, tileGeometry } from './globeMath';
 const TILE_PX = 256;
 // A tile that failed (no internet) is asked again after this long
 const RETRY_MS = 30000;
+// A download stuck on a poor connection gives its place to the next one
+const TIMEOUT_MS = 20000;
+
+const withTimeout = (promise) => {
+    let timer;
+    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Tile timeout')), TIMEOUT_MS); });
+    return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+};
 
 const vertexShader = `
     uniform vec3 uCenter;
@@ -57,7 +65,7 @@ const fragmentShader = `
 export default class GlobeTiles {
     /**
      * @param {object} o
-     * @param {(z, x, y) => Promise<CanvasImageSource|null>} o.load
+     * @param {(z, x, y, onChange) => Promise<CanvasImageSource|null>} o.load  onChange: the image was drawn again
      * @param {number} o.minZoom / o.maxZoom
      * @param {number} o.detail     screen pixels per tile pixel before refining
      * @param {number} o.keep       textures kept on the GPU
@@ -74,6 +82,8 @@ export default class GlobeTiles {
         this.active = 0;
         this.frame = 0;
         this.disposed = false;
+        // Finest zoom to download for now, below maxZoom while the rest would not be seen
+        this.fetchZoom = maxZoom;
         this.sphere = new THREE.Sphere();
         this.frustum = new THREE.Frustum();
         this.matrix = new THREE.Matrix4();
@@ -105,7 +115,7 @@ export default class GlobeTiles {
         const d = Math.hypot(this.camera[0] - t.center[0], this.camera[1] - t.center[1], this.camera[2] - t.center[2]);
         t.px = t.size * this.pxFactor / Math.max(d - t.radius * 0.7, t.size * 0.05);
         this.want(t);
-        if (t.z < this.maxZoom && t.px > TILE_PX * this.detail) {
+        if (t.z < Math.min(this.maxZoom, this.fetchZoom) && t.px > TILE_PX * this.detail) {
             const children = [];
             for (let k = 0; k < 4; k++) {
                 const c = this.tile(t.z + 1, t.x * 2 + (k & 1), t.y * 2 + (k >> 1));
@@ -140,7 +150,7 @@ export default class GlobeTiles {
         this.shown.forEach((t) => { if (t.mesh) t.mesh.visible = false; });
         this.next.forEach((t) => { t.mesh.visible = true; });
         this.shown = this.next;
-        this.pump();
+        if (!this.paused) this.pump();
         if (this.frame % 30 === 0) this.evict();
     }
 
@@ -148,6 +158,15 @@ export default class GlobeTiles {
     place(worldFromEcef) {
         for (const t of this.shown) {
             t.mesh.matrixWorld.multiplyMatrices(worldFromEcef, this.matrix.makeTranslation(t.centerV));
+        }
+    }
+
+    /** The whole Earth, coarse, ahead of the first zoom out */
+    preload() {
+        const n = 2 ** this.minZoom;
+        for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
+            const t = this.tile(this.minZoom, x, y);
+            if (t.state === 'idle') this.fetch(t);
         }
     }
 
@@ -165,7 +184,11 @@ export default class GlobeTiles {
         this.active++;
         let image = null;
         try {
-            image = await this.load(t.z, t.x, t.y);
+            image = await withTimeout(this.load(t.z, t.x, t.y, () => {
+                if (!t.mesh) return;
+                t.mesh.material.uniforms.uMap.value.needsUpdate = true;
+                this.onLoad?.();
+            }));
         } catch {
             // offline or missing: the parent stays on screen
         }
@@ -199,6 +222,9 @@ export default class GlobeTiles {
             vertexShader,
             fragmentShader,
             transparent: true,
+            // Metres from the Earth's centre: phone GPUs do apply the canvas's
+            // low precision (16 bits), and the whole globe vanished
+            precision: 'highp',
         });
         const mesh = new THREE.Mesh(geometry, material);
         mesh.matrixAutoUpdate = false;

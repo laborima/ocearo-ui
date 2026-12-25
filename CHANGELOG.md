@@ -18,6 +18,8 @@ Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes
 
 ### Fixed
 
+- **The globe did not show on some phones**: it was computed with the low precision their graphics chip applies, too coarse for distances in metres from the centre of the Earth.
+- **The globe downloads far less**, on phones above all (10 MB to 0.2 MB to go up to the Earth): the coarse Earth is ready before the first zoom out, the map no longer waits for its relief, and what is not seen is not asked for.
 - **True wind frozen when the wind instrument stops**, when it is computed here: it now goes away with the apparent wind.
 - **Depth and wind missing next to a GPS** when the clock of the server is late (a Pi without RTC): the satellite time of the GPS made every other instrument look out of date. A clock running ahead no longer hides the GPS either.
 - **AIS targets after a reload** keep the age of their last position: the ones heard long ago no longer show as fresh, and a name received since does not keep them on screen. The call sign shows whatever its form.

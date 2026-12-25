@@ -17,7 +17,7 @@ import { fetchForecast, ownWindField } from './globeForecast';
 import { getForecastHour, getSeries, setSeries, subscribeForecast } from '../meteo/forecastStore';
 import { getSamples, listVoyages } from '../../replay/voyageStore';
 import { useGlobeActive, useGlobeLayers } from '../hud/GlobeHud';
-import { CHART_MAX_ZOOM, CHART_MIN_ZOOM, SATELLITE_MAX_ZOOM, SATELLITE_MIN_ZOOM, chartLoader, loadSatellite } from './globeSources';
+import { BUNDLED_MAX_ZOOM, CHART_MAX_ZOOM, CHART_MIN_ZOOM, SATELLITE_MAX_ZOOM, SATELLITE_MIN_ZOOM, chartLoader, loadSatellite } from './globeSources';
 import {
     EARTH_RADIUS, ENTER_RANGE, FULL_RANGE, GLOBE_RANGE, MAX_RANGE, cameraPose, clamp, distance, enuBasis,
     greatCircle, logStep, mixPosition, offsetPosition, toEcef, viewAngles, wrapLon,
@@ -30,6 +30,11 @@ const EXIT_RANGE = ENTER_RANGE * 0.94;
 const AWAY_MIN_RANGE = 1500;
 const FLIGHT_S = 2.6;
 const RETRY_MS = 3 * 60 * 1000;
+// Once the boat view has loaded
+const PRELOAD_MS = 5000;
+
+/** Small screen, often on a mobile network: fewer and lighter downloads */
+const isPhone = () => typeof window !== 'undefined' && Math.min(window.screen.width, window.screen.height) < 500;
 // Home camera of the boat view ([0, 5, 20] scene units)
 const HOME_RANGE = Math.hypot(5, 20);
 const HOME_TILT = Math.atan2(20, 5);
@@ -81,7 +86,7 @@ const markMatrix = (out, { lat, lon }, course, size, lift) => {
     );
 };
 
-const overlay = (order, extra) => ({ transparent: true, depthTest: false, depthWrite: false, fog: false, ...extra, userData: { order } });
+const overlay = (order, extra) => ({ transparent: true, depthTest: false, depthWrite: false, fog: false, precision: 'highp', ...extra, userData: { order } });
 
 /** Arrow head pointing ahead (+y), unit size */
 const arrowGeometry = () => {
@@ -154,7 +159,7 @@ const buildStars = (count) => {
 };
 
 /** Everything drawn by the globe, built once per theme */
-const createGlobe = ({ dark, scene, themeId, pi, invalidate }) => {
+const createGlobe = ({ dark, scene, themeId, pi, phone, invalidate }) => {
     const root = new THREE.Group();
     root.visible = false;
     const night = themeId === 'night';
@@ -177,7 +182,7 @@ const createGlobe = ({ dark, scene, themeId, pi, invalidate }) => {
     const layer = (load, zooms, order, opacity, gain) => {
         const tiles = new GlobeTiles({
             load, ...zooms, renderOrder: order, onLoad: invalidate,
-            detail: pi ? 2 : 1.3, keep: pi ? 90 : 220, parallel: pi ? 4 : 8,
+            detail: pi ? 2 : phone ? 1.7 : 1.3, keep: pi || phone ? 90 : 220, parallel: pi ? 4 : 8,
             uniforms: { ...shared, uOpacity: opacity, uGain: { value: gain } },
         });
         // The layer covers what is under it but keeps its own depth order: the
@@ -194,7 +199,7 @@ const createGlobe = ({ dark, scene, themeId, pi, invalidate }) => {
     const satelliteOpacity = { value: 0 };
     const chartOpacity = { value: 0 };
     const satellite = layer(loadSatellite, { minZoom: SATELLITE_MIN_ZOOM, maxZoom: SATELLITE_MAX_ZOOM }, ORDER.satellite, satelliteOpacity, 1.5);
-    const chart = layer(chartLoader(dark), { minZoom: CHART_MIN_ZOOM, maxZoom: CHART_MAX_ZOOM }, ORDER.chart, chartOpacity, dark ? 1.1 : 1);
+    const chart = layer(chartLoader(dark, phone ? 2 : 1), { minZoom: CHART_MIN_ZOOM, maxZoom: CHART_MAX_ZOOM }, ORDER.chart, chartOpacity, dark ? 1.1 : 1);
 
     const arrow = arrowGeometry();
     const flat = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, opacity, side: THREE.DoubleSide, ...overlay() });
@@ -278,6 +283,7 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
     const { targetsRef } = useAIS();
     const three = useThree();
     const { gl, camera, invalidate } = three;
+    const [phone] = useState(isPhone);
     const position = values['navigation.position'];
     const next = values['navigation.course.nextPoint']?.position ?? values['navigation.courseGreatCircle.nextPoint.position'];
     const scale = configService.get('aisLengthScalingFactor') || 0.7;
@@ -292,8 +298,12 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
         };
     }, [position, next, heading, values]);
 
-    const globe = useMemo(() => createGlobe({ dark: themeId !== 'day', scene: palette, themeId, pi: getRenderProfile().id === 'pi', invalidate }), [themeId, palette, invalidate]);
+    const globe = useMemo(() => createGlobe({ dark: themeId !== 'day', scene: palette, themeId, pi: getRenderProfile().id === 'pi', phone, invalidate }), [themeId, palette, phone, invalidate]);
     useEffect(() => () => globe.dispose(), [globe]);
+    useEffect(() => {
+        const id = setTimeout(() => globe.satellite.preload(), PRELOAD_MS);
+        return () => clearTimeout(id);
+    }, [globe]);
 
     // ── Forecast and voyages, asked for once the globe is on ────────────────
     const active = useGlobeActive();
@@ -605,9 +615,14 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
         ecefFromWorld.copy(worldFromEcef).invert();
         _ecefView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(worldFromEcef);
         const pxFactor = state.size.height * Math.min(state.viewport.dpr, 1.5) / (2 * Math.tan(camera.fov * Math.PI / 360));
+        // Nothing to download for what is not seen: the satellite under the
+        // opaque chart, and on a phone what a flight only goes past
+        const passing = phone && v.flight;
+        globe.satellite.fetchZoom = passing || shown * chart >= 1 ? BUNDLED_MAX_ZOOM : SATELLITE_MAX_ZOOM;
         globe.satellite.update(pose.position, _ecefView, pxFactor);
         globe.satellite.place(worldFromEcef);
         if (chart > 0.01) {
+            globe.chart.paused = passing;
             globe.chart.update(pose.position, _ecefView, pxFactor);
             globe.chart.place(worldFromEcef);
         }
