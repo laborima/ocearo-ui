@@ -15,14 +15,14 @@ const KN = 1.943844;
 const DEG = 180 / Math.PI;
 // Boats drawn with a sail plan of their own (see SailPlan)
 const SAIL_PLAN = ['racer', 'catamaran', 'bomea'];
-const MAX_HOURS = 47;
+export const MAX_HOURS = 47;
 
 /** Polyline points of a series over 0..MAX_HOURS (x) and 0..1 (y, top at 0) */
-const curve = (values, top) => values.slice(0, MAX_HOURS + 1)
+export const curve = (values, top) => values.slice(0, MAX_HOURS + 1)
     .map((v, h) => `${h},${(1 - Math.min(1, v / (top || 1)) * 0.9).toFixed(3)}`).join(' ');
 
 /** The sails drawn are those of the forecast hour: which ones, and for what wind */
-const SailsThen = () => {
+export const SailsThen = () => {
     const { t } = useTranslation();
     const wind = useForecastSailWind();
     if (!wind) return null;

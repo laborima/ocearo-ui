@@ -1018,5 +1018,11 @@
     "apply": "Anker verplaatsen",
     "undo": "Verplaatsing ongedaan maken",
     "noBearing": "Koers onbekend: geef een peiling"
+  },
+  "phone": {
+    "apparent": "Schijn",
+    "share": "Deel",
+    "addToHome": "Zet op beginscherm",
+    "openIcon": "Open Ocearo via het pictogram"
   }
 }

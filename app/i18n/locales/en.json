@@ -972,7 +972,7 @@
         },
         "phone": {
           "title": "On a phone",
-          "text": "The bottom bar keeps the essentials: System, Voice, MOB, the readings and the Apps menu, which holds the chart, weather, dashboard and help. Add Ocearo to the home screen for a full-screen app."
+          "text": "The 3D view fills the screen. The buttons give the mode, MOB, the layers, the globe and the Apps menu, which holds every page and the settings. Tap the tide or the forecast to open it. On an iPhone, add Ocearo to the home screen for full screen."
         },
         "settings": {
           "title": "Make it yours",
@@ -1422,5 +1422,11 @@
     "apply": "Move anchor",
     "undo": "Undo move",
     "noBearing": "Heading unknown: enter a bearing"
+  },
+  "phone": {
+    "apparent": "App.",
+    "share": "Share",
+    "addToHome": "Add to Home Screen",
+    "openIcon": "Open Ocearo from its icon"
   }
 }

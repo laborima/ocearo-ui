@@ -1018,5 +1018,11 @@
     "apply": "Mover a âncora",
     "undo": "Desfazer a mudança",
     "noBearing": "Rumo desconhecido: indique a marcação"
+  },
+  "phone": {
+    "apparent": "Apar.",
+    "share": "Partilhar",
+    "addToHome": "Adicionar ao ecrã principal",
+    "openIcon": "Abrir o Ocearo a partir do ícone"
   }
 }

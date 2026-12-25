@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
 import configService from '../../settings/ConfigService';
 import { useSignalKPaths } from '../../hooks/useSignalK';
+import { isPhone } from '../../utils/phone';
 import { getRenderProfile } from '../../utils/RenderProfile';
 import { sunPosition } from '../../utils/SunUtils';
 import { vesselNow } from '../../utils/VesselClock';
@@ -33,8 +34,6 @@ const RETRY_MS = 3 * 60 * 1000;
 // Once the boat view has loaded
 const PRELOAD_MS = 5000;
 
-/** Small screen, often on a mobile network: fewer and lighter downloads */
-const isPhone = () => typeof window !== 'undefined' && Math.min(window.screen.width, window.screen.height) < 500;
 // Home camera of the boat view ([0, 5, 20] scene units)
 const HOME_RANGE = Math.hypot(5, 20);
 const HOME_TILT = Math.atan2(20, 5);
@@ -283,6 +282,7 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
     const { targetsRef } = useAIS();
     const three = useThree();
     const { gl, camera, invalidate } = three;
+    // Often on a mobile network: fewer and lighter downloads
     const [phone] = useState(isPhone);
     const position = values['navigation.position'];
     const next = values['navigation.course.nextPoint']?.position ?? values['navigation.courseGreatCircle.nextPoint.position'];

@@ -1018,5 +1018,11 @@
     "apply": "Sposta l'ancora",
     "undo": "Annulla spostamento",
     "noBearing": "Prua sconosciuta: indicare il rilevamento"
+  },
+  "phone": {
+    "apparent": "App.",
+    "share": "Condividi",
+    "addToHome": "Aggiungi alla schermata Home",
+    "openIcon": "Aprire Ocearo dalla sua icona"
   }
 }

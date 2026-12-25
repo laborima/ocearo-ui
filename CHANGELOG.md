@@ -10,6 +10,7 @@ Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes
 - **Correct where the anchor is**, from the rode out, the depth and the bearing (the boat's heading, or by hand): the new place is drawn before anything changes, and the move can be undone. Needs the matching version of ocearo-core.
 - **Rule 19** in reduced visibility, when the server publishes it.
 - **"Unknown" vessels**: without a clear type or status, a vessel is no longer taken for a motor boat.
+- **A layout of its own for phones**: the 3D view takes the whole screen, under the notch too. Speed, heading and wind in the corner; depth, tide and forecast folded in chips, opened with a tap; the vessel to keep clear of in one banner, with its sound button; buttons in a column on the right, or in a bar at the bottom when upright. On an iPhone, where Safari has no full screen, the button says how to get it from the home screen. Tablets and computers keep theirs.
 
 ### Changed
 

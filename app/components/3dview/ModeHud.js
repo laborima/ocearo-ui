@@ -52,22 +52,18 @@ export const hudMode = (states) => {
     return 'route';
 };
 
-/**
- * Minimal HUD: four values that matter in the current mode, under the big
- * speed readout. Replaces the depth / tide / rudder / attitude gauges when the
- * HUD style is 'minimal' (the default).
- */
-const ModeHud = ({ omitDepth = false, maxItems = 4 }) => {
+/** The values that matter in the current mode: { id?, label, value, unit?, sub?, warn? } */
+export const useHudItems = () => {
     const { t } = useTranslation();
     const { states } = useOcearoContext();
     const v = useSignalKPaths(PATHS);
     const perf = usePolarPerformance();
     const mode = hudMode(states);
 
-    const items = useMemo(() => {
+    return useMemo(() => {
         const depth = v['environment.depth.belowKeel'] ?? v['environment.depth.belowTransducer'] ?? v['environment.depth.belowSurface'];
         const depthItem = { id: 'depth', label: t('hud.depth'), value: fmt(convertDepthUnit(depth)), unit: getDepthUnitLabel(), warn: Number.isFinite(depth) && depth < 3 };
-        const tws = { label: t('hud.tws'), value: fmt(convertSpeedUnit(v['environment.wind.speedTrue'])), unit: getSpeedUnitLabel() };
+        const tws = { id: 'tws', label: t('hud.tws'), value: fmt(convertSpeedUnit(v['environment.wind.speedTrue'])), unit: getSpeedUnitLabel() };
         const heading = v['navigation.headingTrue'] ?? v['navigation.courseOverGroundTrue'];
 
         switch (mode) {
@@ -91,7 +87,7 @@ const ModeHud = ({ omitDepth = false, maxItems = 4 }) => {
                     { label: t('hud.heading'), value: fmtAngle(heading) },
                     { label: t('hud.stw'), value: fmt(convertSpeedUnit(v['navigation.speedThroughWater'])), unit: getSpeedUnitLabel() },
                     { label: t('hud.aws'), value: fmt(convertSpeedUnit(v['environment.wind.speedApparent'])), unit: getSpeedUnitLabel() },
-                    { label: t('hud.awa'), value: fmtWindAngle(v['environment.wind.angleApparent'], t) },
+                    { id: 'awa', label: t('hud.awa'), value: fmtWindAngle(v['environment.wind.angleApparent'], t) },
                 ];
             case 'anchor':
                 return [
@@ -105,13 +101,22 @@ const ModeHud = ({ omitDepth = false, maxItems = 4 }) => {
                 return [
                     { label: t('hud.heading'), value: fmtAngle(heading) },
                     tws,
-                    { label: t('hud.awa'), value: fmtWindAngle(v['environment.wind.angleApparent'], t) },
+                    { id: 'awa', label: t('hud.awa'), value: fmtWindAngle(v['environment.wind.angleApparent'], t) },
                     depthItem,
                     Number.isFinite(wptDistance) && { label: t('hud.waypoint'), value: fmt(convertDistanceUnit(wptDistance)), unit: getDistanceUnitLabel(), sub: fmtDuration(courseValue(v, 'timeToGo')) },
                 ].filter(Boolean);
             }
         }
     }, [v, perf, mode, t]);
+};
+
+/**
+ * Minimal HUD: four values that matter in the current mode, under the big
+ * speed readout. Replaces the depth / tide / rudder / attitude gauges when the
+ * HUD style is 'minimal' (the default).
+ */
+const ModeHud = ({ omitDepth = false, maxItems = 4 }) => {
+    const items = useHudItems();
     // The full-screen depth panel already shows it
     const shown = (omitDepth ? items.filter(item => item.id !== 'depth') : items).slice(0, maxItems);
 

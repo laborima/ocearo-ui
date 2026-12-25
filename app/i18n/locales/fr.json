@@ -972,7 +972,7 @@
         },
         "phone": {
           "title": "Sur un téléphone",
-          "text": "La barre du bas garde l'essentiel : Système, Voix, MOB, les mesures et le menu Apps, qui contient la carte, la météo, le tableau de bord et l'aide. Ajoutez Ocearo à l'écran d'accueil pour une app en plein écran."
+          "text": "La vue 3D prend tout l'écran. Les boutons donnent le mode, MOB, les couches, le globe et le menu Apps, où se trouvent toutes les pages et les réglages. Touchez la marée ou la prévision pour l'ouvrir. Sur iPhone, ajoutez Ocearo à l'écran d'accueil pour le plein écran."
         },
         "settings": {
           "title": "À votre main",
@@ -1422,5 +1422,11 @@
     "apply": "Déplacer l'ancre",
     "undo": "Annuler le déplacement",
     "noBearing": "Cap inconnu : indiquez un relèvement"
+  },
+  "phone": {
+    "apparent": "App.",
+    "share": "Partager",
+    "addToHome": "Sur l’écran d’accueil",
+    "openIcon": "Ouvrir Ocearo depuis son icône"
   }
 }

@@ -1018,5 +1018,11 @@
     "apply": "Flyt ankeret",
     "undo": "Fortryd flytning",
     "noBearing": "Ukendt kurs: angiv pejling"
+  },
+  "phone": {
+    "apparent": "Tils.",
+    "share": "Del",
+    "addToHome": "Føj til hjemmeskærm",
+    "openIcon": "Åbn Ocearo fra ikonet"
   }
 }

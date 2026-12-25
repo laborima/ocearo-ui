@@ -12,6 +12,8 @@ import I18nProvider from './i18n/I18nProvider';
 import VoyageRecorder from './components/replay/VoyageRecorder';
 import { subscribeReplay } from './components/replay/replayEngine';
 import configService from './components/settings/ConfigService';
+import { usePhoneHud } from './components/utils/phone';
+import { toggleFullscreen } from './components/utils/fullscreen';
 import { handleCallback as finishBomeaSignIn } from './components/services/BomeaService';
 
 // Dynamically import components for code splitting
@@ -73,6 +75,9 @@ export default function Home() {
     const [showAppMenu, setShowAppMenu] = useState(false);
     const [isSettingsView, setIsSettingsView] = useState(false);
     const isSettingsViewRef = useRef(false);
+    // The boat view of a phone has its own buttons, in place of the bottom bar
+    const phoneHud = usePhoneHud();
+    const phoneBoat = phoneHud && currentViewMode === VIEW_MODES.BOAT;
 
     // In development, unregister any stray service worker (e.g. one left over from a
     // previous PWA/SignalK deployment on the same origin). Such a SW intercepts Next's
@@ -138,16 +143,6 @@ export default function Home() {
             toggleViewMode(VIEW_MODES.SPLIT);
         }
     }, { axis: 'x' });
-
-    const toggleFullscreen = useCallback(() => {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch((err) => {
-                console.error('Fullscreen error:', err.message);
-            });
-        } else {
-            document.exitFullscreen();
-        }
-    }, []);
 
     const handleSetRightView = useCallback((view) => {
         // Another view picked from the bottom bar: the app menu would stay on top of it
@@ -274,38 +269,39 @@ export default function Home() {
                 <WeatherContextProvider>
                 <TideContextProvider>
                     {/* Safe-area insets: notch, rounded corners and home indicator of an
-                        iPhone running Ocearo from the home screen (0 everywhere else) */}
-                    <div className="h-[100dvh] flex flex-col bg-hud-bg relative overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+                        iPhone running Ocearo from the home screen (0 everywhere else). The
+                        boat view of a phone goes to the edges and keeps clear by itself */}
+                    <div className={`h-[100dvh] flex flex-col bg-hud-bg relative overflow-hidden ${phoneBoat ? '' : 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]'}`}>
                         <div className="flex flex-1 min-h-0">
                             <div className={layoutClasses.leftPane}>
                                 {/* Pause the 3D render loop when the boat view is hidden (APP mode)
                                     so it doesn't keep burning GPU on low-power devices. */}
-                                <ThreeDMainView active={currentViewMode !== VIEW_MODES.APP} fullscreen={currentViewMode === VIEW_MODES.BOAT} />
+                                <ThreeDMainView active={currentViewMode !== VIEW_MODES.APP} fullscreen={currentViewMode === VIEW_MODES.BOAT} phoneHud={phoneHud} onApps={toggleAppMenu} />
                             </div>
 
-                            <div 
+                            {!phoneHud && <div 
                                 ref={nodeRef} 
                                 {...bind()} 
                                 className="handle w-1 bg-leftPaneBg h-full cursor-col-resize transition-all duration-200 flex items-center justify-center touch-none"
                             >
                                 <div className="rounded-full w-3 bg-hud-dim h-40 transition-all duration-200 hover:bg-hud-muted border border-hud" />
-                            </div>
+                            </div>}
 
                             <div className={layoutClasses.rightPane}>
                                 <RightPane view={rightView} />
                             </div>
                         </div>
 
-                        <div className="w-full h-16 min-h-16 bg-leftPaneBg border-t border-hud flex items-center justify-center shrink-0">
+                        {!phoneBoat && <div className="w-full h-16 min-h-16 bg-leftPaneBg border-t border-hud flex items-center justify-center shrink-0">
                             <BottomNavigation
                                 setRightView={handleSetRightView}
                                 toggleAppMenu={toggleAppMenu}
                                 toggleSettings={toggleSettings}
                                 toggleLayout={toggleLayout}
                             />
-                        </div>
+                        </div>}
 
-                        <AlertStack />
+                        <AlertStack phone={phoneBoat} />
 
                         {showAppMenu && (
                             <AppMenu
@@ -315,6 +311,7 @@ export default function Home() {
                                 handleSetRightView={handleSetRightView}
                                 toggleSettings={toggleSettings}
                                 toggleFullscreen={toggleFullscreen}
+                                phone={phoneBoat}
                                 setShowAppMenu={setShowAppMenu}
                             />
                         )}

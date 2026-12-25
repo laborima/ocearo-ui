@@ -1018,5 +1018,11 @@
     "apply": "Siirrä ankkuri",
     "undo": "Peru siirto",
     "noBearing": "Keulasuunta tuntematon: anna suuntima"
+  },
+  "phone": {
+    "apparent": "Näenn.",
+    "share": "Jaa",
+    "addToHome": "Lisää Koti-valikkoon",
+    "openIcon": "Avaa Ocearo kuvakkeesta"
   }
 }

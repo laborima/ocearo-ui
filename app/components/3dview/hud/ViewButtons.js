@@ -37,10 +37,11 @@ const clearDestination = async () => {
  * clear the active destination, and recenter on the boat (shown once the
  * view has been moved).
  *
- * @param {{ canPlace: boolean, row?: boolean }} props  canPlace: false in the anchor
- *   and docking views; row: side by side (a phone on its side)
+ * @param {{ canPlace: boolean, row?: boolean, phone?: boolean }} props  canPlace: false in the anchor
+ *   and docking views; row: side by side (a phone on its side); phone: only what the
+ *   moment asks for, the rest being in the phone's own buttons
  */
-const ViewButtons = ({ canPlace, row = false }) => {
+const ViewButtons = ({ canPlace, row = false, phone = false }) => {
     const { t } = useTranslation();
     const { moved, placingWaypoint, message, globe } = useSyncExternalStore(subscribeView, getViewState, getViewState);
     const course = useSignalKPaths(COURSE_PATHS);
@@ -78,20 +79,20 @@ const ViewButtons = ({ canPlace, row = false }) => {
     return (
         <div className={`flex gap-2 ${row ? 'flex-row-reverse items-start' : 'flex-col items-end'}`}>
             {/* The harbour and anchor views have no globe */}
-            {canPlace && (
+            {canPlace && !phone && (
                 <button type="button" onClick={() => requestGlobe({ type: globe.active ? 'boat' : 'globe' })} className={button}
                     title={t(globe.active ? 'globe.boat' : 'globe.open')} aria-label={t(globe.active ? 'globe.boat' : 'globe.open')}>
                     <FontAwesomeIcon icon={globe.active ? faSailboat : faEarthEurope} />
                 </button>
             )}
-            {canPlace && !globe.active && (
+            {canPlace && !globe.active && (!phone || placingWaypoint) && (
                 <button type="button" onClick={() => setPlacingWaypoint(!placingWaypoint)}
                     className={`${button} ${placingWaypoint ? '!bg-oBlue text-white' : ''}`}
                     title={t('waypointPicker.button')} aria-label={t('waypointPicker.button')} aria-pressed={placingWaypoint}>
                     <FontAwesomeIcon icon={faLocationDot} />
                 </button>
             )}
-            {hasDestination && (
+            {hasDestination && (!phone || placingWaypoint) && (
                 <button type="button" onClick={clear} disabled={clearing} className={`${button} disabled:opacity-40`}
                     title={t('waypointPicker.clear')} aria-label={t('waypointPicker.clear')}>
                     <FontAwesomeIcon icon={faTrashCan} />

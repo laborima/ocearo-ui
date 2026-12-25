@@ -11,7 +11,8 @@ const SPEED_CONFIG = {
     POL: 'performance.polarSpeedRatio'
 };
 
-const ThreeDBoatSpeedIndicator = () => {
+/** @param {{ inline?: boolean }} props  inline: the unit beside the figure (phones) */
+const ThreeDBoatSpeedIndicator = ({ inline = false }) => {
     const { t } = useTranslation();
     const [speedType, setSpeedType] = useState('SOG');
 
@@ -52,6 +53,17 @@ const ThreeDBoatSpeedIndicator = () => {
     }, [availableTypes, currentSpeedType]);
 
     const speedTextColor = 'text-hud-main';
+
+    if (inline) {
+        return (
+            <button type="button" onClick={toggleSpeedType} aria-label={t('hud.speed')} className="hud-halo flex items-baseline gap-1.5 select-none tabular-nums">
+                <span className="text-[2.75rem] leading-none font-semibold tracking-tight text-hud-main">{Number.isFinite(currentSpeed) ? currentSpeed.toFixed(1) : '--'}</span>
+                <span className="text-caption text-hud-secondary">
+                    {currentSpeedType && currentSpeedType !== 'SOG' ? `${currentSpeedType} ` : ''}{currentSpeedType === 'POL' ? '%' : getSpeedUnitLabel()}
+                </span>
+            </button>
+        );
+    }
 
     // If no speed data is available at all
     if (availableTypes.length === 0) {

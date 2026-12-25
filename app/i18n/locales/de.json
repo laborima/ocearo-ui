@@ -1018,5 +1018,11 @@
     "apply": "Anker versetzen",
     "undo": "Versetzen rückgängig",
     "noBearing": "Kurs unbekannt: Peilung eingeben"
+  },
+  "phone": {
+    "apparent": "Schein",
+    "share": "Teilen",
+    "addToHome": "Zum Home-Bildschirm",
+    "openIcon": "Ocearo über das Symbol öffnen"
   }
 }

@@ -119,4 +119,16 @@ const useTideCurve = () => {
   return { hasData, level, high, low, timeHigh, timeLow, coefficient, isRising, tideColor, chartData };
 };
 
+/** Height of the tide now, metres: measured, else read on the curve; null without either */
+export const tideNow = ({ hasData, level, chartData }) => {
+  if (!hasData || chartData.length < 2) return null;
+  if (Number.isFinite(level)) return level;
+  const start = chartData[0].ms;
+  const end = chartData[chartData.length - 1].ms;
+  const pos = Math.min(1, Math.max(0, (vesselNow().getTime() - start) / (end - start))) * (chartData.length - 1);
+  const i = Math.min(chartData.length - 2, Math.floor(pos));
+  const height = chartData[i].height + (chartData[i + 1].height - chartData[i].height) * (pos - i);
+  return Number.isFinite(height) ? height : null;
+};
+
 export default useTideCurve;

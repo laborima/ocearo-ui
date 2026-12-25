@@ -1018,5 +1018,11 @@
     "apply": "Przesuń kotwicę",
     "undo": "Cofnij przesunięcie",
     "noBearing": "Kurs nieznany: podaj namiar"
+  },
+  "phone": {
+    "apparent": "Pozor.",
+    "share": "Udostępnij",
+    "addToHome": "Do ekranu początkowego",
+    "openIcon": "Otwórz Ocearo z ikony"
   }
 }

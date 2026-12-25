@@ -1018,5 +1018,11 @@
     "apply": "Flytta ankaret",
     "undo": "Ångra flytten",
     "noBearing": "Okänd kurs: ange bäring"
+  },
+  "phone": {
+    "apparent": "Sken.",
+    "share": "Dela",
+    "addToHome": "Lägg till på hemskärmen",
+    "openIcon": "Öppna Ocearo från ikonen"
   }
 }

@@ -12,6 +12,7 @@ import ThreeDBoatThanksIndicator from './ThreeDBoatThanksIndicator';
 import SceneScaleControl, { DEFAULT_SCENE_SCALE } from './hud/SceneScaleControl';
 import PanelSwitcher, { useHudPanels } from './hud/PanelSwitcher';
 import ViewButtons from './hud/ViewButtons';
+import PhoneHud from '../phone/PhoneHud';
 import GlobeHud, { GlobeZoom, useGlobeActive, useGlobeLayers } from './hud/GlobeHud';
 
 // Heavy 3D components loaded dynamically
@@ -89,7 +90,7 @@ const HUD_PANELS = { depth: DepthPanel, wind: WindPanel, speed: SpeedPanel, tide
 const SOLID = 'pointer-events-auto';
 const HUD_PANEL_DEFAULTS = { left: 'depth', right: 'tide' };
 
-const ThreeDMainView = ({ active = true, fullscreen = false }) => {
+const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, onApps }) => {
     const [hudPanels, setHudPanel] = useHudPanels(HUD_PANEL_DEFAULTS);
     // Read once: changing it in settings takes effect on reload
     const [renderProfile] = useState(getRenderProfile);
@@ -196,7 +197,10 @@ const ThreeDMainView = ({ active = true, fullscreen = false }) => {
                 the layers on and the length of a translation. The containers let
                 the taps through to the scene; `data-hud-solid` marks what the
                 labels of the scene must keep clear of. */}
-            <div className="absolute inset-0 z-20 flex flex-col gap-1 p-2 pointer-events-none">
+            {phoneHud ? (
+                <PhoneHud onApps={onApps} card={card} replaying={replaying} showMeteo={showMeteo} showAdvice={showAdvice}
+                    sceneScale={sceneScale} onSceneScale={changeSceneScale} />
+            ) : <div className="absolute inset-0 z-20 flex flex-col gap-1 p-2 pointer-events-none">
                 {/* Above the rest: its menus (layers) open over the values */}
                 <div className={`relative z-40 flex items-center justify-between shrink-0 ${SOLID}`} data-hud-solid>
                     <ThreeDBoatToolbar />
@@ -270,7 +274,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false }) => {
                         </div>
                     </div>
                 )}
-            </div>
+            </div>}
 
             {/* Under the values (z-20 and above), over the canvas */}
             <div className="hud-scrim absolute inset-0 z-10 pointer-events-none" />
