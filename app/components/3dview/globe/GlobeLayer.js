@@ -199,7 +199,7 @@ const createGlobe = ({ dark, scene, themeId, pi, phone, invalidate }) => {
     const satelliteOpacity = { value: 0 };
     const chartOpacity = { value: 0 };
     const satellite = layer(loadSatellite, { minZoom: SATELLITE_MIN_ZOOM, maxZoom: SATELLITE_MAX_ZOOM }, ORDER.satellite, satelliteOpacity, 1.5);
-    const chart = layer(chartLoader(dark, phone ? 2 : 1), { minZoom: CHART_MIN_ZOOM, maxZoom: CHART_MAX_ZOOM }, ORDER.chart, chartOpacity, dark ? 1.1 : 1);
+    const chart = layer(chartLoader(dark, phone ? 2 : 0), { minZoom: CHART_MIN_ZOOM, maxZoom: CHART_MAX_ZOOM }, ORDER.chart, chartOpacity, dark ? 1.1 : 1);
 
     const arrow = arrowGeometry();
     const flat = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, opacity, side: THREE.DoubleSide, ...overlay() });
