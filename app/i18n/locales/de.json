@@ -966,6 +966,7 @@
     "connect": "Mit Bomea verbinden",
     "connected": "Mit Bomea verbunden",
     "connectedAs": "Verbunden als {{name}}",
+    "addBoat": "Mein Boot hinzufügen",
     "whichBoat": "Welches Boot ist das?",
     "syncNow": "Jetzt synchronisieren",
     "synced": "Gesendet: {{trips}} Törns, {{fuel}} Tankfüllungen.",

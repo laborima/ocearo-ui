@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.2.1] - 2026-12-26
 
 Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes).
 
@@ -27,6 +27,7 @@ Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes
 - **Rules of the road**: a vessel at anchor, moored or aground is no longer said to have to keep clear of us, and a distress beacon (SART, MOB, EPIRB) gets no right of way. The same categories as ocearo-core.
 - **Autopilot**: a server that does not answer, or refuses the access, is no longer shown as "no provider installed".
 - **The tide tables of La Rochelle** are used within 50 km of it only.
+- **Bomea without a boat.** Signed in to Bomea with no boat there yet, the settings showed an empty list and greyed buttons. They now offer "Add my boat", which opens Bomea's form with the model of the 3D view filled in; back in Ocearo, the boat is linked by itself.
 
 ## [2.2.0] - 2026-12-22
 
