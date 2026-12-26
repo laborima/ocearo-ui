@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- **Bomea without a boat.** Signed in to Bomea with no boat there yet, the settings showed an empty list and greyed buttons. They now offer "Add my boat", which opens Bomea's form with the model of the 3D view filled in; back in Ocearo, the boat is linked by itself.
+
 ## [2.2.0] - 2026-12-22
 
 Zoom out of the boat and the sea becomes the Earth: chart of the region, then a globe to turn. A faster sea, values easier to read over the 3D view, and every library up to date.

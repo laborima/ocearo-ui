@@ -954,6 +954,7 @@
     "connect": "Anslut till Bomea",
     "connected": "Ansluten till Bomea",
     "connectedAs": "Ansluten som {{name}}",
+    "addBoat": "Lägg till min båt",
     "whichBoat": "Vilken båt är detta?",
     "syncNow": "Synkronisera nu",
     "synced": "Skickat: {{trips}} seglatser, {{fuel}} tankningar.",

@@ -1354,6 +1354,7 @@
     "connect": "Connect to Bomea",
     "connected": "Connected to Bomea",
     "connectedAs": "Connected as {{name}}",
+    "addBoat": "Add my boat",
     "whichBoat": "Which boat is this?",
     "syncNow": "Sync now",
     "synced": "Sent: {{trips}} voyages, {{fuel}} fuel fills.",

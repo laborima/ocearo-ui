@@ -954,6 +954,7 @@
     "connect": "Forbind til Bomea",
     "connected": "Forbundet til Bomea",
     "connectedAs": "Forbundet som {{name}}",
+    "addBoat": "Tilføj min båd",
     "whichBoat": "Hvilken båd er dette?",
     "syncNow": "Synkronisér nu",
     "synced": "Sendt: {{trips}} ture, {{fuel}} tankninger.",

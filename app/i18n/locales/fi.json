@@ -954,6 +954,7 @@
     "connect": "Yhdistä Bomeaan",
     "connected": "Yhdistetty Bomeaan",
     "connectedAs": "Yhdistetty käyttäjänä {{name}}",
+    "addBoat": "Lisää veneeni",
     "whichBoat": "Mikä vene tämä on?",
     "syncNow": "Synkronoi nyt",
     "synced": "Lähetetty: {{trips}} matkaa, {{fuel}} tankkausta.",
