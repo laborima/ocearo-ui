@@ -974,7 +974,15 @@
     "useMyModel": "3D-Modell meines Bootes verwenden",
     "disconnect": "Trennen",
     "lastSync": "Letzte Synchronisierung: {{date}}",
-    "server": "Bomea-Server"
+    "server": "Bomea-Server",
+    "errors": {
+      "offline": "Bomea ist nicht erreichbar. Internetverbindung prüfen.",
+      "signIn": "Anmeldung bei Bomea fehlgeschlagen. Erneut versuchen.",
+      "signedOut": "Von Bomea abgemeldet: bitte neu verbinden.",
+      "no3d": "Für dieses Boot gibt es auf Bomea noch kein 3D-Modell.",
+      "download": "Das 3D-Modell konnte nicht geladen werden. Erneut versuchen.",
+      "chooseBoat": "Zuerst das Boot auswählen."
+    }
   },
   "globe": {
     "open": "Globus anzeigen",

@@ -1378,7 +1378,15 @@
     "useMyModel": "Utiliser le modèle 3D de mon bateau",
     "disconnect": "Se déconnecter",
     "lastSync": "Dernière synchro : {{date}}",
-    "server": "Serveur Bomea"
+    "server": "Serveur Bomea",
+    "errors": {
+      "offline": "Bomea est injoignable. Vérifiez la connexion internet.",
+      "signIn": "La connexion à Bomea a échoué. Réessayez.",
+      "signedOut": "Session Bomea fermée : reconnectez-vous.",
+      "no3d": "Ce bateau n'a pas encore de modèle 3D sur Bomea.",
+      "download": "Le modèle 3D n'a pas pu être téléchargé. Réessayez.",
+      "chooseBoat": "Choisissez d'abord votre bateau."
+    }
   },
   "globe": {
     "open": "Voir le globe",

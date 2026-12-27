@@ -16,6 +16,7 @@
 import configService from '../settings/ConfigService';
 import { listVoyages, getSamples } from '../replay/voyageStore';
 import { fetchFuelLogEntries } from '../utils/OcearoCoreUtils';
+import { addBoatUrl, bomeaLang, logbookUrl, onBomea } from './bomeaLinks';
 
 const DEFAULT_URL = 'https://bomea.app';
 const AUTH_KEY = 'ocearoBomeaAuth';
@@ -24,6 +25,14 @@ const MODEL_CACHE = 'ocearo-bomea-models';
 const KN = 1.9438444924574;
 
 export const bomeaUrl = () => (configService.get('bomeaUrl') || DEFAULT_URL).replace(/\/$/, '');
+
+const lang = () => bomeaLang(configService.get('language'));
+
+/** An error the settings show in Ocearo's language (bomea.errors.<key>) */
+const failure = (key, message) => Object.assign(new Error(message), { bomea: key });
+
+/** fetch, with a clear error when Bomea cannot be reached */
+const reach = (...args) => fetch(...args).catch(() => { throw failure('offline', 'Bomea cannot be reached'); });
 
 // ---------- Session (tokens) ----------
 
@@ -91,12 +100,12 @@ export const connect = async () => {
     let auth = readAuth();
     // One registration per Ocearo address (RFC 7591), kept with the session
     if (!auth?.client_id || auth.redirect_uri !== redirect || auth.base !== base) {
-        const r = await fetch(`${base}/api/oauth/register`, {
+        const r = await reach(`${base}/api/oauth/register`, {
             method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ client_name: 'Ocearo', redirect_uris: [redirect] }),
         });
-        const c = await r.json();
-        if (!r.ok) throw new Error(c.error_description || 'Bomea refused the registration');
+        const c = await r.json().catch(() => ({}));
+        if (!r.ok || !c.client_id) throw failure('signIn', c.error_description || 'Bomea refused the registration');
         auth = { client_id: c.client_id, redirect_uri: redirect, base };
         writeAuth(auth);
     }
@@ -107,36 +116,47 @@ export const connect = async () => {
     const method = 'S256';
     sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state }));
     const q = new URLSearchParams({ response_type: 'code', client_id: auth.client_id, redirect_uri: redirect, scope: 'read write',
-        state, code_challenge: challenge, code_challenge_method: method, ...(chosenModel() ? { boat: chosenModel() } : {}) });
+        state, code_challenge: challenge, code_challenge_method: method, ui_locales: lang(), ...(chosenModel() ? { boat: chosenModel() } : {}) });
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Bomea's page, on another site
     window.location.href = `${base}/api/oauth/authorize?${q}`;
 };
 
-/** On load: finishes the sign-in when Bomea sent the owner back with a code. Returns true when it did. */
+// A sign-in that failed on the way back, shown once by the settings
+let signInError = null;
+export const takeSignInError = () => { const e = signInError; signInError = null; return e; };
+
+/** On load: finishes the sign-in when Bomea sent the owner back. Returns true when it did, or when it failed (takeSignInError). */
 export const handleCallback = async () => {
     if (typeof window === 'undefined') return false;
     const q = new URLSearchParams(window.location.search);
-    const code = q.get('code'), state = q.get('state');
+    const code = q.get('code'), refused = q.get('error'), state = q.get('state');
     let pkce = null;
     try { pkce = JSON.parse(sessionStorage.getItem(PKCE_KEY) || 'null'); } catch { /* ignore */ }
-    if (!code || !pkce || state !== pkce.state) return false;
+    if (!(code || refused) || !pkce || state !== pkce.state) return false;
     sessionStorage.removeItem(PKCE_KEY);
     window.history.replaceState(null, '', redirectUri());
-    const auth = readAuth();
-    const r = await fetch(`${bomeaUrl()}/api/oauth/token`, {
-        method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ grant_type: 'authorization_code', code, code_verifier: pkce.verifier, client_id: auth.client_id, redirect_uri: auth.redirect_uri }),
-    });
-    const tk = await r.json();
-    if (!r.ok) throw new Error(tk.error_description || 'Bomea sign-in failed');
-    writeAuth({ ...auth, access_token: tk.access_token, refresh_token: tk.refresh_token, expires_at: Date.now() + (tk.expires_in || 3600) * 1000 });
+    // The owner chose "Refuse" on Bomea: back to the settings, nothing to report
+    if (refused) return true;
+    try {
+        const auth = readAuth();
+        const r = await reach(`${bomeaUrl()}/api/oauth/token`, {
+            method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ grant_type: 'authorization_code', code, code_verifier: pkce.verifier, client_id: auth.client_id, redirect_uri: auth.redirect_uri }),
+        });
+        const tk = await r.json().catch(() => ({}));
+        if (!r.ok || !tk.access_token) throw failure('signIn', tk.error_description || 'Bomea sign-in failed');
+        writeAuth({ ...auth, access_token: tk.access_token, refresh_token: tk.refresh_token, expires_at: Date.now() + (tk.expires_in || 3600) * 1000 });
+    } catch (e) {
+        signInError = e;
+        window.dispatchEvent(new CustomEvent('bomea-auth'));
+    }
     return true;
 };
 
 const refreshToken = async () => {
     const auth = session();
     if (!auth?.refresh_token) return null;
-    const r = await fetch(`${bomeaUrl()}/api/oauth/token`, {
+    const r = await reach(`${bomeaUrl()}/api/oauth/token`, {
         method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: auth.refresh_token, client_id: auth.client_id }),
     });
@@ -153,14 +173,14 @@ const refreshToken = async () => {
 export const api = async (path, { method = 'GET', body } = {}) => {
     let auth = session();
     if (auth?.access_token && auth.expires_at && auth.expires_at < Date.now() + 30000) auth = await refreshToken();
-    const call = (a) => fetch(`${bomeaUrl()}/api/ocearo${path}`, {
+    const call = (a) => reach(`${bomeaUrl()}/api/ocearo${path}`, {
         method, headers: { ...(a?.access_token ? { authorization: `Bearer ${a.access_token}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
     });
     let r = await call(auth);
     if (r.status === 401 && auth?.refresh_token) { auth = await refreshToken(); if (auth) r = await call(auth); }
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(data.error || `Bomea: HTTP ${r.status}`), { status: r.status });
+    if (!r.ok) throw Object.assign(failure(r.status === 401 ? 'signedOut' : r.status >= 500 ? 'offline' : null, data.error || `Bomea: HTTP ${r.status}`), { status: r.status });
     return data;
 };
 
@@ -171,13 +191,15 @@ export const searchModels = async (q) => (await api(`/models?q=${encodeURICompon
 /** Imports a catalogue model as an Ocearo boat (kept in the settings, its glTF in the cache) and selects it. */
 export const importModel = async (slug) => {
     const m = await api(`/models/${encodeURIComponent(slug)}`);
-    if (!m.model?.url) throw new Error('This boat has no 3D model on Bomea yet');
-    const glb = await fetchModelFile(m.model.url, m.model.version, true);
-    if (!glb) throw new Error('The 3D model could not be downloaded');
+    if (!m.model?.url) throw failure('no3d', 'This boat has no 3D model on Bomea yet');
+    const url = onBomea(m.model.url, bomeaUrl());
+    const glb = await fetchModelFile(url, m.model.version, true);
+    if (!glb) throw failure('download', 'The 3D model could not be downloaded');
+    URL.revokeObjectURL(glb);
     const boat = {
         name: m.name, modelPath: 'bomea', source: 'bomea',
         capabilities: ['navigation', 'rudder', ...(m.type === 'motor' ? [] : ['sail']), 'color'],
-        bomea: { slug: m.slug, code: m.code, page: m.page, url: m.model.url, version: m.model.version, dimensions: m.dimensions, rig: m.rig, engine: m.engine, multihull: !!m.rig?.multihull },
+        bomea: { slug: m.slug, code: m.code, page: onBomea(m.page, bomeaUrl()), url, version: m.model.version, dimensions: m.dimensions, rig: m.rig, engine: m.engine, multihull: !!m.rig?.multihull },
         polar: m.polar?.vpp || null,
     };
     const list = (configService.get('bomeaBoats') || []).filter((b) => b.name !== boat.name);
@@ -188,25 +210,19 @@ export const importModel = async (slug) => {
     return boat;
 };
 
-/** The model's glTF as an object URL: from the cache, else downloaded (and cached for the sea). */
+/** The model's glTF as an object URL: from the cache, else downloaded (and cached for the sea). Null when neither works. */
 export const fetchModelFile = async (url, version, refresh = false) => {
     const key = `${url}?v=${version ?? 0}`;
-    let res = null;
-    try {
-        const cache = await caches.open(MODEL_CACHE);
-        res = refresh ? null : await cache.match(key);
-        if (!res) {
-            const auth = new URL(url, bomeaUrl()).origin === new URL(bomeaUrl()).origin ? session() : null;
-            const r = await fetch(url, { headers: auth?.access_token ? { authorization: `Bearer ${auth.access_token}` } : {} });
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            await cache.put(key, r.clone());
-            res = r;
-        }
-    } catch {
-        // no Cache API (plain http in some browsers): straight download
-        const r = await fetch(url).catch(() => null);
-        if (!r?.ok) return null;
-        res = r;
+    // No Cache API on plain http in some browsers: the model is then downloaded each time
+    const cache = await Promise.resolve().then(() => caches.open(MODEL_CACHE)).catch(() => null);
+    let res = refresh ? null : await cache?.match(key).catch(() => null);
+    if (!res) {
+        // Boats imported with an older version may carry the server's internal address
+        const at = onBomea(url, bomeaUrl());
+        const auth = new URL(at, bomeaUrl()).origin === new URL(bomeaUrl()).origin ? session() : null;
+        res = await fetch(at, { headers: auth?.access_token ? { authorization: `Bearer ${auth.access_token}` } : {} }).catch(() => null);
+        if (!res?.ok) return null;
+        await cache?.put(key, res.clone()).catch(() => { /* storage full: shown, not kept */ });
     }
     return URL.createObjectURL(await res.blob());
 };
@@ -255,7 +271,7 @@ const fuelOf = (e) => {
  */
 export const syncNow = async ({ engineSeconds = null } = {}) => {
     const { boat } = await linkedBoat();
-    if (!boat) throw new Error('Choose your boat in Settings, Bomea');
+    if (!boat) throw failure('chooseBoat', 'Choose your boat in Settings, Bomea');
     const voyages = await listVoyages().catch(() => []);
     const trips = [];
     for (const v of voyages.slice(0, 100)) trips.push(await tripOf(v));
@@ -270,22 +286,18 @@ export const syncNow = async ({ engineSeconds = null } = {}) => {
 /** The boat's maintenance logbook (bomea-logbook/1). */
 export const logbook = async () => {
     const { boat } = await linkedBoat();
-    if (!boat) throw new Error('Choose your boat in Settings, Bomea');
+    if (!boat) throw failure('chooseBoat', 'Choose your boat in Settings, Bomea');
     return api(`/boats/${boat.id}/logbook`);
 };
 
 /** Opens Bomea's form to add a boat, in a new tab. */
-export const addBoat = () => window.open(`${bomeaUrl()}/account?addmodel=${encodeURIComponent(chosenModel())}#boats`, '_blank', 'noopener');
+export const addBoat = () => window.open(addBoatUrl(bomeaUrl(), lang(), chosenModel()), '_blank', 'noopener');
 
-/** Opens a Bomea page in a new tab: the boat's logbook (with a tab), else the site. */
-export const openInBomea = async (tab = '') => {
-    let url = bomeaUrl();
-    try {
-        const { boat } = await linkedBoat();
-        if (boat) url = `${boat.logbook_page}${tab ? `?tab=${tab}` : ''}`;
-    } catch { /* not connected: the site */ }
-    window.open(url, '_blank', 'noopener');
-};
+/**
+ * Opens the linked boat's logbook on Bomea (on one of its tabs) in a new tab.
+ * Straight from the click, without asking the server first: Safari blocks a window opened later.
+ */
+export const openInBomea = (tab = '') => window.open(logbookUrl(bomeaUrl(), lang(), configService.get('bomeaBoatId'), tab), '_blank', 'noopener');
 
-const BomeaService = { bomeaUrl, isConnected, connect, disconnect, handleCallback, api, searchModels, importModel, fetchModelFile, me, linkedBoat, syncNow, logbook, addBoat, openInBomea };
+const BomeaService = { bomeaUrl, isConnected, connect, disconnect, handleCallback, takeSignInError, api, searchModels, importModel, fetchModelFile, me, linkedBoat, syncNow, logbook, addBoat, openInBomea };
 export default BomeaService;

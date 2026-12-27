@@ -158,7 +158,15 @@ export default function Home() {
     // Back from Bomea's approval page with a code: finish the sign-in and show its settings
     useEffect(() => {
         finishBomeaSignIn()
-            .then((done) => { if (done) { setRightView('settings'); configService.setCurrentView('settings'); } })
+            .then((done) => {
+                if (!done) return;
+                setRightView('settings');
+                configService.setCurrentView('settings');
+                // From the boat alone, the settings would stay hidden
+                setCurrentViewMode((mode) => (isNarrowScreen() ? VIEW_MODES.APP : mode === VIEW_MODES.BOAT ? VIEW_MODES.SPLIT : mode));
+                // Settings are long: straight to Bomea's part
+                setTimeout(() => document.getElementById('bomea')?.scrollIntoView({ block: 'start' }), 600);
+            })
             .catch((e) => console.error('Bomea sign-in:', e.message));
     }, []);
 

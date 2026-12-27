@@ -44,13 +44,13 @@ const ConfigPage = ({ onSave }) => {
             setUseAuthentication(!!configFromService.useAuthentication);
 
             if (configFromService.selectedBoat) {
-                const currentBoat = boats.find((boat) => boat.name === configFromService.selectedBoat);
-                setSelectedBoat(currentBoat || null);
+                setSelectedBoat(configService.getSelectedBoat() || null);
             }
         };
 
         loadConfiguration();
-    }, [boats]);
+        // Once: the list of boats is a new array at each render, depending on it would reload without end
+    }, []);
 
     // Update config, check for changes, and auto-save
     const updateConfig = (updates) => {

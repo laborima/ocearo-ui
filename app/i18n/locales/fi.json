@@ -974,7 +974,15 @@
     "useMyModel": "Käytä veneeni 3D-mallia",
     "disconnect": "Katkaise yhteys",
     "lastSync": "Viimeisin synkronointi: {{date}}",
-    "server": "Bomea-palvelin"
+    "server": "Bomea-palvelin",
+    "errors": {
+      "offline": "Bomeaan ei saada yhteyttä. Tarkista internetyhteys.",
+      "signIn": "Kirjautuminen Bomeaan epäonnistui. Yritä uudelleen.",
+      "signedOut": "Kirjauduttu ulos Bomeasta: yhdistä uudelleen.",
+      "no3d": "Tällä veneellä ei ole vielä 3D-mallia Bomeassa.",
+      "download": "3D-mallia ei voitu ladata. Yritä uudelleen.",
+      "chooseBoat": "Valitse ensin veneesi."
+    }
   },
   "globe": {
     "open": "Näytä maapallo",

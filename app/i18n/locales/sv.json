@@ -974,7 +974,15 @@
     "useMyModel": "Använd min båts 3D-modell",
     "disconnect": "Koppla från",
     "lastSync": "Senaste synkronisering: {{date}}",
-    "server": "Bomea-server"
+    "server": "Bomea-server",
+    "errors": {
+      "offline": "Bomea kan inte nås. Kontrollera internetanslutningen.",
+      "signIn": "Inloggningen på Bomea misslyckades. Försök igen.",
+      "signedOut": "Utloggad från Bomea: anslut igen.",
+      "no3d": "Den här båten har ännu ingen 3D-modell på Bomea.",
+      "download": "3D-modellen kunde inte hämtas. Försök igen.",
+      "chooseBoat": "Välj först din båt."
+    }
   },
   "globe": {
     "open": "Visa jordgloben",

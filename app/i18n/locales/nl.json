@@ -974,7 +974,15 @@
     "useMyModel": "3D-model van mijn boot gebruiken",
     "disconnect": "Verbinding verbreken",
     "lastSync": "Laatste synchronisatie: {{date}}",
-    "server": "Bomea-server"
+    "server": "Bomea-server",
+    "errors": {
+      "offline": "Bomea is niet bereikbaar. Controleer de internetverbinding.",
+      "signIn": "Aanmelden bij Bomea is mislukt. Probeer het opnieuw.",
+      "signedOut": "Afgemeld bij Bomea: maak opnieuw verbinding.",
+      "no3d": "Deze boot heeft nog geen 3D-model op Bomea.",
+      "download": "Het 3D-model kon niet worden gedownload. Probeer het opnieuw.",
+      "chooseBoat": "Kies eerst uw boot."
+    }
   },
   "globe": {
     "open": "Wereldbol tonen",

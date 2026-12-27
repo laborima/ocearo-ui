@@ -1,3 +1,17 @@
+## [2.2.2] - 2026-12-27
+
+### Fixed
+
+- **The 3D view stayed on "Loading 3D View..."** when the display opened with the settings beside it, as it does on the way back from Bomea. The settings page refreshed itself without end, which also kept the processor busy for nothing.
+- **"Open the logbook"** opens the boat's logbook on bomea.app, where the owner is signed in, straight from the tap: Safari no longer blocks it.
+- **"Use my boat's 3D model"** downloads the model from bomea.app too, also when Ocearo is served over HTTPS.
+- **Back from Bomea's approval page**, the display shows the Bomea settings, on a phone too. A sign-in that failed is said, instead of nothing.
+- **A boat no longer in the owner's account** is forgotten, instead of leading to a page that does not exist.
+
+### Changed
+
+- **Bomea opens in Ocearo's language**, in English for the languages it does not have. Errors with Bomea are translated.
+
 ## [2.2.1] - 2026-12-27
 
 Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes).

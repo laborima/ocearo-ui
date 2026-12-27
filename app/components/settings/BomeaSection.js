@@ -29,21 +29,29 @@ const BomeaSection = ({ onBoatImported }) => {
     const portRunTime = useSignalKPath('propulsion.port.runTime', null);
     const engineSeconds = mainRunTime ?? portRunTime;
 
-    // The member and their boats; the only boat is linked straight away
+    // Errors Ocearo knows are said in its language; Bomea's own messages as they come
+    const say = useCallback((e) => ({ err: true, text: e.bomea ? t(`bomea.errors.${e.bomea}`) : e.message }), [t]);
+
+    // The member and their boats; the only boat is linked straight away, a boat no longer theirs is forgotten
     const fetchAccount = useCallback(() => Bomea.me().then((r) => {
         setAccount(r.account); setBoats(r.boats || []);
-        if (r.boats?.length === 1 && configService.get('bomeaBoatId') !== r.boats[0].id) { configService.set('bomeaBoatId', r.boats[0].id); setBoatId(r.boats[0].id); }
-    }).catch((e) => setMsg({ err: true, text: e.message })), []);
+        const list = r.boats || [], was = configService.get('bomeaBoatId') || '';
+        const id = list.length === 1 ? list[0].id : list.some((b) => b.id === was) ? was : '';
+        if (id !== was) configService.set('bomeaBoatId', id);
+        setBoatId(id);
+    }).catch((e) => setMsg(say(e))), [say]);
     const load = useCallback(() => {
         if (Bomea.isConnected()) return fetchAccount();
         setAccount(null); setBoats([]);
     }, [fetchAccount]);
     useEffect(() => {
         if (Bomea.isConnected()) fetchAccount();
-        const on = () => { setConnected(Bomea.isConnected()); load(); };
+        const failed = () => { const e = Bomea.takeSignInError(); if (e) setMsg(say(e)); };
+        failed();
+        const on = () => { setConnected(Bomea.isConnected()); load(); failed(); };
         window.addEventListener('bomea-auth', on);
         return () => window.removeEventListener('bomea-auth', on);
-    }, [load, fetchAccount]);
+    }, [load, fetchAccount, say]);
     // No boat on Bomea yet: look again when the owner comes back from adding it there
     const noBoat = connected && !!account && boats.length === 0;
     useEffect(() => {
@@ -56,9 +64,11 @@ const BomeaSection = ({ onBoatImported }) => {
 
     const run = async (key, fn, ok) => {
         setBusy(key); setMsg(null);
-        try { const r = await fn(); if (ok) setMsg({ text: ok(r) }); } catch (e) { setMsg({ err: true, text: e.message }); }
+        try { const r = await fn(); if (ok) setMsg({ text: ok(r) }); } catch (e) { setMsg(say(e)); }
         setBusy('');
     };
+    const use = (key, slug) => run(key, async () => { const b = await Bomea.importModel(slug); onBoatImported?.(b); return b; }, (b) => t('bomea.imported', { name: b.name }));
+    const mine = boats.find((b) => b.id === boatId);
     const search = (e) => { e?.preventDefault(); run('search', async () => setResults(await Bomea.searchModels(q))); };
 
     return (
@@ -90,8 +100,7 @@ const BomeaSection = ({ onBoatImported }) => {
                                 </div>
                             </div>
                             {m.model
-                                ? <button className={tonal} disabled={!!busy} onClick={() => run(`imp-${m.slug}`, async () => { const b = await Bomea.importModel(m.slug); onBoatImported?.(b); return b; },
-                                    (b) => t('bomea.imported', { name: b.name }))}>{busy === `imp-${m.slug}` ? '…' : t('bomea.use')}</button>
+                                ? <button className={tonal} disabled={!!busy} onClick={() => use(`imp-${m.slug}`, m.slug)}>{busy === `imp-${m.slug}` ? '…' : t('bomea.use')}</button>
                                 : <span className="text-caption text-hud-muted shrink-0">{t('bomea.no3d')}</span>}
                         </li>
                     ))}
@@ -116,9 +125,8 @@ const BomeaSection = ({ onBoatImported }) => {
                             <button className={primary} disabled={!boatId || !!busy} onClick={() => run('sync', () => Bomea.syncNow({ engineSeconds }),
                                 (r) => t('bomea.synced', { trips: r.trips, fuel: r.fuel }))}>{busy === 'sync' ? '…' : t('bomea.syncNow')}</button>
                             <button className={tonal} disabled={!boatId} onClick={() => Bomea.openInBomea()}>{t('bomea.openLogbook')}</button>
-                            {boats.find((b) => b.id === boatId)?.model?.slug && (
-                                <button className={tonal} disabled={!!busy} onClick={() => run('own', async () => { const b = await Bomea.importModel(boats.find((x) => x.id === boatId).model.slug); onBoatImported?.(b); return b; },
-                                    (b) => t('bomea.imported', { name: b.name }))}>{t('bomea.useMyModel')}</button>
+                            {mine?.model?.slug && (
+                                <button className={tonal} disabled={!!busy} onClick={() => use('own', mine.model.slug)}>{busy === 'own' ? '…' : t('bomea.useMyModel')}</button>
                             )}
                         </>)}
                         <button className={tonal} onClick={() => { Bomea.disconnect(); setConnected(false); }}>{t('bomea.disconnect')}</button>

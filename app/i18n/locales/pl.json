@@ -974,7 +974,15 @@
     "useMyModel": "Użyj modelu 3D mojej łodzi",
     "disconnect": "Rozłącz",
     "lastSync": "Ostatnia synchronizacja: {{date}}",
-    "server": "Serwer Bomea"
+    "server": "Serwer Bomea",
+    "errors": {
+      "offline": "Brak połączenia z Bomea. Sprawdź połączenie z internetem.",
+      "signIn": "Logowanie do Bomea nie powiodło się. Spróbuj ponownie.",
+      "signedOut": "Wylogowano z Bomea: połącz się ponownie.",
+      "no3d": "Ta łódź nie ma jeszcze modelu 3D w Bomea.",
+      "download": "Nie udało się pobrać modelu 3D. Spróbuj ponownie.",
+      "chooseBoat": "Najpierw wybierz swoją łódź."
+    }
   },
   "globe": {
     "open": "Pokaż globus",
