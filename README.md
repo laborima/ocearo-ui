@@ -33,6 +33,7 @@
 - [Instruments and boat systems](#instruments-and-boat-systems)
 - [Offline at sea](#offline-at-sea)
 - [On board](#on-board)
+- [Your boat on Bomea](#your-boat-on-bomea)
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Development](#development)
@@ -159,6 +160,12 @@ The installation Ocearo is developed on: behind a panel of the chart table, a Ra
 ![Ocearo on the chart-table screen](docs/screenshots/onboard-3.jpg)
 
 *Photos taken with an earlier version of Ocearo.*
+
+---
+
+## Your boat on Bomea
+
+[**Bomea**](https://bomea.app) is the companion site of Ocearo, by the same author: the [specifications of thousands of boats](https://bomea.app/en/boats), [maintenance guides](https://bomea.app/en/maintenance) and a logbook for your own boat. Once you are signed in from Ocearo's settings, the logbook is kept in sync on board, and the 3D view can show your own type of boat where the catalogue has its model. Ocearo works fully without it.
 
 ---
 
