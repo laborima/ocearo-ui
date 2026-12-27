@@ -1,4 +1,4 @@
-## [2.2.1] - 2026-12-26
+## [2.2.1] - 2026-12-27
 
 Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes).
 
@@ -7,7 +7,7 @@ Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes
 - **Distress beacons raise the alarm.** A SART, MOB or EPIRB beacon received by AIS shows a banner in every view, a marker of its own on the water and a sound, with distance, bearing and the age of its position. A beacon under test is shown, without the alarm.
 - **Alarm sound on the display itself.** A person overboard and a distress beacon always sound; the alarms of the boat and a collision risk where we must keep clear do so when ocearo-core is not there to speak. Can be silenced, and switched off in the settings. Browsers let a page sound only after a first tap: the banner says so.
 - **Keep the screen on**, in the settings, off by default. Browsers allow it over HTTPS only.
-- **Correct where the anchor is**, from the rode out, the depth and the bearing (the boat's heading, or by hand): the new place is drawn before anything changes, and the move can be undone. Needs the matching version of ocearo-core.
+- **Correct where the anchor is**, from the rode out, the depth and the bearing (the boat's heading, or by hand): the new place is drawn before anything changes, and the move can be undone. Needs ocearo-core 1.4.1; not offered with an older one.
 - **Rule 19** in reduced visibility, when the server publishes it.
 - **"Unknown" vessels**: without a clear type or status, a vessel is no longer taken for a motor boat.
 - **A layout of its own for phones**: the 3D view takes the whole screen, under the notch too. Speed, heading and wind in the corner; depth, tide and forecast folded in chips, opened with a tap; the vessel to keep clear of in one banner, with its sound button; buttons in a column on the right, or in a bar at the bottom when upright. On an iPhone, where Safari has no full screen, the button says how to get it from the home screen. Tablets and computers keep theirs.

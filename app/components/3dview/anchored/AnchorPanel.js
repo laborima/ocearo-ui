@@ -30,7 +30,7 @@ const Stepper = ({ label, value, onLess, onMore, children }) => (
  * Corrects where the anchor is, from the rode out, the depth and the bearing
  * of the anchor (the boat's heading, or given by hand). The new place is drawn
  * over the anchorage before anything changes, and the last move can be undone.
- * Needs ocearo-core with an anchor down; shows nothing otherwise.
+ * Needs ocearo-core 1.4.1 with an anchor down; shows nothing otherwise.
  */
 const AnchorPanel = () => {
     const { t } = useTranslation();
@@ -73,7 +73,9 @@ const AnchorPanel = () => {
 
     useEffect(() => () => setAnchorPreview(null), []);
 
-    if (!status?.position) return null;
+    // ocearo-core before 1.4.1 knows neither the preview nor the undo: asked for
+    // a preview, it would move the anchor for good
+    if (!status?.position || typeof status.canUndo !== 'boolean') return null;
 
     const close = () => {
         setForm(null);
