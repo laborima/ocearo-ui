@@ -193,7 +193,16 @@
     "seamarksOverpass": "Von OpenSeaMap laden",
     "seamarksOverpassHint": "Tonnen und Baken über Overpass, offline gespeichert. Aus: nur AIS-Seezeichen.",
     "enabled": "Ein",
-    "disabled": "Aus"
+    "disabled": "Aus",
+    "alarmSound": "Alarmton",
+    "keepScreenOn": "Bildschirm anlassen",
+    "needsHttps": "Erfordert HTTPS",
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "signedInAs": "Angemeldet als {{name}}",
+    "signInRefused": "Falscher Benutzername oder falsches Passwort",
+    "signInFailed": "Server antwortet nicht",
+    "sessionOver": "Sitzung abgelaufen: neu anmelden"
   },
   "dashboard": {
     "environment": "Umgebung",
@@ -817,7 +826,8 @@
     "confirm": "Bestätigen",
     "applied": "An den Autopiloten gesendet",
     "standOn": "Kurshalter: Kurs und Geschwindigkeit beibehalten",
-    "avoidNoSolution": "Ausweichen: keine einzelne Kursänderung hält alle frei, Fahrt verringern"
+    "avoidNoSolution": "Ausweichen: keine einzelne Kursänderung hält alle frei, Fahrt verringern",
+    "slowDown": "Ausweichen: Fahrt verringern, nicht auf das Schiff zudrehen"
   },
   "colregs": {
     "rule": "Regel {{rule}}",
@@ -841,7 +851,9 @@
     "standOnFrom_sail": "{{name}} muss Ihnen ausweichen",
     "standOnFrom_fishing": "{{name}} muss Ihnen ausweichen",
     "standOnFrom_restricted": "{{name}} muss Ihnen ausweichen",
-    "youGiveWay": "Sie müssen ausweichen"
+    "youGiveWay": "Sie müssen ausweichen",
+    "unknownVessel": "{{name}}: Typ unbekannt, evtl. Kurshalter. Ausweichen",
+    "restrictedVisibility": "Verminderte Sicht: niemand hat Vorrang, {{name}} ausweichen"
   },
   "parking": {
     "type_bow": "Bug voraus in die Box",
@@ -954,6 +966,7 @@
     "connect": "Mit Bomea verbinden",
     "connected": "Mit Bomea verbunden",
     "connectedAs": "Verbunden als {{name}}",
+    "addBoat": "Mein Boot hinzufügen",
     "whichBoat": "Welches Boot ist das?",
     "syncNow": "Jetzt synchronisieren",
     "synced": "Gesendet: {{trips}} Törns, {{fuel}} Tankfüllungen.",
@@ -983,5 +996,34 @@
     "waypoint": "zum Wegpunkt",
     "upwind": "am Wind",
     "downwind": "vor dem Wind"
+  },
+  "distress": {
+    "title": "Notsender",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "Test",
+    "positionAge": "Alter der Position",
+    "noPosition": "Noch keine Position",
+    "navigateTo": "Zum Sender",
+    "silence": "Stumm",
+    "tapForSound": "Für Ton antippen",
+    "collision": "Kollisionsgefahr"
+  },
+  "anchor": {
+    "title": "Ankerposition",
+    "rode": "Kette draußen",
+    "depth": "Tiefe",
+    "bearing": "Peilung",
+    "auto": "Auto",
+    "apply": "Anker versetzen",
+    "undo": "Versetzen rückgängig",
+    "noBearing": "Kurs unbekannt: Peilung eingeben"
+  },
+  "phone": {
+    "apparent": "Schein",
+    "share": "Teilen",
+    "addToHome": "Zum Home-Bildschirm",
+    "openIcon": "Ocearo über das Symbol öffnen"
   }
 }

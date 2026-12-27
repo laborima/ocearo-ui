@@ -1,0 +1,51 @@
+{
+  "_comment": "Shared by ocearo-core and ocearo-ui: keep both copies identical. Degrees true, metres, same speed unit for both vessels; bearing is where the target is seen from us.",
+  "categories": [
+    {"navState": null, "shipType": null, "category": "unknown"},
+    {"navState": null, "shipType": 0, "category": "unknown"},
+    {"navState": null, "shipType": 37, "category": "unknown"},
+    {"navState": null, "shipType": 90, "category": "unknown"},
+    {"navState": "default", "shipType": 37, "category": "unknown"},
+    {"navState": "motoring", "shipType": 37, "category": "power"},
+    {"navState": "sailing", "shipType": 37, "category": "sail"},
+    {"navState": null, "shipType": 36, "category": "sail"},
+    {"navState": null, "shipType": 30, "category": "fishing"},
+    {"navState": "fishing", "shipType": 70, "category": "fishing"},
+    {"navState": "trawling", "shipType": null, "category": "fishing"},
+    {"navState": null, "shipType": 33, "category": "restricted"},
+    {"navState": "anchored", "shipType": 37, "category": "restricted"},
+    {"navState": "moored", "shipType": 70, "category": "restricted"},
+    {"navState": "not under command", "shipType": 80, "category": "restricted"},
+    {"navState": "constrained by draught", "shipType": 80, "category": "restricted"},
+    {"navState": null, "shipType": 31, "category": "power"},
+    {"navState": null, "shipType": 35, "category": "power"},
+    {"navState": null, "shipType": 40, "category": "power"},
+    {"navState": null, "shipType": 52, "category": "power"},
+    {"navState": null, "shipType": 60, "category": "power"},
+    {"navState": null, "shipType": 70, "category": "power"},
+    {"navState": null, "shipType": 89, "category": "power"}
+  ],
+  "beacons": [
+    {"mmsi": "970123456", "navState": "ais-sart", "distress": true, "test": false},
+    {"mmsi": "urn:mrn:imo:mmsi:972123456", "navState": null, "distress": true, "test": false},
+    {"mmsi": "974123456", "navState": "default", "distress": true, "test": true},
+    {"mmsi": "228000001", "navState": "ais-sart", "distress": true, "test": false},
+    {"mmsi": "228000001", "navState": "motoring", "distress": false, "test": false}
+  ],
+  "encounters": [
+    {"name": "rule 13, we overtake", "own": {"category": "sail", "course": 0, "speed": 10}, "target": {"category": "power", "bearing": 5, "distanceM": 500, "course": 0, "speed": 5}, "twd": 90, "visibilityNm": null, "expect": {"ownRole": "give-way", "rule": "13", "reason": "overtaking"}},
+    {"name": "rule 13, she overtakes us", "own": {"category": "sail", "course": 0, "speed": 6}, "target": {"category": "power", "bearing": 180, "distanceM": 500, "course": 0, "speed": 12}, "twd": 90, "visibilityNm": null, "expect": {"ownRole": "stand-on", "rule": "13", "reason": "overtaken_by_target"}},
+    {"name": "rule 13 comes before an unknown status", "own": {"category": "sail", "course": 0, "speed": 6}, "target": {"category": "unknown", "bearing": 180, "distanceM": 500, "course": 0, "speed": 12}, "twd": 90, "visibilityNm": null, "expect": {"ownRole": "stand-on", "rule": "13", "reason": "overtaken_by_target"}},
+    {"name": "rule 18, sail and fishing", "own": {"category": "sail", "course": 0, "speed": 6}, "target": {"category": "fishing", "bearing": 30, "distanceM": 800, "course": 300, "speed": 3}, "twd": 90, "visibilityNm": null, "expect": {"ownRole": "give-way", "rule": "18", "reason": "give_way_to_fishing"}},
+    {"name": "rule 18, power keeps clear of sail", "own": {"category": "sail", "course": 0, "speed": 6}, "target": {"category": "power", "bearing": 60, "distanceM": 900, "course": 270, "speed": 12}, "twd": 90, "visibilityNm": null, "expect": {"ownRole": "stand-on", "rule": "18", "reason": "stand_on_from_power"}},
+    {"name": "rule 12, opposite tacks", "own": {"category": "sail", "course": 45, "speed": 6}, "target": {"category": "sail", "bearing": 90, "distanceM": 600, "course": 315, "speed": 6}, "twd": 0, "visibilityNm": null, "expect": {"ownRole": "give-way", "rule": "12a-i", "reason": "port_tack"}},
+    {"name": "rule 12, same tack, she is to windward", "own": {"category": "sail", "course": 315, "speed": 6}, "target": {"category": "sail", "bearing": 45, "distanceM": 300, "course": 315, "speed": 6}, "twd": 0, "visibilityNm": null, "expect": {"ownRole": "stand-on", "rule": "12a-ii", "reason": "target_windward"}},
+    {"name": "rule 14, head-on", "own": {"category": "power", "course": 0, "speed": 6}, "target": {"category": "power", "bearing": 2, "distanceM": 2000, "course": 180, "speed": 10}, "twd": null, "visibilityNm": null, "expect": {"ownRole": "both", "rule": "14", "reason": "head_on"}},
+    {"name": "rule 15, she is to starboard", "own": {"category": "power", "course": 0, "speed": 6}, "target": {"category": "power", "bearing": 45, "distanceM": 2000, "course": 270, "speed": 10}, "twd": null, "visibilityNm": null, "expect": {"ownRole": "give-way", "rule": "15", "reason": "crossing_starboard"}},
+    {"name": "rule 15, she is to port", "own": {"category": "power", "course": 0, "speed": 6}, "target": {"category": "power", "bearing": -45, "distanceM": 2000, "course": 90, "speed": 10}, "twd": null, "visibilityNm": null, "expect": {"ownRole": "stand-on", "rule": "15", "reason": "crossing_port"}},
+    {"name": "unknown status, to starboard, we sail", "own": {"category": "sail", "course": 0, "speed": 6}, "target": {"category": "unknown", "bearing": 60, "distanceM": 900, "course": 270, "speed": 5}, "twd": 90, "visibilityNm": null, "expect": {"ownRole": "give-way", "rule": "2", "reason": "unknown_vessel", "neverPort": true}},
+    {"name": "unknown status, to port, we motor", "own": {"category": "power", "course": 0, "speed": 6}, "target": {"category": "unknown", "bearing": -45, "distanceM": 900, "course": 90, "speed": 5}, "twd": null, "visibilityNm": null, "expect": {"ownRole": "give-way", "rule": "2", "reason": "unknown_vessel", "neverPort": true}},
+    {"name": "rule 19, nobody stands on", "own": {"category": "sail", "course": 0, "speed": 6}, "target": {"category": "power", "bearing": 60, "distanceM": 900, "course": 270, "speed": 12}, "twd": 90, "visibilityNm": 0.5, "expect": {"ownRole": "give-way", "rule": "19", "reason": "restricted_visibility", "neverPort": true}},
+    {"name": "good visibility, the usual rules", "own": {"category": "sail", "course": 0, "speed": 6}, "target": {"category": "power", "bearing": 60, "distanceM": 900, "course": 270, "speed": 12}, "twd": 90, "visibilityNm": 5, "expect": {"ownRole": "stand-on", "rule": "18", "reason": "stand_on_from_power"}}
+  ]
+}

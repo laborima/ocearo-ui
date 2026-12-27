@@ -19,6 +19,9 @@ import {
     faBug
 } from '@fortawesome/free-solid-svg-icons';
 import configService from './settings/ConfigService';
+import { DND_APPEARANCE } from './BottomNavigation';
+import useDnd from './hooks/useDnd';
+import { canFullscreen } from './utils/fullscreen';
 import { isOcearoCoreEnabled } from './utils/OcearoCoreUtils';
 import { useTranslation } from 'react-i18next';
 
@@ -38,11 +41,19 @@ const MenuButton = ({ icon, label, onClick, onClose }) => (
     </button>
 );
 
+/** ocearo-core's voice, in the menu where the bottom bar is not there */
+const VoiceButton = ({ onClose }) => {
+    const { t } = useTranslation();
+    const [mode, cycle] = useDnd();
+    return <MenuButton onClose={onClose} icon={DND_APPEARANCE[mode].icon} label={t(`nav.dnd.${mode}`)} onClick={cycle} />;
+};
+
 const AppMenu = ({
     handleSetRightView,
     toggleSettings,
     toggleFullscreen,
     setShowAppMenu,
+    phone = false,
 }) => {
     const { t } = useTranslation();
     const jarvisEnabled = isOcearoCoreEnabled();
@@ -70,6 +81,7 @@ const AppMenu = ({
                     label={t('menu.dashboard')} 
                     onClick={() => handleSetRightView('dashboard')} 
                 /> 
+                {phone && jarvisEnabled && <VoiceButton onClose={() => {}} />}
                 {jarvisEnabled && (
                     <MenuButton onClose={closeMenu}
                         icon={faBook} 
@@ -132,11 +144,11 @@ const AppMenu = ({
                     onClick={() => handleSetRightView('mediaplayer')}
                 />
 
-                <MenuButton onClose={closeMenu}
+                {(!phone || canFullscreen()) && <MenuButton onClose={closeMenu}
                     icon={faExpand}
                     label={t('menu.toggleFullscreen')}
                     onClick={toggleFullscreen}
-                />
+                />}
 
 
                 {debugMode && (

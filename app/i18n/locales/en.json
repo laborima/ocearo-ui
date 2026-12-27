@@ -193,7 +193,16 @@
     "seamarksOverpass": "Download from OpenSeaMap",
     "seamarksOverpassHint": "Buoys and beacons through Overpass, kept for offline use. Off: AIS marks only.",
     "enabled": "Enabled",
-    "disabled": "Disabled"
+    "disabled": "Disabled",
+    "alarmSound": "Alarm sound",
+    "keepScreenOn": "Keep screen on",
+    "needsHttps": "Needs HTTPS",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {{name}}",
+    "signInRefused": "Wrong user name or password",
+    "signInFailed": "The server does not answer",
+    "sessionOver": "Session expired: sign in again"
   },
   "dashboard": {
     "environment": "Environment",
@@ -312,6 +321,8 @@
     "failedToTack": "Failed to tack: {{message}}",
     "failedToGybe": "Failed to gybe: {{message}}",
     "failedToSaveConfig": "Failed to save controller config: {{message}}",
+    "serverUnreachable": "The Signal K server does not answer ({{url}}) — check the address in the settings and the network. This view is read-only.",
+    "accessDenied": "The Signal K server ({{url}}) refuses the access to the autopilot — check the login in the settings. This view is read-only.",
     "providerMissing": "No autopilot provider installed on the Signal K server — this view is read-only.",
     "providerMissingButDetected": "Pilot detected on the NMEA2000 bus, but no autopilot provider is installed on the Signal K server — controls are disabled.",
     "noDeviceRegistered": "The autopilot API is available but no device is registered — check the provider plugin configuration.",
@@ -818,7 +829,8 @@
     "confirm": "Confirm",
     "applied": "Sent to the autopilot",
     "standOn": "Right of way: hold course and speed",
-    "avoidNoSolution": "Keep clear: no single course change clears every vessel, slow down"
+    "avoidNoSolution": "Keep clear: no single course change clears every vessel, slow down",
+    "slowDown": "Keep clear: slow down, do not turn towards her"
   },
   "colregs": {
     "rule": "rule {{rule}}",
@@ -842,7 +854,9 @@
     "standOnFrom_sail": "{{name}} must keep clear of you",
     "standOnFrom_fishing": "{{name}} must keep clear of you",
     "standOnFrom_restricted": "{{name}} must keep clear of you",
-    "youGiveWay": "You must give way"
+    "youGiveWay": "You must give way",
+    "unknownVessel": "{{name}}: type unknown, she may have right of way. Keep clear",
+    "restrictedVisibility": "Restricted visibility: nobody has right of way, keep clear of {{name}}"
   },
   "parking": {
     "type_bow": "Bow-in berth",
@@ -958,7 +972,7 @@
         },
         "phone": {
           "title": "On a phone",
-          "text": "The bottom bar keeps the essentials: System, Voice, MOB, the readings and the Apps menu, which holds the chart, weather, dashboard and help. Add Ocearo to the home screen for a full-screen app."
+          "text": "The 3D view fills the screen. The buttons give the mode, MOB, the layers, the globe and the Apps menu, which holds every page and the settings. Tap the tide or the forecast to open it. On an iPhone, add Ocearo to the home screen for full screen."
         },
         "settings": {
           "title": "Make it yours",
@@ -1301,7 +1315,9 @@
       "power": "Power-driven",
       "sail": "Sailing",
       "fishing": "Fishing",
-      "restricted": "Restricted in ability to manoeuvre"
+      "restricted": "Restricted in ability to manoeuvre",
+      "distress": "Distress beacon (SART, MOB, EPIRB)",
+      "unknown": "Type unknown"
     },
     "navState": {
       "motoring": "Under engine",
@@ -1354,6 +1370,7 @@
     "connect": "Connect to Bomea",
     "connected": "Connected to Bomea",
     "connectedAs": "Connected as {{name}}",
+    "addBoat": "Add my boat",
     "whichBoat": "Which boat is this?",
     "syncNow": "Sync now",
     "synced": "Sent: {{trips}} voyages, {{fuel}} fuel fills.",
@@ -1383,5 +1400,34 @@
     "waypoint": "to the waypoint",
     "upwind": "upwind",
     "downwind": "downwind"
+  },
+  "distress": {
+    "title": "Distress beacon",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "position age",
+    "noPosition": "No position yet",
+    "navigateTo": "Go to beacon",
+    "silence": "Silence",
+    "tapForSound": "Tap for sound",
+    "collision": "Collision risk"
+  },
+  "anchor": {
+    "title": "Anchor position",
+    "rode": "Rode out",
+    "depth": "Depth",
+    "bearing": "Bearing",
+    "auto": "Auto",
+    "apply": "Move anchor",
+    "undo": "Undo move",
+    "noBearing": "Heading unknown: enter a bearing"
+  },
+  "phone": {
+    "apparent": "App.",
+    "share": "Share",
+    "addToHome": "Add to Home Screen",
+    "openIcon": "Open Ocearo from its icon"
   }
 }

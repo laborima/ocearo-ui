@@ -4,6 +4,7 @@
  */
 
 import configService from '../settings/ConfigService';
+import { sessionFetch } from '../services/session';
 
 /**
  * Base configuration for OcearoCore API calls
@@ -25,9 +26,6 @@ const getOcearoCoreConfig = () => {
     enabled: config.ocearoCoreEnabled !== false,
     baseUrl,
     timeout: 60000, // 60 second timeout for AI responses
-    useAuthentication: config.useAuthentication || false,
-    username: config.username || '',
-    password: config.password || ''
   };
 };
 
@@ -57,35 +55,12 @@ export const makeOcearoCoreApiCall = async (endpoint, options = {}) => {
   try {
     const url = `${config.baseUrl}/plugins/ocearo-core${endpoint}`;
 
-    // Build headers with optional Basic Auth if username is provided
-    const headers = {
-      'Content-Type': 'application/json',
-      ...fetchOptions.headers
-    };
-
-    // Always include credentials to support SignalK session cookies
-    // This is required for authenticated plugin endpoints
-    let credentialsOption = 'include';
-
-    // Add Basic Auth header if authentication is enabled and username is provided
-    if (config.useAuthentication && config.username) {
-      try {
-        // btoa is available in browsers; guard in case of environment issues
-        const token = typeof btoa === 'function'
-          ? btoa(`${config.username}:${config.password || ''}`)
-          : Buffer.from(`${config.username}:${config.password || ''}`).toString('base64');
-        headers['Authorization'] = `Basic ${token}`;
-      } catch (_) {
-        // If encoding fails, skip adding the header
-      }
-    }
-
-    const response = await fetch(url, {
-      signal: controller.signal,
-      headers,
-      // Use omit if we have auth header, otherwise include to support session cookies
-      credentials: credentialsOption,
-      ...fetchOptions
+    const response = await sessionFetch(url, {
+      // Without a token, the cookie of the Signal K admin page signs us in
+      credentials: 'include',
+      ...fetchOptions,
+      headers: { 'Content-Type': 'application/json', ...fetchOptions.headers },
+      signal: controller.signal
     });
 
     clearTimeout(timeoutId);
@@ -586,15 +561,26 @@ export const anchorSetRadius = async (radiusMetres) => {
  * Reposition anchor using rode length and depth
  * @param {number} rodeLength  metres
  * @param {number} anchorDepth metres
- * @returns {Promise<Object>}
+ * @param {Object} [options]
+ * @param {number|null} [options.bearing] direction of the anchor from the boat,
+ *        degrees true; the boat's heading when not given
+ * @param {boolean} [options.preview] only say where it would go
+ * @returns {Promise<Object>} { anchorPosition, bearing, bearingSource: 'manual'|'auto'|'none', canUndo }
  */
-export const anchorReposition = async (rodeLength, anchorDepth) => {
+export const anchorReposition = async (rodeLength, anchorDepth, { bearing = null, preview = false } = {}) => {
   if (!rodeLength || rodeLength <= 0) throw new Error('rodeLength must be a positive number (metres)');
   if (!anchorDepth || anchorDepth <= 0) throw new Error('anchorDepth must be a positive number (metres)');
   return await makeOcearoCoreApiCall('/navigation/anchor/reposition', {
     method: 'POST',
-    body: JSON.stringify({ rodeLength, anchorDepth })
+    body: JSON.stringify({ rodeLength, anchorDepth, ...(bearing === null ? {} : { bearing }), ...(preview ? { preview } : {}) })
   });
+};
+
+/**
+ * Put the anchor back where it was before the last repositioning
+ */
+export const undoAnchorReposition = async () => {
+  return await makeOcearoCoreApiCall('/navigation/anchor/reposition/undo', { method: 'POST', body: '{}' });
 };
 
 /**
@@ -856,6 +842,7 @@ const OcearoCoreUtils = {
   anchorRaise,
   anchorSetRadius,
   anchorReposition,
+  undoAnchorReposition,
   getAnchorStatus,
   
   // Utility functions

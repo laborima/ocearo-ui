@@ -3,13 +3,13 @@ import { useMemo } from 'react';
 import { useAIS } from '../3dview/ais/AISContext';
 import { useSignalKPaths, useSignalKPrefix } from './useSignalK';
 import usePolarPerformance from './usePolarPerformance';
-import { rightOfWay, targetCategory } from '../utils/Colregs';
+import { isDistressBeacon, rightOfWay, targetCategory } from '../utils/Colregs';
 import configService from '../settings/ConfigService';
 import { useOcearoContext } from '../context/OcearoContext';
 
 const NO_TARGETS = [];
 
-const PATHS = ['navigation.speedOverGround', 'navigation.courseOverGroundTrue'];
+const PATHS = ['navigation.speedOverGround', 'navigation.courseOverGroundTrue', 'environment.outside.visibility'];
 
 /**
  * Our COLREG category: power when an engine turns (a sailing yacht under
@@ -62,13 +62,14 @@ const useColregs = ({ always = false } = {}) => {
         const encounters = [];
         if (Number.isFinite(course)) {
             for (const t of targets) {
-                if (t.risk !== 'danger') continue;
+                if (t.risk !== 'danger' || isDistressBeacon(t)) continue;
                 const targetCourse = t.cog ?? t.cogMagnetic ?? t.heading;
                 if (!Number.isFinite(targetCourse) || t.sceneX === null) continue;
                 const role = rightOfWay(
                     { course, speed, category: ownCategory },
                     { x: t.sceneX / scale, y: -t.sceneZ / scale, course: targetCourse, speed: t.sog ?? 0, category: targetCategory(t) },
                     twd,
+                    v['environment.outside.visibility'],
                 );
                 // Snapshot: the AIS store mutates targets in place
                 encounters.push({ target: { ...t }, role });

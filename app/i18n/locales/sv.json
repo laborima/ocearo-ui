@@ -193,7 +193,16 @@
     "seamarksOverpass": "Hämta från OpenSeaMap",
     "seamarksOverpassHint": "Bojar och prickar via Overpass, sparade för offlineanvändning. Av: endast AIS-märken.",
     "enabled": "På",
-    "disabled": "Av"
+    "disabled": "Av",
+    "alarmSound": "Larmljud",
+    "keepScreenOn": "Håll skärmen tänd",
+    "needsHttps": "Kräver HTTPS",
+    "signIn": "Logga in",
+    "signOut": "Logga ut",
+    "signedInAs": "Inloggad som {{name}}",
+    "signInRefused": "Fel användarnamn eller lösenord",
+    "signInFailed": "Servern svarar inte",
+    "sessionOver": "Sessionen har gått ut: logga in igen"
   },
   "dashboard": {
     "environment": "Miljö",
@@ -817,7 +826,8 @@
     "confirm": "Bekräfta",
     "applied": "Skickat till autopiloten",
     "standOn": "Den andra har väjningsplikt: håll kurs och fart",
-    "avoidNoSolution": "Håll undan: ingen enskild kursändring klarar alla, minska farten"
+    "avoidNoSolution": "Håll undan: ingen enskild kursändring klarar alla, minska farten",
+    "slowDown": "Håll undan: minska farten, gira inte mot fartyget"
   },
   "colregs": {
     "rule": "regel {{rule}}",
@@ -841,7 +851,9 @@
     "standOnFrom_sail": "{{name}} ska hålla undan för dig",
     "standOnFrom_fishing": "{{name}} ska hålla undan för dig",
     "standOnFrom_restricted": "{{name}} ska hålla undan för dig",
-    "youGiveWay": "Du har väjningsplikt"
+    "youGiveWay": "Du har väjningsplikt",
+    "unknownVessel": "{{name}}: okänd typ, kan ha företräde. Håll undan",
+    "restrictedVisibility": "Nedsatt sikt: ingen har företräde, håll undan för {{name}}"
   },
   "parking": {
     "type_bow": "Fören in",
@@ -954,6 +966,7 @@
     "connect": "Anslut till Bomea",
     "connected": "Ansluten till Bomea",
     "connectedAs": "Ansluten som {{name}}",
+    "addBoat": "Lägg till min båt",
     "whichBoat": "Vilken båt är detta?",
     "syncNow": "Synkronisera nu",
     "synced": "Skickat: {{trips}} seglatser, {{fuel}} tankningar.",
@@ -983,5 +996,34 @@
     "waypoint": "mot waypointen",
     "upwind": "på kryss",
     "downwind": "på läns"
+  },
+  "distress": {
+    "title": "Nödsändare",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "positionens ålder",
+    "noPosition": "Ingen position ännu",
+    "navigateTo": "Gå till sändaren",
+    "silence": "Tysta",
+    "tapForSound": "Tryck för ljud",
+    "collision": "Kollisionsrisk"
+  },
+  "anchor": {
+    "title": "Ankarets position",
+    "rode": "Utlagd kätting",
+    "depth": "Djup",
+    "bearing": "Bäring",
+    "auto": "Auto",
+    "apply": "Flytta ankaret",
+    "undo": "Ångra flytten",
+    "noBearing": "Okänd kurs: ange bäring"
+  },
+  "phone": {
+    "apparent": "Sken.",
+    "share": "Dela",
+    "addToHome": "Lägg till på hemskärmen",
+    "openIcon": "Öppna Ocearo från ikonen"
   }
 }

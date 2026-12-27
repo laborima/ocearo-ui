@@ -1,4 +1,6 @@
 import OfflineSection from './OfflineSection';
+import SignInForm from './SignInForm';
+import { SIGNED_OUT } from '../services/signalkSession';
 import BomeaSection from './BomeaSection';
 import Bomea from '../services/BomeaService';
 import React, { useState, useEffect } from 'react';
@@ -6,6 +8,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import configService from './ConfigService';
 import { THEME_MODES } from '../theme/themes';
+import { canKeepScreenOn } from '../alarms/useWakeLock';
 import { RENDER_QUALITIES } from '../utils/RenderProfile';
 import { useOcearoContext } from '../context/OcearoContext';
 import { SUPPORTED_LANGUAGES } from '../../i18n/i18n';
@@ -23,7 +26,7 @@ const ConfigPage = ({ onSave }) => {
 
     const [config, setConfig] = useState(initialConfig);
     const [useAuthentication, setUseAuthentication] = useState(
-        initialConfig.useAuthentication || !!initialConfig.username || !!initialConfig.password
+        !!initialConfig.useAuthentication
     );
     const [signalKUrlSet, setSignalKUrlSet] = useState(initialConfig.signalKUrlSet || false);
     const [selectedBoat, setSelectedBoat] = useState(null);
@@ -38,7 +41,7 @@ const ConfigPage = ({ onSave }) => {
             
             // Initialize states from config
             setSignalKUrlSet(configFromService.signalKUrlSet || false);
-            setUseAuthentication(configFromService.useAuthentication || !!configFromService.username || !!configFromService.password);
+            setUseAuthentication(!!configFromService.useAuthentication);
 
             if (configFromService.selectedBoat) {
                 const currentBoat = boats.find((boat) => boat.name === configFromService.selectedBoat);
@@ -69,16 +72,14 @@ const ConfigPage = ({ onSave }) => {
             if (updates.signalKUrlSet === false) {
                 // If turning off custom URL, use computed URL
                 updatedConfig.signalkUrl = computedSignalKUrl;
-                updatedConfig.username = '';
-                updatedConfig.password = '';
+                Object.assign(updatedConfig, SIGNED_OUT);
                 updatedConfig.useAuthentication = false;
             }
             // If turning on custom URL, keep the current URL (don't overwrite)
         } else if (!signalKUrlSet && !updates.hasOwnProperty('signalkUrl')) {
             // Only apply computed URL if signalKUrlSet is false and we're not setting URL
             updatedConfig.signalkUrl = computedSignalKUrl;
-            updatedConfig.username = '';
-            updatedConfig.password = '';
+            Object.assign(updatedConfig, SIGNED_OUT);
         }
         
         // Handle authentication toggle separately
@@ -86,8 +87,7 @@ const ConfigPage = ({ onSave }) => {
             updatedConfig.useAuthentication = updates.useAuthentication;
             if (!updates.useAuthentication) {
                 // Clear auth credentials when authentication is disabled
-                updatedConfig.username = '';
-                updatedConfig.password = '';
+                Object.assign(updatedConfig, SIGNED_OUT);
             }
         }
         
@@ -254,28 +254,7 @@ const ConfigPage = ({ onSave }) => {
                                         </label>
                                     </div>
 
-                                    {useAuthentication && (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div className="space-y-2">
-                                                <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.username')}</label>
-                                                <input
-                                                    type="text"
-                                                    className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors"
-                                                    value={config.username || ''}
-                                                    onChange={(e) => updateConfig({ username: e.target.value })}
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.password')}</label>
-                                                <input
-                                                    type="password"
-                                                    className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors"
-                                                    value={config.password || ''}
-                                                    onChange={(e) => updateConfig({ password: e.target.value })}
-                                                />
-                                            </div>
-                                        </div>
-                                    )}
+                                    {useAuthentication && <SignInForm key={config.signalkUrl} />}
                                 </motion.div>
                             )}
                         </section>
@@ -513,6 +492,41 @@ const ConfigPage = ({ onSave }) => {
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="p-4 rounded-xl bg-hud-bg tesla-hover border border-hud">
+                                    <label className="flex items-center justify-between cursor-pointer">
+                                        <div className="space-y-1">
+                                            <span className="text-label font-bold uppercase tracking-widest text-hud-secondary">{t('settings.alarmSound')}</span>
+                                            <p className="text-caption text-hud-muted font-medium uppercase tracking-wider">
+                                                {config.alarmSound ? t('settings.enabled') : t('settings.disabled')}
+                                            </p>
+                                        </div>
+                                        <input
+                                            type="checkbox"
+                                            className="sr-only peer"
+                                            checked={config.alarmSound || false}
+                                            onChange={(e) => updateConfig({ alarmSound: e.target.checked })}
+                                        />
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                    </label>
+                                </div>
+                                <div className="p-4 rounded-xl bg-hud-bg tesla-hover border border-hud">
+                                    <label className="flex items-center justify-between cursor-pointer">
+                                        <div className="space-y-1">
+                                            <span className="text-label font-bold uppercase tracking-widest text-hud-secondary">{t('settings.keepScreenOn')}</span>
+                                            <p className="text-caption text-hud-muted font-medium uppercase tracking-wider">
+                                                {!canKeepScreenOn() ? t('settings.needsHttps') : config.keepScreenOn ? t('settings.enabled') : t('settings.disabled')}
+                                            </p>
+                                        </div>
+                                        <input
+                                            type="checkbox"
+                                            className="sr-only peer"
+                                            checked={config.keepScreenOn || false}
+                                            disabled={!canKeepScreenOn()}
+                                            onChange={(e) => updateConfig({ keepScreenOn: e.target.checked })}
+                                        />
+                                        <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
+                                    </label>
+                                </div>
                                 <div className="p-4 rounded-xl bg-hud-bg tesla-hover border border-hud">
                                     <label className="flex items-center justify-between cursor-pointer">
                                         <div className="space-y-1">

@@ -193,7 +193,16 @@
     "seamarksOverpass": "Descarregar do OpenSeaMap",
     "seamarksOverpassHint": "Boias e balizas via Overpass, guardadas para uso offline. Desligado: só marcas AIS.",
     "enabled": "Ligado",
-    "disabled": "Desligado"
+    "disabled": "Desligado",
+    "alarmSound": "Som dos alarmes",
+    "keepScreenOn": "Manter o ecrã ligado",
+    "needsHttps": "Requer HTTPS",
+    "signIn": "Iniciar sessão",
+    "signOut": "Terminar sessão",
+    "signedInAs": "Sessão de {{name}}",
+    "signInRefused": "Utilizador ou palavra-passe incorretos",
+    "signInFailed": "O servidor não responde",
+    "sessionOver": "Sessão expirada: inicie sessão novamente"
   },
   "dashboard": {
     "environment": "Ambiente",
@@ -817,7 +826,8 @@
     "confirm": "Confirmar",
     "applied": "Enviado ao piloto automático",
     "standOn": "Navio com prioridade: manter rumo e velocidade",
-    "avoidNoSolution": "Afaste-se: nenhuma mudança de rumo livra todos, reduza a velocidade"
+    "avoidNoSolution": "Afaste-se: nenhuma mudança de rumo livra todos, reduza a velocidade",
+    "slowDown": "Afaste-se: reduza a velocidade, não guine para ele"
   },
   "colregs": {
     "rule": "regra {{rule}}",
@@ -841,7 +851,9 @@
     "standOnFrom_sail": "{{name}} deve afastar-se de si",
     "standOnFrom_fishing": "{{name}} deve afastar-se de si",
     "standOnFrom_restricted": "{{name}} deve afastar-se de si",
-    "youGiveWay": "Deve dar passagem"
+    "youGiveWay": "Deve dar passagem",
+    "unknownVessel": "{{name}}: tipo desconhecido, pode ter prioridade. Afaste-se",
+    "restrictedVisibility": "Visibilidade reduzida: ninguém tem prioridade, afaste-se de {{name}}"
   },
   "parking": {
     "type_bow": "Amarração de proa",
@@ -954,6 +966,7 @@
     "connect": "Ligar ao Bomea",
     "connected": "Ligado ao Bomea",
     "connectedAs": "Ligado como {{name}}",
+    "addBoat": "Adicionar o meu barco",
     "whichBoat": "Que barco é este?",
     "syncNow": "Sincronizar agora",
     "synced": "Enviado: {{trips}} viagens, {{fuel}} abastecimentos.",
@@ -983,5 +996,34 @@
     "waypoint": "para o waypoint",
     "upwind": "à bolina",
     "downwind": "à popa"
+  },
+  "distress": {
+    "title": "Baliza de socorro",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "teste",
+    "positionAge": "idade da posição",
+    "noPosition": "Ainda sem posição",
+    "navigateTo": "Ir à baliza",
+    "silence": "Silenciar",
+    "tapForSound": "Toque para ouvir",
+    "collision": "Risco de colisão"
+  },
+  "anchor": {
+    "title": "Posição da âncora",
+    "rode": "Amarra largada",
+    "depth": "Profundidade",
+    "bearing": "Marcação",
+    "auto": "Auto",
+    "apply": "Mover a âncora",
+    "undo": "Desfazer a mudança",
+    "noBearing": "Rumo desconhecido: indique a marcação"
+  },
+  "phone": {
+    "apparent": "Apar.",
+    "share": "Partilhar",
+    "addToHome": "Adicionar ao ecrã principal",
+    "openIcon": "Abrir o Ocearo a partir do ícone"
   }
 }

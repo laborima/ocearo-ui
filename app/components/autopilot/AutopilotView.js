@@ -104,7 +104,12 @@ export default function AutopilotView() {
     const fetchAutopilotData = useCallback(async () => {
         try {
             // An empty device list means no v2 provider (or none registered)
-            const deviceList = await signalKService.getAutopilotDevices();
+            // A server that cannot be asked is not a server without provider
+            let failure = null;
+            const deviceList = await signalKService.getAutopilotDevices().catch((err) => {
+                failure = err.status === 401 || err.status === 403 ? 'autopilot.accessDenied' : 'autopilot.serverUnreachable';
+                return [];
+            });
             const available = deviceList.length > 0;
             setDevices(deviceList);
 
@@ -121,7 +126,7 @@ export default function AutopilotView() {
                               vals['steering.autopilot.target.windAngleApparent'];
 
                 setError(null);
-                setReadOnly(debugMode ? null : state ? 'autopilot.providerMissingButDetected' : 'autopilot.providerMissing');
+                setReadOnly(debugMode ? null : failure ?? (state ? 'autopilot.providerMissingButDetected' : 'autopilot.providerMissing'));
 
                 setAutopilotData({
                     state: state ?? (debugMode ? 'standby' : 'off-line'),
@@ -351,7 +356,7 @@ export default function AutopilotView() {
             {readOnly && (
                 <div className="tesla-card flex items-start gap-3">
                     <FontAwesomeIcon icon={faExclamationTriangle} className="text-oYellow mt-0.5" />
-                    <p className="text-label text-hud-secondary">{t(readOnly)}</p>
+                    <p className="text-label text-hud-secondary">{t(readOnly, { url: configService.getSignalKUrl() })}</p>
                 </div>
             )}
 

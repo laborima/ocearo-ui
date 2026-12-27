@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faShip,
@@ -16,11 +16,10 @@ import BottomEnvironmentalWidget from './widgets/BottomEnvironmentalWidget';
 import MobButton from './mob/MobButton';
 import { useTranslation } from 'react-i18next';
 import configService from './settings/ConfigService';
-import { getOcearoCoreDnd, setOcearoCoreDnd, isOcearoCoreEnabled } from './utils/OcearoCoreUtils';
+import useDnd from './hooks/useDnd';
+import { isOcearoCoreEnabled } from './utils/OcearoCoreUtils';
 
-// Do-not-disturb cycle: normal -> safety announcements only -> full silence
-const DND_MODES = ['off', 'safety', 'all'];
-const DND_APPEARANCE = {
+export const DND_APPEARANCE = {
   off: { icon: faVolumeHigh, badgeColor: null },
   safety: { icon: faShieldHalved, badgeColor: 'bg-oYellow' },
   all: { icon: faVolumeXmark, badgeColor: 'bg-oRed' }
@@ -48,38 +47,7 @@ const BottomNavigation = ({ setRightView, toggleLayout, toggleAppMenu }) => {
   const { t } = useTranslation();
   const textColor = 'text-hud-main';
 
-  const [dndMode, setDndMode] = useState('off');
-
-  // Sync DND state with ocearo-core (it can also be toggled via API, e.g. auto cinema mode)
-  useEffect(() => {
-    if (!isOcearoCoreEnabled()) return undefined;
-    let cancelled = false;
-    const refresh = async () => {
-      try {
-        const status = await getOcearoCoreDnd();
-        if (!cancelled && status?.mode) setDndMode(status.mode);
-      } catch (_) {
-        // ocearo-core unreachable: keep last known state
-      }
-    };
-    refresh();
-    const timer = setInterval(refresh, 30000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-  }, []);
-
-  const cycleDnd = async () => {
-    const next = DND_MODES[(DND_MODES.indexOf(dndMode) + 1) % DND_MODES.length];
-    setDndMode(next);
-    try {
-      await setOcearoCoreDnd(next);
-    } catch (error) {
-      console.warn('Failed to set DND mode:', error);
-      setDndMode(dndMode);
-    }
-  };
+  const [dndMode, cycleDnd] = useDnd();
 
   const config = configService.getAll();
   const settingsBadgeColor = config.debugMode

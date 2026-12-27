@@ -193,7 +193,16 @@
     "seamarksOverpass": "Télécharger depuis OpenSeaMap",
     "seamarksOverpassHint": "Bouées et balises via Overpass, gardées pour le hors-ligne. Désactivé : balises AIS seulement.",
     "enabled": "Activé",
-    "disabled": "Désactivé"
+    "disabled": "Désactivé",
+    "alarmSound": "Son des alarmes",
+    "keepScreenOn": "Garder l'écran allumé",
+    "needsHttps": "Nécessite HTTPS",
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "signedInAs": "Connecté : {{name}}",
+    "signInRefused": "Nom d'utilisateur ou mot de passe incorrect",
+    "signInFailed": "Le serveur ne répond pas",
+    "sessionOver": "Session expirée : reconnectez-vous"
   },
   "dashboard": {
     "environment": "Environnement",
@@ -312,6 +321,8 @@
     "failedToTack": "Échec du virement : {{message}}",
     "failedToGybe": "Échec de l'empannage : {{message}}",
     "failedToSaveConfig": "Échec de la sauvegarde de la configuration : {{message}}",
+    "serverUnreachable": "Le serveur Signal K ne répond pas ({{url}}) — vérifiez l'adresse dans les réglages et le réseau. Cette vue est en lecture seule.",
+    "accessDenied": "Le serveur Signal K ({{url}}) refuse l'accès au pilote automatique — vérifiez l'identifiant dans les réglages. Cette vue est en lecture seule.",
     "providerMissing": "Aucun fournisseur d'autopilote installé sur le serveur Signal K — cette vue est en lecture seule.",
     "providerMissingButDetected": "Pilote détecté sur le bus NMEA2000, mais aucun fournisseur d'autopilote n'est installé sur le serveur Signal K — les commandes sont désactivées.",
     "noDeviceRegistered": "L'API autopilote répond mais aucun appareil n'est enregistré — vérifiez la configuration du plugin fournisseur.",
@@ -818,7 +829,8 @@
     "confirm": "Confirmer",
     "applied": "Envoyé au pilote",
     "standOn": "Privilégié : conservez cap et vitesse",
-    "avoidNoSolution": "Écartez-vous : aucune déviation seule ne suffit, réduisez la vitesse"
+    "avoidNoSolution": "Écartez-vous : aucune déviation seule ne suffit, réduisez la vitesse",
+    "slowDown": "Écartez-vous : ralentissez, sans venir vers lui"
   },
   "colregs": {
     "rule": "règle {{rule}}",
@@ -836,13 +848,15 @@
     "crossingPort": "{{name}} vous voit sur son tribord et doit s'écarter",
     "giveWayTo_sail": "Au moteur : écartez-vous du voilier {{name}}",
     "giveWayTo_fishing": "Écartez-vous de {{name}}, en pêche",
-    "giveWayTo_restricted": "Écartez-vous de {{name}}, à capacité de manœuvre restreinte",
+    "giveWayTo_restricted": "Écartez-vous de {{name}}, qui ne peut pas manœuvrer librement",
     "giveWayTo_power": "Écartez-vous de {{name}}",
     "standOnFrom_power": "{{name}} est à moteur et doit s'écarter de vous",
     "standOnFrom_sail": "{{name}} doit s'écarter de vous",
     "standOnFrom_fishing": "{{name}} doit s'écarter de vous",
     "standOnFrom_restricted": "{{name}} doit s'écarter de vous",
-    "youGiveWay": "Vous devez manœuvrer"
+    "youGiveWay": "Vous devez manœuvrer",
+    "unknownVessel": "{{name}} : type inconnu, peut-être prioritaire. Écartez-vous",
+    "restrictedVisibility": "Visibilité réduite : personne n'est prioritaire, écartez-vous de {{name}}"
   },
   "parking": {
     "type_bow": "Catway avant",
@@ -958,7 +972,7 @@
         },
         "phone": {
           "title": "Sur un téléphone",
-          "text": "La barre du bas garde l'essentiel : Système, Voix, MOB, les mesures et le menu Apps, qui contient la carte, la météo, le tableau de bord et l'aide. Ajoutez Ocearo à l'écran d'accueil pour une app en plein écran."
+          "text": "La vue 3D prend tout l'écran. Les boutons donnent le mode, MOB, les couches, le globe et le menu Apps, où se trouvent toutes les pages et les réglages. Touchez la marée ou la prévision pour l'ouvrir. Sur iPhone, ajoutez Ocearo à l'écran d'accueil pour le plein écran."
         },
         "settings": {
           "title": "À votre main",
@@ -1301,7 +1315,9 @@
       "power": "Navire à moteur",
       "sail": "Voilier",
       "fishing": "En pêche",
-      "restricted": "Manœuvre restreinte"
+      "restricted": "Manœuvre restreinte",
+      "distress": "Balise de détresse (SART, MOB, EPIRB)",
+      "unknown": "Type inconnu"
     },
     "navState": {
       "motoring": "Au moteur",
@@ -1354,6 +1370,7 @@
     "connect": "Se connecter à Bomea",
     "connected": "Connecté à Bomea",
     "connectedAs": "Connecté en tant que {{name}}",
+    "addBoat": "Ajouter mon bateau",
     "whichBoat": "Quel est ce bateau ?",
     "syncNow": "Synchroniser",
     "synced": "Envoyé : {{trips}} navigations, {{fuel}} pleins.",
@@ -1383,5 +1400,34 @@
     "waypoint": "vers le waypoint",
     "upwind": "au près",
     "downwind": "au portant"
+  },
+  "distress": {
+    "title": "Balise de détresse",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "âge de la position",
+    "noPosition": "Pas encore de position",
+    "navigateTo": "Aller à la balise",
+    "silence": "Couper le son",
+    "tapForSound": "Touchez pour le son",
+    "collision": "Risque de collision"
+  },
+  "anchor": {
+    "title": "Position de l'ancre",
+    "rode": "Mouillage filé",
+    "depth": "Profondeur",
+    "bearing": "Relèvement",
+    "auto": "Auto",
+    "apply": "Déplacer l'ancre",
+    "undo": "Annuler le déplacement",
+    "noBearing": "Cap inconnu : indiquez un relèvement"
+  },
+  "phone": {
+    "apparent": "App.",
+    "share": "Partager",
+    "addToHome": "Sur l’écran d’accueil",
+    "openIcon": "Ouvrir Ocearo depuis son icône"
   }
 }

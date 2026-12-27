@@ -10,6 +10,8 @@ import useColregs from '../../hooks/useColregs';
 import AISBoat, { AIS_MATERIALS, aisTargetSceneLength } from './AISBoat';
 import useTheme from '../../theme/useTheme';
 import ColregMarkers from './ColregMarkers';
+import DistressMarkers from './DistressMarkers';
+import { isDistressBeacon } from '../../utils/Colregs';
 
 // Hard cap on simultaneously rendered AIS vessels. Each vessel is a full GLTF
 // model, so on a RPi5 we only ever draw the closest N to keep the GPU happy.
@@ -203,7 +205,7 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
     }, [targetsRef]);
 
     // Render only the closest N vessels (list is already sorted by distance)
-    const boats = useMemo(() => vesselIds.slice(0, MAX_RENDERED_VESSELS).map((vessel, i) => (
+    const boats = useMemo(() => vesselIds.filter((v) => !isDistressBeacon(v)).slice(0, MAX_RENDERED_VESSELS).map((vessel, i) => (
         <AISBoat
             key={vessel.mmsi}
             ref={getBoatRef(vessel.mmsi)}
@@ -225,6 +227,7 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
                 {boats}
                 <CpaLines targets={targets} statuses={statuses} colors={{ giveWay: scene.vesselDanger, yields: scene.vesselYields }} />
                 <ColregMarkers />
+                <DistressMarkers targets={targets} />
             </group>
         </>
     );

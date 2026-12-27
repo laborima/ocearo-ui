@@ -1,8 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import configService from '../../settings/ConfigService';
+import session from '../../services/session';
 import signalKService from '../../services/SignalKService';
 import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPath } from '../../hooks/useSignalK';
+import { createReportClock, isSilent } from './reportTime';
+import { isDistressBeacon } from '../../utils/Colregs';
 import { closestApproach, collisionRisk, getCollisionThresholds } from '../../utils/Collision';
 
 const AISContext = createContext(null);
@@ -56,7 +59,7 @@ const ATON_SUBSCRIPTION = ['navigation.position', 'atonType', 'name', 'virtual',
 
 // Identity of the 3D boat list: membership plus what picks/scales the model.
 // Positions are deliberately excluded — they are read per frame.
-const renderSignature = (list) => list.map(t => `${t.mmsi}|${t.shipType}|${t.length}|${t.beam}`).join(',');
+const renderSignature = (list) => list.map(t => `${t.mmsi}|${t.shipType}|${t.length}|${t.beam}|${isDistressBeacon(t)}`).join(',');
 
 const getPath = (source, path) => path.split('.').reduce((acc, part) => acc?.[part], source);
 
@@ -150,16 +153,17 @@ const getTargetRotationAngle = (target) =>
     target.heading ?? target.headingMagnetic ?? target.cog ?? target.cogMagnetic ?? 0;
 
 /**
- * Applies one SignalK value to a target. Returns true when it moved or turned.
+ * Applies one SignalK value, reported at `reportedAt` (local clock), to a
+ * target. Returns true when it moved or turned.
  */
-const applyValue = (target, path, value) => {
+const applyValue = (target, path, value, reportedAt) => {
     switch (path) {
         case 'name': target.name = nameOf(value) ?? target.name; return false;
         case 'navigation.position':
             if (!value) return false;
             target.latitude = value.latitude;
             target.longitude = value.longitude;
-            target.positionAt = Date.now();
+            target.positionAt = reportedAt;
             return true;
         case 'navigation.speedOverGround': target.sog = value; return true;
         case 'navigation.courseOverGroundTrue': target.cog = value; return true;
@@ -169,7 +173,7 @@ const applyValue = (target, path, value) => {
         case 'design.aisShipType': target.shipType = value?.id ?? value; return false;
         case 'design.length': target.length = value?.overall ?? value; return false;
         case 'design.beam': target.beam = value; return false;
-        case 'communication.callsignVhf': target.callsign = value; return false;
+        case 'communication.callsignVhf': target.callsign = nameOf(value); return false;
         case 'navigation.state': target.navState = value; return false;
         default: return false;
     }
@@ -298,7 +302,7 @@ export const AISProvider = ({ children }) => {
             const now = Date.now();
             const store = targetsRef.current;
             for (const [mmsi, target] of Object.entries(store)) {
-                if (now - target.lastUpdate > STALE_TARGET_MS) {
+                if (isSilent(target, now, STALE_TARGET_MS)) {
                     delete store[mmsi];
                     dirtyRef.current = true;
                 }
@@ -343,6 +347,7 @@ export const AISProvider = ({ children }) => {
 
         let cancelled = false;
         let client = null;
+        const reportClock = createReportClock();
 
         const isSelf = (id) => id === 'self' || (selfIdRef.current && id === selfIdRef.current);
 
@@ -373,13 +378,15 @@ export const AISProvider = ({ children }) => {
 
             const store = targetsRef.current;
             const target = store[id] || (store[id] = createTarget(id));
-            target.lastUpdate = Date.now();
+            const now = Date.now();
+            target.lastUpdate = now;
 
             let moved = false;
             for (const update of delta.updates) {
                 if (!update.values) continue;
+                const reportedAt = reportClock.at(update.timestamp, now);
                 for (const { path, value } of update.values) {
-                    if (applyValue(target, path, value)) moved = true;
+                    if (applyValue(target, path, value, reportedAt)) moved = true;
                 }
             }
             if (moved) updateSpatial(target);
@@ -415,6 +422,13 @@ export const AISProvider = ({ children }) => {
 
             const store = targetsRef.current;
             const now = Date.now();
+            const reportOf = (data) => getPath(data, 'navigation.position.timestamp');
+            // The freshest report tells the server's time. Not our own position: the
+            // GPS stamps it with satellite time, hours ahead of a Pi without RTC,
+            // and every live target would then pass for an old one
+            for (const [id, data] of Object.entries(vessels)) {
+                if (!isSelf(id)) reportClock.see(reportOf(data), now);
+            }
             for (const [id, data] of Object.entries(vessels)) {
                 if (isSelf(id)) continue;
                 if (isAtonIdentity(id)) {
@@ -425,6 +439,9 @@ export const AISProvider = ({ children }) => {
                     continue;
                 }
                 if (!isShipIdentity(id)) continue;
+                const reportedAt = reportClock.at(reportOf(data), now);
+                // Heard long ago: the server keeps it, we do not show it
+                if (!store[id] && now - reportedAt > STALE_TARGET_MS) continue;
                 const target = store[id] || (store[id] = createTarget(id));
                 const set = (key, path) => {
                     const value = getPath(data, path);
@@ -441,9 +458,10 @@ export const AISProvider = ({ children }) => {
                 set('headingMagnetic', 'navigation.headingMagnetic.value');
                 set('length', 'design.length.value.overall');
                 set('beam', 'design.beam.value');
-                set('callsign', 'communication.callsignVhf');
+                target.callsign = nameOf(getPath(data, 'communication.callsignVhf')) ?? target.callsign;
                 set('navState', 'navigation.state.value');
                 set('shipType', 'design.aisShipType.value.id');
+                if (getPath(data, 'navigation.position.value')) target.positionAt = reportedAt;
                 target.lastUpdate = now;
                 updateSpatial(target);
             }
@@ -452,6 +470,8 @@ export const AISProvider = ({ children }) => {
 
         const connect = async () => {
             try {
+                await session.ready();
+                if (cancelled) return;
                 client = signalKService.createClient({
                     // Only the vessels.* subscription below: without this the
                     // connection would also stream all of our own boat's data
@@ -467,6 +487,8 @@ export const AISProvider = ({ children }) => {
                     }],
                 });
                 client.on('self', (self) => { selfIdRef.current = stripVesselsPrefix(self); });
+                const syncClock = (info) => reportClock.sync(info?.timestamp, Date.now());
+                client.on('connectionInfo', syncClock);
                 client.on('delta', handleDelta);
                 await client.connect();
                 if (cancelled) return;

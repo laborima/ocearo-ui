@@ -8,7 +8,7 @@ const WIND_TOP = 25;            // m/s, top of the wind colours
 const FINE = 6;                 // texture cells per cell of the grid
 const STEPS = 16;               // points along a thread of wind
 
-const overlay = { transparent: true, depthTest: false, depthWrite: false, fog: false, side: THREE.DoubleSide };
+const overlay = { precision: 'highp', transparent: true, depthTest: false, depthWrite: false, fog: false, side: THREE.DoubleSide };
 // On the visible side of the Earth, from 0 at its edge
 const FACING = `
     uniform vec3 uOrigin;       // of the mesh, Earth-centred, metres

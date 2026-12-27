@@ -45,26 +45,49 @@ export const staleTimeoutMs = (seconds) => {
  *
  * Source timestamps come from the server's clock, which may not agree with the
  * browser's (a Pi without RTC, a tablet without NTP). The server's hello message
- * carries its current time, which gives that skew. Live deltas arrive within a
- * fraction of a second, so the smallest (local time − source timestamp) seen
- * since the connection opened also bounds it. Readings are kept in source time
- * and aged against the current estimate: an old value replayed before the first
- * live one still expires at the next check.
+ * carries its current time, which gives that skew; without it, the smallest
+ * (local time − source timestamp) seen since the connection opened bounds it.
+ *
+ * Not every source uses the server's clock: a GPS stamps its fixes with
+ * satellite time. Its readings then seem to come from the future; they count as
+ * received now and say nothing about the age of the other instruments. When the
+ * server's clock is ahead they seem old instead: a timestamp that moves on between
+ * two receptions well apart shows a live source (the replay comes in one burst).
  */
-export const createStaleTracker = (timeoutMs = DEFAULT_STALE_TIMEOUT_MS) => {
-    const lastSeen = new Map(); // path -> reading time, in source clock
-    let skew = Infinity;
+const LIVE_PROOF_MS = 1000;
 
-    const currentSkew = () => (Number.isFinite(skew) ? skew : 0);
-    const age = (sourceTime, now) => now - currentSkew() - sourceTime;
+export const createStaleTracker = (timeoutMs = DEFAULT_STALE_TIMEOUT_MS) => {
+    const lastSeen = new Map(); // path -> { ts: source clock or null, receivedAt: local clock }
+    const suspects = new Map(); // path -> first reading refused as too old
+    let helloSkew = Infinity;
+    let smallestSkew = Infinity;
+
+    /** Local time of a reading, never later than its reception */
+    const readAt = ({ ts, receivedAt }) => {
+        if (ts === null) return receivedAt;
+        return Math.min(receivedAt, ts + (Number.isFinite(helloSkew) ? helloSkew : smallestSkew));
+    };
+    const reset = () => {
+        helloSkew = Infinity;
+        smallestSkew = Infinity;
+        suspects.clear();
+    };
+
+    /** Whether a reading that looks too old comes from a live source on another clock */
+    const provesLive = (path, { ts, receivedAt }) => {
+        const first = suspects.get(path);
+        if (!first) {
+            suspects.set(path, { ts, receivedAt });
+            return false;
+        }
+        return receivedAt - first.receivedAt >= LIVE_PROOF_MS && ts - first.ts >= LIVE_PROOF_MS;
+    };
 
     return {
         get timeoutMs() { return timeoutMs; },
 
         /** A new connection: the skew estimate starts over */
-        reset() {
-            skew = Infinity;
-        },
+        reset,
 
         /**
          * Server clock reference (timestamp of the hello message)
@@ -73,7 +96,7 @@ export const createStaleTracker = (timeoutMs = DEFAULT_STALE_TIMEOUT_MS) => {
          */
         syncClock(timestamp, now) {
             const ts = timestamp ? new Date(timestamp).getTime() : NaN;
-            if (Number.isFinite(ts)) skew = now - ts;
+            if (Number.isFinite(ts)) helloSkew = now - ts;
         },
 
         /**
@@ -85,16 +108,15 @@ export const createStaleTracker = (timeoutMs = DEFAULT_STALE_TIMEOUT_MS) => {
          */
         seen(path, timestamp, now) {
             if (!timeoutMs || !isLivePath(path)) return true;
-            const ts = timestamp ? new Date(timestamp).getTime() : NaN;
-            let sourceTime;
-            if (Number.isFinite(ts)) {
-                skew = Math.min(skew, now - ts);
-                sourceTime = ts;
-            } else {
-                sourceTime = now - currentSkew();
+            const parsed = timestamp ? new Date(timestamp).getTime() : NaN;
+            const reading = { ts: Number.isFinite(parsed) ? parsed : null, receivedAt: now };
+            if (reading.ts !== null) smallestSkew = Math.min(smallestSkew, now - reading.ts);
+            if (now - readAt(reading) > timeoutMs) {
+                if (!provesLive(path, reading)) return false;
+                reading.ts = null;
             }
-            if (age(sourceTime, now) > timeoutMs) return false;
-            if (sourceTime >= (lastSeen.get(path) ?? -Infinity)) lastSeen.set(path, sourceTime);
+            const last = lastSeen.get(path);
+            if (!last || readAt(reading) >= readAt(last)) lastSeen.set(path, reading);
             return true;
         },
 
@@ -105,15 +127,15 @@ export const createStaleTracker = (timeoutMs = DEFAULT_STALE_TIMEOUT_MS) => {
 
         /** Treats every tracked value as just refreshed (expiry paused) */
         touchAll(now) {
-            for (const path of lastSeen.keys()) lastSeen.set(path, now - currentSkew());
+            for (const path of lastSeen.keys()) lastSeen.set(path, { ts: null, receivedAt: now });
         },
 
         /** Removes and returns the paths not refreshed within the timeout */
         expire(now) {
             const expired = [];
             if (!timeoutMs) return expired;
-            for (const [path, sourceTime] of lastSeen) {
-                if (age(sourceTime, now) > timeoutMs) {
+            for (const [path, reading] of lastSeen) {
+                if (now - readAt(reading) > timeoutMs) {
                     lastSeen.delete(path);
                     expired.push(path);
                 }

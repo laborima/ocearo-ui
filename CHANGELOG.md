@@ -1,3 +1,34 @@
+## [2.2.1] - 2026-12-27
+
+Fixes and improvements from the code review by Carlos Fernández Arco (Tunatunes).
+
+### Added
+
+- **Distress beacons raise the alarm.** A SART, MOB or EPIRB beacon received by AIS shows a banner in every view, a marker of its own on the water and a sound, with distance, bearing and the age of its position. A beacon under test is shown, without the alarm.
+- **Alarm sound on the display itself.** A person overboard and a distress beacon always sound; the alarms of the boat and a collision risk where we must keep clear do so when ocearo-core is not there to speak. Can be silenced, and switched off in the settings. Browsers let a page sound only after a first tap: the banner says so.
+- **Keep the screen on**, in the settings, off by default. Browsers allow it over HTTPS only.
+- **Correct where the anchor is**, from the rode out, the depth and the bearing (the boat's heading, or by hand): the new place is drawn before anything changes, and the move can be undone. Needs ocearo-core 1.4.1; not offered with an older one.
+- **Rule 19** in reduced visibility, when the server publishes it.
+- **"Unknown" vessels**: without a clear type or status, a vessel is no longer taken for a motor boat.
+- **A layout of its own for phones**: the 3D view takes the whole screen, under the notch too. Speed, heading and wind in the corner; depth, tide and forecast folded in chips, opened with a tap; the vessel to keep clear of in one banner, with its sound button; buttons in a column on the right, or in a bar at the bottom when upright. On an iPhone, where Safari has no full screen, the button says how to get it from the home screen. Tablets and computers keep theirs.
+
+### Changed
+
+- **The Signal K password is no longer stored.** Sign in from the settings: only the token answered by the server is kept, and only that server gets it. A password saved by an older version is exchanged for a token at the first start, then erased.
+- **Person overboard**: the drift is added up over time from the current and wind measured since the fall, instead of the present ones applied to the whole time.
+
+### Fixed
+
+- **The globe did not show on some phones**: it was computed with the low precision their graphics chip applies, too coarse for distances in metres from the centre of the Earth.
+- **The globe downloads far less**, on phones above all (10 MB to 0.2 MB to go up to the Earth): the coarse Earth is ready before the first zoom out, the map no longer waits for its relief, and what is not seen is not asked for.
+- **True wind frozen when the wind instrument stops**, when it is computed here: it now goes away with the apparent wind.
+- **Depth and wind missing next to a GPS** when the clock of the server is late (a Pi without RTC): the satellite time of the GPS made every other instrument look out of date. A clock running ahead no longer hides the GPS either.
+- **AIS targets after a reload** keep the age of their last position: the ones heard long ago no longer show as fresh, and a name received since does not keep them on screen. The call sign shows whatever its form.
+- **Rules of the road**: a vessel at anchor, moored or aground is no longer said to have to keep clear of us, and a distress beacon (SART, MOB, EPIRB) gets no right of way. The same categories as ocearo-core.
+- **Autopilot**: a server that does not answer, or refuses the access, is no longer shown as "no provider installed".
+- **The tide tables of La Rochelle** are used within 50 km of it only.
+- **Bomea without a boat.** Signed in to Bomea with no boat there yet, the settings showed an empty list and greyed buttons. They now offer "Add my boat", which opens Bomea's form with the model of the 3D view filled in; back in Ocearo, the boat is linked by itself.
+
 ## [2.2.0] - 2026-12-22
 
 Zoom out of the boat and the sea becomes the Earth: chart of the region, then a globe to turn. A faster sea, values easier to read over the 3D view, and every library up to date.

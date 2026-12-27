@@ -6,11 +6,13 @@
  * - Weather API integration (forecasts from SignalK weather plugin)
  * - Resources API (routes, waypoints, charts, notes, regions)
  * - Course API (navigation course data and calculations)
- * - Token-based and Basic authentication support
+ * - Token authentication (see signalkSession.js)
  */
 
 import Client from '@signalk/client';
 import configService from '../settings/ConfigService';
+import session, { sessionFetch } from './session';
+import './clientToken';
 import { kelvinToCelsius as _kelvinToCelsius, msToKnots as _msToKnots, radiansToDegrees as _radiansToDegrees } from '../utils/UnitConversions';
 
 // Default HTTP timeout for Signal K REST calls
@@ -19,7 +21,6 @@ const API_TIMEOUT_MS = 10000;
 class SignalKService {
     constructor() {
         this.client = null;
-        this.authToken = null;
         this.weatherApiAvailable = null;
         this.featuresCache = null;
         this.connectionListeners = [];
@@ -31,7 +32,6 @@ class SignalKService {
      * @returns {Object} Client configuration object
      */
     getClientConfig() {
-        const config = configService.getAll();
         const signalkUrl = configService.getSignalKUrl();
         const [hostname, port] = signalkUrl.replace(/https?:\/\//, '').replace(/\/.*$/, '').split(':');
         const useTLS = signalkUrl.startsWith('https');
@@ -41,9 +41,9 @@ class SignalKService {
             // No port in the URL: the scheme's default (behind a proxy on 80 / 443)
             port: parseInt(port) || (useTLS ? 443 : 80),
             useTLS,
-            useAuthentication: config.useAuthentication || false,
-            username: config.username || null,
-            password: config.password || null,
+            // The session's token is added by clientToken.js; the
+            // client itself can only sign in with a password
+            useAuthentication: false,
             reconnect: true,
             autoConnect: false,
             notifications: false,
@@ -72,6 +72,7 @@ class SignalKService {
      */
     async connect(options = {}) {
         try {
+            await session.ready();
             this.client = this.createClient(options);
             await this.client.connect();
             this.isConnected = true;
@@ -134,31 +135,6 @@ class SignalKService {
     }
 
     /**
-     * Get authentication headers for API calls
-     * @returns {Object} Headers object with authentication
-     */
-    getAuthHeaders() {
-        const config = configService.getAll();
-        const headers = {
-            'Content-Type': 'application/json'
-        };
-
-        if (config.useAuthentication && config.username) {
-            const token = typeof btoa === 'function'
-                ? btoa(`${config.username}:${config.password || ''}`)
-                : Buffer.from(`${config.username}:${config.password || ''}`).toString('base64');
-            headers['Authorization'] = `Basic ${token}`;
-        }
-
-        // Add token if available
-        if (this.authToken) {
-            headers['Authorization'] = `Bearer ${this.authToken}`;
-        }
-
-        return headers;
-    }
-
-    /**
      * Make an authenticated API call to SignalK
      * @param {string} path - API path (e.g., '/signalk/v2/api/weather/forecasts/point')
      * @param {Object} options - Fetch options
@@ -167,10 +143,8 @@ class SignalKService {
     async apiCall(path, options = {}) {
         const baseUrl = this.getBaseUrl();
         const url = `${baseUrl}${path}`;
-        const headers = this.getAuthHeaders();
-
-        const config = configService.getAll();
-        const credentialsOption = config.useAuthentication && config.username ? 'include' : 'omit';
+        const headers = { 'Content-Type': 'application/json' };
+        const credentialsOption = configService.get('useAuthentication') ? 'include' : 'omit';
 
         // A request on flaky boat Wi-Fi must not hang a control forever
         const { timeoutMs = API_TIMEOUT_MS, ...fetchOptions } = options;
@@ -178,8 +152,7 @@ class SignalKService {
         const timer = setTimeout(() => controller.abort(), timeoutMs);
 
         try {
-            // Spread options first: their own `headers` must not replace the auth headers
-            const response = await fetch(url, {
+            const response = await sessionFetch(url, {
                 credentials: credentialsOption,
                 ...fetchOptions,
                 headers: { ...headers, ...fetchOptions.headers },
@@ -343,10 +316,7 @@ class SignalKService {
     async checkWeatherApiAvailability() {
         try {
             // Try to access the weather API endpoint
-            const response = await fetch(`${this.getBaseUrl()}/signalk/v2/api/weather`, {
-                method: 'GET',
-                headers: this.getAuthHeaders()
-            });
+            const response = await sessionFetch(`${this.getBaseUrl()}/signalk/v2/api/weather`);
 
             this.weatherApiAvailable = response.ok;
             return this.weatherApiAvailable;
@@ -543,60 +513,6 @@ class SignalKService {
      */
     radiansToDegrees(radians) {
         return _radiansToDegrees(radians);
-    }
-
-    /**
-     * Login to SignalK server and get authentication token
-     * @param {string} username - Username
-     * @param {string} password - Password
-     * @returns {Promise<string>} Authentication token
-     */
-    async login(username, password) {
-        const baseUrl = this.getBaseUrl();
-
-        try {
-            const response = await fetch(`${baseUrl}/signalk/v1/auth/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ username, password })
-            });
-
-            if (!response.ok) {
-                throw new Error(`Login failed: ${response.statusText}`);
-            }
-
-            const data = await response.json();
-            this.authToken = data.token;
-            return this.authToken;
-        } catch (error) {
-            if (error.name === 'TypeError' && (error.message === 'Failed to fetch' || error.message.includes('NetworkError'))) {
-                const networkError = new Error(`SignalK server unreachable at ${baseUrl}`);
-                networkError.name = 'NetworkError';
-                throw networkError;
-            }
-            console.error('SignalKService: Login failed:', error);
-            throw error;
-        }
-    }
-
-    /**
-     * Check if currently logged in
-     * @returns {Promise<boolean>} True if logged in
-     */
-    async isLoggedIn() {
-        try {
-            const response = await fetch(`${this.getBaseUrl()}/signalk/v1/auth/user`, {
-                headers: this.getAuthHeaders()
-            });
-            return response.ok;
-        } catch (error) {
-            if (error.name === 'TypeError' && (error.message === 'Failed to fetch' || error.message.includes('NetworkError'))) {
-                return false;
-            }
-            return false;
-        }
     }
 
     // ==========================================
@@ -1085,15 +1001,17 @@ class SignalKService {
 
     /**
      * Get list of available autopilot devices
-     * @returns {Promise<Array<string>>} List of autopilot device IDs
+     * @returns {Promise<Array<string>>} List of autopilot device IDs, empty
+     *   when the server has no provider (or no v2 autopilot API)
+     * @throws when the server cannot be reached or refuses the access
      */
     async getAutopilotDevices() {
         try {
             const data = await this.apiCall('/signalk/v2/api/vessels/self/autopilots');
             return Object.keys(data || {});
         } catch (error) {
-            console.warn('SignalKService: Could not fetch autopilot devices:', error.message);
-            return [];
+            if (error.status === 404 || error.status === 501) return [];
+            throw error;
         }
     }
 
@@ -1231,9 +1149,8 @@ class SignalKService {
             return false;
         }
         try {
-            const response = await fetch(
-                `${this.getBaseUrl()}/signalk/v1/api/vessels/self/environment/tide`,
-                { method: 'GET', headers: this.getAuthHeaders() }
+            const response = await sessionFetch(
+                `${this.getBaseUrl()}/signalk/v1/api/vessels/self/environment/tide`
             );
             if (response.ok) {
                 const data = await response.json();

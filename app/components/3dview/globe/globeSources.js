@@ -12,7 +12,7 @@ import { OSM_TEMPLATE } from '../ocean/MapPlane3D';
  */
 const BLUE_MARBLE = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg';
 const RELIEF = 'https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/{z}/{x}/{y}.png';
-const BUNDLED_MAX_ZOOM = 3;
+export const BUNDLED_MAX_ZOOM = 3;
 const RELIEF_MAX_ZOOM = 11;
 export const SATELLITE_MIN_ZOOM = 2;
 export const SATELLITE_MAX_ZOOM = 8;
@@ -30,25 +30,73 @@ export const loadSatellite = async (z, x, y) => {
     return cachedImage(tileUrl(BLUE_MARBLE, z, x, y));
 };
 
-/** @param {boolean} dark - the dark and night themes draw a dark chart */
-export const chartLoader = (dark) => async (z, x, y) => {
-    const up = Math.max(0, z - RELIEF_MAX_ZOOM);
-    const [map, relief] = await Promise.all([
-        cachedImage(tileUrl(OSM_TEMPLATE, z, x, y)),
-        cachedImage(tileUrl(RELIEF, z - up, x >> up, y >> up)).catch(() => null),
-    ]);
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext('2d');
-    ctx.filter = dark ? DARK_FILTER : 'none';
-    ctx.drawImage(map, 0, 0, 256, 256);
-    ctx.filter = 'none';
-    if (relief) {
-        // Past the relief's last zoom, the matching part of its parent
-        const size = 256 / 2 ** up;
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.drawImage(relief, (x % 2 ** up) * size, (y % 2 ** up) * size, size, size, 0, 0, 256, 256);
+/** Light map to dark, hues kept */
+const drawDark = (ctx, map) => {
+    if ('filter' in ctx) {
+        ctx.filter = DARK_FILTER;
+        ctx.drawImage(map, 0, 0, 256, 256);
+        ctx.filter = 'none';
+        return;
     }
-    return canvas;
+    // Safari has no canvas filters: the map's colours under its inverted light
+    const inverted = document.createElement('canvas');
+    inverted.width = 256;
+    inverted.height = 256;
+    const c = inverted.getContext('2d');
+    c.drawImage(map, 0, 0, 256, 256);
+    c.globalCompositeOperation = 'difference';
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, 256, 256);
+    ctx.drawImage(map, 0, 0, 256, 256);
+    ctx.globalCompositeOperation = 'luminosity';
+    ctx.drawImage(inverted, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+};
+
+// One relief tile covers several map tiles: the last ones stay decoded
+const RELIEF_KEPT = 24;
+
+/**
+ * @param {boolean} dark - the dark and night themes draw a dark chart
+ * @param {number} coarser - zooms between the map and its relief: the relief
+ *   weighs six times the map, and 2 divides its tiles by 16
+ */
+export const chartLoader = (dark, coarser = 0) => {
+    const reliefs = new Map();
+    const reliefTile = (z, x, y) => {
+        const url = tileUrl(RELIEF, z, x, y);
+        let image = reliefs.get(url);
+        if (!image) {
+            image = cachedImage(url, { priority: 'low' });
+            // Asked again with the next map tile over it
+            image.catch(() => reliefs.delete(url));
+        }
+        reliefs.delete(url);
+        reliefs.set(url, image);
+        if (reliefs.size > RELIEF_KEPT) reliefs.delete(reliefs.keys().next().value);
+        return image;
+    };
+
+    return async (z, x, y, onChange) => {
+        const up = z - Math.max(0, Math.min(RELIEF_MAX_ZOOM, z - coarser));
+        const relief = reliefTile(z - up, x >> up, y >> up);
+        relief.catch(() => { /* no relief: the plain map */ });
+        const map = await cachedImage(tileUrl(OSM_TEMPLATE, z, x, y));
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        if (dark) drawDark(ctx, map);
+        else ctx.drawImage(map, 0, 0, 256, 256);
+        map.close?.();
+        // The map shows at once, its relief when it arrives
+        relief.then((image) => {
+            // The matching part of the relief tile
+            const size = 256 / 2 ** up;
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.drawImage(image, (x % 2 ** up) * size, (y % 2 ** up) * size, size, size, 0, 0, 256, 256);
+            onChange?.();
+        }, () => {});
+        return canvas;
+    };
 };

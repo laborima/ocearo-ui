@@ -23,12 +23,12 @@ const available = () => typeof caches !== 'undefined';
  * copy first: tiles do not change).
  *
  * @param {string} url
- * @param {{ kind?: 'tile'|'forecast' }} [options]
+ * @param {{ kind?: 'tile'|'forecast', priority?: 'high'|'low'|'auto' }} [options]
  * @returns {Promise<Response>}
  */
 let purged = false;
 
-export const cachedFetch = async (url, { kind = 'tile' } = {}) => {
+export const cachedFetch = async (url, { kind = 'tile', priority = 'auto' } = {}) => {
     if (!available()) return fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin' });
     if (!purged) {
         purged = true;
@@ -44,7 +44,7 @@ export const cachedFetch = async (url, { kind = 'tile' } = {}) => {
         // OpenStreetMap tile servers answer requests without a referrer with an
         // "access blocked" image (status 200). Send our origin, as their usage
         // policy asks: it identifies the boat's server, nothing more.
-        const res = await fetch(url, { mode: 'cors', referrerPolicy: 'strict-origin-when-cross-origin' });
+        const res = await fetch(url, { mode: 'cors', priority, referrerPolicy: 'strict-origin-when-cross-origin' });
         if (res.ok) await cache.put(url, res.clone());
         else {
             // An overloaded service (Open-Meteo answers 503) is as good as
@@ -61,8 +61,8 @@ export const cachedFetch = async (url, { kind = 'tile' } = {}) => {
 };
 
 /** Image from the network or the offline cache (CORS-clean for canvas use) */
-export const cachedImage = async (url) => {
-    const res = await cachedFetch(url, { kind: 'tile' });
+export const cachedImage = async (url, { priority } = {}) => {
+    const res = await cachedFetch(url, { kind: 'tile', priority });
     if (!res.ok) throw new Error(`${res.status} ${url}`);
     const blob = await res.blob();
     return createImageBitmap(blob);

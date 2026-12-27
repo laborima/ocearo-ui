@@ -60,7 +60,8 @@ const LayersMenu = ({ layers, onToggle, label }) => {
     );
 };
 
-const ThreeDBoatToolbar = () => {
+/** What the toolbar commands: modes, theme, base and layers of the scene */
+export const useSceneControls = () => {
     const { t } = useTranslation();
     const { theme, themeMode, setTheme, states, toggleState, toggleExclusiveMode, cycleOceanMode } = useOcearoContext();
 
@@ -103,33 +104,24 @@ const ThreeDBoatToolbar = () => {
         { key: 'showPolar', on: !!states.showPolar, icon: faCompass, color: 'text-oBlue', label: t('toolbar.polarView') },
         { key: 'showSeamarks', on: !!states.showSeamarks, icon: faLifeRing, color: 'text-oYellow', label: t('toolbar.layerSeamarks') },
     ];
+    const modes = [
+        { key: 'autopilot', icon: faShip, label: t('toolbar.autopilot') },
+        { key: 'anchorWatch', icon: faAnchor, label: t('toolbar.anchorWatch') },
+        { key: 'parkingMode', icon: faParking, label: t('toolbar.parkingMode') },
+    ].map((mode) => ({ ...mode, on: !!states[mode.key], color: activeColor[mode.key] }));
 
+    return { modes, setMode: toggleExclusiveMode, themeMode, themeButton, cycleTheme, oceanConfig, cycleOceanMode, layers, toggleLayer: toggleState };
+};
+
+const ThreeDBoatToolbar = () => {
+    const { t } = useTranslation();
+    const { modes, setMode, themeMode, themeButton, cycleTheme, oceanConfig, cycleOceanMode, layers, toggleLayer } = useSceneControls();
 
     return (
         <div className="flex items-center space-x-1 p-1.5 rounded-2xl">
-            <ToolbarButton
-                onClick={() => toggleExclusiveMode('autopilot')}
-                icon={faShip}
-                isActive={states.autopilot}
-                activeClass={activeColor.autopilot}
-                label={t('toolbar.autopilot')}
-            />
-
-            <ToolbarButton
-                onClick={() => toggleExclusiveMode('anchorWatch')}
-                icon={faAnchor}
-                isActive={states.anchorWatch}
-                activeClass={activeColor.anchorWatch}
-                label={t('toolbar.anchorWatch')}
-            />
-
-            <ToolbarButton
-                onClick={() => toggleExclusiveMode('parkingMode')}
-                icon={faParking}
-                isActive={states.parkingMode}
-                activeClass={activeColor.parkingMode}
-                label={t('toolbar.parkingMode')}
-            />
+            {modes.map((mode) => (
+                <ToolbarButton key={mode.key} onClick={() => setMode(mode.key)} icon={mode.icon} isActive={mode.on} activeClass={mode.color} label={mode.label} />
+            ))}
 
             <div className="h-6 w-[1px] bg-hud-border mx-0.5" />
 
@@ -149,7 +141,7 @@ const ThreeDBoatToolbar = () => {
                 label={oceanConfig.label}
             />
 
-            <LayersMenu layers={layers} onToggle={(key) => toggleState(key)} label={t('toolbar.layers')} />
+            <LayersMenu layers={layers} onToggle={toggleLayer} label={t('toolbar.layers')} />
         </div>
     );
 };

@@ -193,7 +193,16 @@
     "seamarksOverpass": "Pobieraj z OpenSeaMap",
     "seamarksOverpassHint": "Pławy i stawy przez Overpass, zapisane do użytku offline. Wyłączone: tylko znaki AIS.",
     "enabled": "Włączone",
-    "disabled": "Wyłączone"
+    "disabled": "Wyłączone",
+    "alarmSound": "Dźwięk alarmów",
+    "keepScreenOn": "Nie wygaszaj ekranu",
+    "needsHttps": "Wymaga HTTPS",
+    "signIn": "Zaloguj",
+    "signOut": "Wyloguj",
+    "signedInAs": "Zalogowano jako {{name}}",
+    "signInRefused": "Błędna nazwa użytkownika lub hasło",
+    "signInFailed": "Serwer nie odpowiada",
+    "sessionOver": "Sesja wygasła: zaloguj się ponownie"
   },
   "dashboard": {
     "environment": "Środowisko",
@@ -817,7 +826,8 @@
     "confirm": "Potwierdź",
     "applied": "Wysłano do autopilota",
     "standOn": "Pierwszeństwo: utrzymaj kurs i prędkość",
-    "avoidNoSolution": "Ustąp: żadna pojedyncza zmiana kursu nie omija wszystkich, zwolnij"
+    "avoidNoSolution": "Ustąp: żadna pojedyncza zmiana kursu nie omija wszystkich, zwolnij",
+    "slowDown": "Ustąp: zwolnij, nie skręcaj w stronę statku"
   },
   "colregs": {
     "rule": "prawidło {{rule}}",
@@ -841,7 +851,9 @@
     "standOnFrom_sail": "{{name}} musi ci ustąpić",
     "standOnFrom_fishing": "{{name}} musi ci ustąpić",
     "standOnFrom_restricted": "{{name}} musi ci ustąpić",
-    "youGiveWay": "Musisz ustąpić"
+    "youGiveWay": "Musisz ustąpić",
+    "unknownVessel": "{{name}}: typ nieznany, może mieć pierwszeństwo. Ustąp",
+    "restrictedVisibility": "Ograniczona widzialność: nikt nie ma pierwszeństwa, ustąp {{name}}"
   },
   "parking": {
     "type_bow": "Dziobem do kei",
@@ -954,6 +966,7 @@
     "connect": "Połącz z Bomea",
     "connected": "Połączono z Bomea",
     "connectedAs": "Połączono jako {{name}}",
+    "addBoat": "Dodaj moją łódź",
     "whichBoat": "Która to łódź?",
     "syncNow": "Synchronizuj teraz",
     "synced": "Wysłano: rejsy {{trips}}, tankowania {{fuel}}.",
@@ -983,5 +996,34 @@
     "waypoint": "do waypointu",
     "upwind": "na wiatr",
     "downwind": "z wiatrem"
+  },
+  "distress": {
+    "title": "Nadajnik ratunkowy",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "wiek pozycji",
+    "noPosition": "Brak pozycji",
+    "navigateTo": "Płyń do nadajnika",
+    "silence": "Wycisz",
+    "tapForSound": "Dotknij, aby włączyć dźwięk",
+    "collision": "Ryzyko kolizji"
+  },
+  "anchor": {
+    "title": "Pozycja kotwicy",
+    "rode": "Wydany łańcuch",
+    "depth": "Głębokość",
+    "bearing": "Namiar",
+    "auto": "Auto",
+    "apply": "Przesuń kotwicę",
+    "undo": "Cofnij przesunięcie",
+    "noBearing": "Kurs nieznany: podaj namiar"
+  },
+  "phone": {
+    "apparent": "Pozor.",
+    "share": "Udostępnij",
+    "addToHome": "Do ekranu początkowego",
+    "openIcon": "Otwórz Ocearo z ikony"
   }
 }

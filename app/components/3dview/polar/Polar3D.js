@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import useHudClearance from '../hud/useHudClearance';
@@ -263,6 +263,10 @@ const degrees = (rad) => `${String(Math.round(rad / DEG + 720) % 360).padStart(3
 /** Within this the boat is on it */
 const ON_COURSE = 3 * DEG;
 
+/** Pixels kept between the label and the side of the view */
+const LABEL_MARGIN = 8;
+const labelPoint = new THREE.Vector3();
+
 /** The course to steer: a ray from the boat past the last curve, and the turn to make */
 const IdealCourse = ({ heading, turn, kind, color, t }) => {
     const ref = useRef(null);
@@ -270,11 +274,18 @@ const IdealCourse = ({ heading, turn, kind, color, t }) => {
     const end = [Math.sin(heading) * 1.1, 0.002, -Math.cos(heading) * 1.1];
     const from = [end[0] * 0.18, 0.002, end[2] * 0.18];
     const there = Math.abs(turn) < ON_COURSE;
+    // The ray may end past the side of a narrow view: the label, centred on it, stays whole
+    const place = useCallback((anchor, camera, size) => {
+        labelPoint.setFromMatrixPosition(anchor.matrixWorld).project(camera);
+        const x = (labelPoint.x + 1) * size.width / 2;
+        const side = (ref.current?.offsetWidth ?? 0) / 2 + LABEL_MARGIN;
+        return [size.width > side * 2 ? Math.min(Math.max(x, side), size.width - side) : x, (1 - labelPoint.y) * size.height / 2];
+    }, []);
     return (
         <>
             <Line points={[from, end]} color="#081018" lineWidth={7} transparent opacity={0.5} depthWrite={false} renderOrder={6} />
             <Line points={[from, end]} color={color} lineWidth={4} transparent depthWrite={false} renderOrder={7} />
-            <Html position={end} zIndexRange={[6, 0]} style={{ pointerEvents: 'none' }}>
+            <Html position={end} calculatePosition={place} zIndexRange={[6, 0]} style={{ pointerEvents: 'none' }}>
                 <div ref={ref} data-rank="10" className="-translate-x-1/2 -translate-y-full whitespace-nowrap px-2.5 py-1 rounded-md text-center tabular-nums"
                     style={{ color: '#111418', background: color }}>
                     <div className="text-label font-bold leading-tight">{t('timeFan.ideal')} {degrees(heading)}</div>

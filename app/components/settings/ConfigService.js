@@ -5,8 +5,13 @@ class ConfigService {
     // Default configuration
     this.defaultConfig = {
       signalkUrl: 'http://localhost:3000',
+      // Signed in to the server: its token, and the server that issued it. The
+      // password is only here in settings saved by older versions, until it has
+      // been exchanged for a token (services/signalkSession.js)
       username: '',
       password: '',
+      authToken: '',
+      authServer: '',
       useAuthentication: false,
       signalKUrlSet: false,
       debugMode: false,
@@ -46,7 +51,10 @@ class ConfigService {
       seamarksOverpass: true,
       // Seconds without an update before a live sensor value (wind, depth,
       // position, speeds, heading…) is cleared; 0 keeps the last value forever
-      staleDataTimeout: 30
+      staleDataTimeout: 30,
+      // Alarms heard on this display, and its screen kept on
+      alarmSound: true,
+      keepScreenOn: false
     };
 
     this.configKey = 'ocearoConfig'; // Key used to store the config

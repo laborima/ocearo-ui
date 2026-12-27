@@ -81,6 +81,9 @@ export const sha256 = (msg) => {
     return out.buffer;
 };
 
+/** The Bomea model shown in the 3D view, to fill in the boat's form on Bomea; '' with one of Ocearo's own boats. */
+const chosenModel = () => { const b = configService.getSelectedBoat(); return b?.source === 'bomea' ? b.name : ''; };
+
 /** Opens Bomea's sign-in and approval page; Bomea comes back to this page with a code (handleCallback). */
 export const connect = async () => {
     const base = bomeaUrl();
@@ -104,7 +107,7 @@ export const connect = async () => {
     const method = 'S256';
     sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state }));
     const q = new URLSearchParams({ response_type: 'code', client_id: auth.client_id, redirect_uri: redirect, scope: 'read write',
-        state, code_challenge: challenge, code_challenge_method: method });
+        state, code_challenge: challenge, code_challenge_method: method, ...(chosenModel() ? { boat: chosenModel() } : {}) });
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Bomea's page, on another site
     window.location.href = `${base}/api/oauth/authorize?${q}`;
 };
@@ -271,6 +274,9 @@ export const logbook = async () => {
     return api(`/boats/${boat.id}/logbook`);
 };
 
+/** Opens Bomea's form to add a boat, in a new tab. */
+export const addBoat = () => window.open(`${bomeaUrl()}/account?addmodel=${encodeURIComponent(chosenModel())}#boats`, '_blank', 'noopener');
+
 /** Opens a Bomea page in a new tab: the boat's logbook (with a tab), else the site. */
 export const openInBomea = async (tab = '') => {
     let url = bomeaUrl();
@@ -281,5 +287,5 @@ export const openInBomea = async (tab = '') => {
     window.open(url, '_blank', 'noopener');
 };
 
-const BomeaService = { bomeaUrl, isConnected, connect, disconnect, handleCallback, api, searchModels, importModel, fetchModelFile, me, linkedBoat, syncNow, logbook, openInBomea };
+const BomeaService = { bomeaUrl, isConnected, connect, disconnect, handleCallback, api, searchModels, importModel, fetchModelFile, me, linkedBoat, syncNow, logbook, addBoat, openInBomea };
 export default BomeaService;

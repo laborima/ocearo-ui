@@ -193,7 +193,16 @@
     "seamarksOverpass": "Hent fra OpenSeaMap",
     "seamarksOverpassHint": "Bøjer og sømærker via Overpass, gemt til offline brug. Fra: kun AIS-mærker.",
     "enabled": "Til",
-    "disabled": "Fra"
+    "disabled": "Fra",
+    "alarmSound": "Alarmlyd",
+    "keepScreenOn": "Hold skærmen tændt",
+    "needsHttps": "Kræver HTTPS",
+    "signIn": "Log ind",
+    "signOut": "Log ud",
+    "signedInAs": "Logget ind som {{name}}",
+    "signInRefused": "Forkert brugernavn eller adgangskode",
+    "signInFailed": "Serveren svarer ikke",
+    "sessionOver": "Session udløbet: log ind igen"
   },
   "dashboard": {
     "environment": "Miljø",
@@ -817,7 +826,8 @@
     "confirm": "Bekræft",
     "applied": "Sendt til autopiloten",
     "standOn": "Vigepligt for den anden: hold kurs og fart",
-    "avoidNoSolution": "Hold af: ingen enkelt kursændring friholder alle, sæt farten ned"
+    "avoidNoSolution": "Hold af: ingen enkelt kursændring friholder alle, sæt farten ned",
+    "slowDown": "Hold af: sæt farten ned, drej ikke mod skibet"
   },
   "colregs": {
     "rule": "regel {{rule}}",
@@ -841,7 +851,9 @@
     "standOnFrom_sail": "{{name}} skal vige for dig",
     "standOnFrom_fishing": "{{name}} skal vige for dig",
     "standOnFrom_restricted": "{{name}} skal vige for dig",
-    "youGiveWay": "Du har vigepligt"
+    "youGiveWay": "Du har vigepligt",
+    "unknownVessel": "{{name}}: ukendt type, kan have forret. Hold af vejen",
+    "restrictedVisibility": "Nedsat sigtbarhed: ingen har forret, hold af vejen for {{name}}"
   },
   "parking": {
     "type_bow": "Stævnen ind",
@@ -954,6 +966,7 @@
     "connect": "Forbind til Bomea",
     "connected": "Forbundet til Bomea",
     "connectedAs": "Forbundet som {{name}}",
+    "addBoat": "Tilføj min båd",
     "whichBoat": "Hvilken båd er dette?",
     "syncNow": "Synkronisér nu",
     "synced": "Sendt: {{trips}} ture, {{fuel}} tankninger.",
@@ -983,5 +996,34 @@
     "waypoint": "mod waypoint",
     "upwind": "på kryds",
     "downwind": "på læns"
+  },
+  "distress": {
+    "title": "Nødsender",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "positionens alder",
+    "noPosition": "Ingen position endnu",
+    "navigateTo": "Gå til senderen",
+    "silence": "Lydløs",
+    "tapForSound": "Tryk for lyd",
+    "collision": "Kollisionsfare"
+  },
+  "anchor": {
+    "title": "Ankerets position",
+    "rode": "Kæde ude",
+    "depth": "Dybde",
+    "bearing": "Pejling",
+    "auto": "Auto",
+    "apply": "Flyt ankeret",
+    "undo": "Fortryd flytning",
+    "noBearing": "Ukendt kurs: angiv pejling"
+  },
+  "phone": {
+    "apparent": "Tils.",
+    "share": "Del",
+    "addToHome": "Føj til hjemmeskærm",
+    "openIcon": "Åbn Ocearo fra ikonet"
   }
 }

@@ -193,7 +193,16 @@
     "seamarksOverpass": "Downloaden van OpenSeaMap",
     "seamarksOverpassHint": "Boeien en bakens via Overpass, bewaard voor offline gebruik. Uit: alleen AIS-markeringen.",
     "enabled": "Aan",
-    "disabled": "Uit"
+    "disabled": "Uit",
+    "alarmSound": "Alarmgeluid",
+    "keepScreenOn": "Scherm aan houden",
+    "needsHttps": "Vereist HTTPS",
+    "signIn": "Aanmelden",
+    "signOut": "Afmelden",
+    "signedInAs": "Aangemeld als {{name}}",
+    "signInRefused": "Verkeerde gebruikersnaam of wachtwoord",
+    "signInFailed": "De server antwoordt niet",
+    "sessionOver": "Sessie verlopen: meld opnieuw aan"
   },
   "dashboard": {
     "environment": "Omgeving",
@@ -817,7 +826,8 @@
     "confirm": "Bevestigen",
     "applied": "Naar de stuurautomaat gestuurd",
     "standOn": "Voorrang: koers en vaart aanhouden",
-    "avoidNoSolution": "Uitwijken: geen enkele koerswijziging maakt alles vrij, vaart minderen"
+    "avoidNoSolution": "Uitwijken: geen enkele koerswijziging maakt alles vrij, vaart minderen",
+    "slowDown": "Uitwijken: vaart minderen, niet naar het schip toe draaien"
   },
   "colregs": {
     "rule": "regel {{rule}}",
@@ -841,7 +851,9 @@
     "standOnFrom_sail": "{{name}} moet voor u uitwijken",
     "standOnFrom_fishing": "{{name}} moet voor u uitwijken",
     "standOnFrom_restricted": "{{name}} moet voor u uitwijken",
-    "youGiveWay": "U moet uitwijken"
+    "youGiveWay": "U moet uitwijken",
+    "unknownVessel": "{{name}}: type onbekend, heeft mogelijk voorrang. Wijk uit",
+    "restrictedVisibility": "Beperkt zicht: niemand heeft voorrang, wijk uit voor {{name}}"
   },
   "parking": {
     "type_bow": "Boeg naar de steiger",
@@ -954,6 +966,7 @@
     "connect": "Verbinden met Bomea",
     "connected": "Verbonden met Bomea",
     "connectedAs": "Verbonden als {{name}}",
+    "addBoat": "Mijn boot toevoegen",
     "whichBoat": "Welke boot is dit?",
     "syncNow": "Nu synchroniseren",
     "synced": "Verzonden: {{trips}} tochten, {{fuel}} tankbeurten.",
@@ -983,5 +996,34 @@
     "waypoint": "naar het waypoint",
     "upwind": "aan de wind",
     "downwind": "voor de wind"
+  },
+  "distress": {
+    "title": "Noodbaken",
+    "sart": "SART",
+    "mob": "MOB",
+    "epirb": "EPIRB",
+    "test": "test",
+    "positionAge": "leeftijd positie",
+    "noPosition": "Nog geen positie",
+    "navigateTo": "Naar het baken",
+    "silence": "Stil",
+    "tapForSound": "Tik voor geluid",
+    "collision": "Aanvaringsgevaar"
+  },
+  "anchor": {
+    "title": "Ankerpositie",
+    "rode": "Ketting uit",
+    "depth": "Diepte",
+    "bearing": "Peiling",
+    "auto": "Auto",
+    "apply": "Anker verplaatsen",
+    "undo": "Verplaatsing ongedaan maken",
+    "noBearing": "Koers onbekend: geef een peiling"
+  },
+  "phone": {
+    "apparent": "Schijn",
+    "share": "Deel",
+    "addToHome": "Zet op beginscherm",
+    "openIcon": "Open Ocearo via het pictogram"
   }
 }
