@@ -391,6 +391,12 @@
       }
     ]
   },
+  "bomea": {
+    "url": "https://bomea.app/fr",
+    "title": "Votre bateau à terre aussi : Bomea",
+    "text": "Les fiches techniques de milliers de bateaux, des guides d’entretien pas à pas et le carnet du vôtre, synchronisé avec Ocearo à bord. Du même auteur.",
+    "cta": "Découvrir Bomea"
+  },
   "about": {
     "eyebrow": "À propos",
     "title": "Conçu en mer, à La Rochelle",
@@ -631,6 +637,7 @@
     "sponsor": "Offrir un café",
     "made": "Fait à La Rochelle",
     "disclaimer": "Pas un système de navigation certifié : une aide à la veille.",
-    "about_author": "À propos de l’auteur"
+    "about_author": "À propos de l’auteur",
+    "bomea": "Bomea, fiches techniques et entretien des bateaux"
   }
 }

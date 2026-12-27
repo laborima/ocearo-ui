@@ -391,6 +391,12 @@
       }
     ]
   },
+  "bomea": {
+    "url": "https://bomea.app/pt",
+    "title": "Seu barco também em terra: Bomea",
+    "text": "As fichas técnicas de milhares de barcos, guias de manutenção passo a passo e o diário do seu, sincronizado com o Ocearo a bordo. Do mesmo autor.",
+    "cta": "Conhecer o Bomea"
+  },
   "about": {
     "eyebrow": "Sobre",
     "title": "Feito no mar, em La Rochelle",
@@ -631,6 +637,7 @@
     "sponsor": "Pague um café",
     "made": "Feito em La Rochelle",
     "disclaimer": "Não é um sistema de navegação certificado: é uma ajuda na vigilância.",
-    "about_author": "Sobre o autor"
+    "about_author": "Sobre o autor",
+    "bomea": "Bomea, fichas técnicas e manutenção de barcos"
   }
 }

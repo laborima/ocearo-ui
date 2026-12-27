@@ -33,7 +33,6 @@
 - [Instruments et systèmes du bord](#instruments-et-systèmes-du-bord)
 - [Hors-ligne en mer](#hors-ligne-en-mer)
 - [À bord](#à-bord)
-- [Votre bateau sur Bomea](#votre-bateau-sur-bomea)
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Développement](#développement)
@@ -160,12 +159,6 @@ L’installation sur laquelle Ocearo est développé : derrière un panneau de l
 ![Ocearo sur l’écran de la table à cartes](docs/screenshots/onboard-3.jpg)
 
 *Photos prises avec une version antérieure d’Ocearo.*
-
----
-
-## Votre bateau sur Bomea
-
-[**Bomea**](https://bomea.app/fr) est le site compagnon d’Ocearo, du même auteur : les [fiches techniques de milliers de bateaux](https://bomea.app/fr/boats), des [guides d’entretien](https://bomea.app/fr/maintenance) et un carnet de bord pour votre bateau. Une fois connecté depuis les réglages d’Ocearo, le carnet reste synchronisé à bord, et la vue 3D peut montrer votre type de bateau quand le catalogue en a le modèle. Ocearo fonctionne entièrement sans.
 
 ---
 
