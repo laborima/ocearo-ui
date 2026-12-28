@@ -855,6 +855,7 @@
     "standOnFrom_fishing": "{{name}} doit s'écarter de vous",
     "standOnFrom_restricted": "{{name}} doit s'écarter de vous",
     "youGiveWay": "Vous devez manœuvrer",
+    "sailWindUnknown": "{{name}} : à la voile, direction du vent inconnue. Écartez-vous",
     "unknownVessel": "{{name}} : type inconnu, peut-être prioritaire. Écartez-vous",
     "restrictedVisibility": "Visibilité réduite : personne n'est prioritaire, écartez-vous de {{name}}"
   },
@@ -903,9 +904,12 @@
     "close": "Retour au direct",
     "voyages": "Sorties",
     "explain": "Sorties enregistrées sur cet écran (toutes les 5 s en route). Rejouez-en une pour la revoir en accéléré dans la vue 3D.",
+    "explainServer": "Sorties enregistrées par le serveur, les mêmes sur tous les écrans, et celles que seul cet écran possède. Rejouez-en une pour la revoir en accéléré dans la vue 3D.",
+    "earlier": "Sorties plus anciennes",
     "none": "Aucune sortie enregistrée pour l'instant. Elles apparaîtront ici après une première sortie.",
     "max": "max",
-    "replay": "Rejouer"
+    "replay": "Rejouer",
+    "noCollisionWatch": "Veille collision suspendue pendant le rejeu"
   },
   "meteo": {
     "forecast": "Prévision",
@@ -1108,7 +1112,7 @@
       "spots": {
         "button": {
           "title": "Mode mouillage",
-          "text": "Passe en veille de mouillage. La position de l'ancre et le rayon d'alarme viennent du serveur (ocearo-core ou le plugin d'alarme de mouillage) ; tant que l'ancre n'est pas posée, le cercle est centré sur le bateau."
+          "text": "Passe en veille de mouillage. La position de l'ancre et le rayon d'alarme viennent du serveur (ocearo-core ou le plugin d'alarme de mouillage) ; sans elle, le cercle reste, en gris, là où vous avez appuyé, et aucune alarme ne le surveille."
         },
         "position": {
           "title": "Position et heure",
@@ -1420,7 +1424,11 @@
     "navigateTo": "Aller à la balise",
     "silence": "Couper le son",
     "tapForSound": "Touchez pour le son",
-    "collision": "Risque de collision"
+    "collision": "Risque de collision",
+    "lost": {
+      "link": "Liaison avec le serveur du bateau perdue : les alarmes n'arrivent plus sur cet écran.",
+      "position": "Position GPS perdue : veille collision et mouillage arrêtée sur cet écran."
+    }
   },
   "anchor": {
     "title": "Position de l'ancre",
@@ -1430,12 +1438,22 @@
     "auto": "Auto",
     "apply": "Déplacer l'ancre",
     "undo": "Annuler le déplacement",
-    "noBearing": "Cap inconnu : indiquez un relèvement"
+    "noBearing": "Cap inconnu : indiquez un relèvement",
+    "notArmed": "Pas d'alarme de mouillage : le serveur n'a pas la position de l'ancre"
   },
   "phone": {
     "apparent": "App.",
     "share": "Partager",
     "addToHome": "Sur l’écran d’accueil",
     "openIcon": "Ouvrir Ocearo depuis son icône"
+  },
+  "paneFailed": {
+    "title": "Cette vue s'est arrêtée",
+    "explain": "Les alarmes fonctionnent toujours. Un nouvel essai se fait tout seul.",
+    "reload": "Recharger l'écran"
+  },
+  "externalPage": {
+    "unreachable": "Page inaccessible",
+    "explain": "{{site}} ne répond pas : cette page a besoin d'internet ou de son serveur. Elle s'ouvrira toute seule dès qu'il répondra."
   }
 }

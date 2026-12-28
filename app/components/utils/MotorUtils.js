@@ -38,12 +38,12 @@ export const formatEngineHours = (seconds) => {
 /**
  * Convert cubic meters per second to liters per hour for fuel consumption
  * @param {number} m3s - Fuel rate in cubic meters per second
- * @returns {number} - Fuel consumption in liters per hour (rounded) or null if input is invalid
+ * @returns {number} - Fuel consumption in liters per hour (1 decimal) or null if input is invalid
  */
 export const m3sToLitersPerHour = (m3s) => {
   if (m3s === null || m3s === undefined) return null;
   // 1 cubic meter = 1000 liters, 1 hour = 3600 seconds
-  return Math.round(m3s * 1000 * 3600);
+  return Math.round(m3s * 1000 * 3600 * 10) / 10;
 };
 
 /**

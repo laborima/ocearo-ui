@@ -5,6 +5,7 @@ import { fetchWindField, sampleWind } from '../3dview/meteo/windField';
 import signalKService from '../services/SignalKService';
 
 const R = 6371000;
+const REFRESH_MS = 30 * 60 * 1000;
 
 /**
  * Forecast true wind at the boat now, a stand-in while the anemometer gives
@@ -21,6 +22,12 @@ const useForecastWind = () => {
     const key = Number.isFinite(lat) ? `${lat.toFixed(1)},${lon.toFixed(1)}` : null;
     const [field, setField] = useState(null);
     const [observed, setObserved] = useState(null);
+    // Asked again while the boat stays in the same place
+    const [refresh, setRefresh] = useState(0);
+    useEffect(() => {
+        const timer = setInterval(() => setRefresh((n) => n + 1), REFRESH_MS);
+        return () => clearInterval(timer);
+    }, []);
 
     useEffect(() => {
         if (!key) return undefined;
@@ -37,7 +44,7 @@ const useForecastWind = () => {
                 .catch(() => {});
         });
         return () => { cancelled = true; };
-    }, [key]);
+    }, [key, refresh]);
 
     // Sampled again every ~10 minutes of forecast time at most (hourly data)
     const tenMinutes = Math.floor(Date.now() / 600000);
@@ -46,6 +53,7 @@ const useForecastWind = () => {
         const east = (lon - field.origin.lon) * Math.PI / 180 * R * Math.cos(field.origin.lat * Math.PI / 180);
         const north = (lat - field.origin.lat) * Math.PI / 180 * R;
         const hour = Math.max(0, (Date.now() - field.start) / 3600000);
+        if (hour > field.hours) return null;
         const { u, v } = sampleWind(field, east, north, hour);
         const tws = Math.hypot(u, v);
         if (!(tws > 0)) return null;

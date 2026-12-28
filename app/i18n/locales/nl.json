@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} moet voor u uitwijken",
     "standOnFrom_restricted": "{{name}} moet voor u uitwijken",
     "youGiveWay": "U moet uitwijken",
+    "sailWindUnknown": "{{name}}: onder zeil, windrichting onbekend. Wijk uit",
     "unknownVessel": "{{name}}: type onbekend, heeft mogelijk voorrang. Wijk uit",
     "restrictedVisibility": "Beperkt zicht: niemand heeft voorrang, wijk uit voor {{name}}"
   },
@@ -900,9 +901,12 @@
     "close": "Terug naar live",
     "voyages": "Tochten",
     "explain": "Tochten opgenomen op dit scherm (elke 5 s varend). Speel er een af om hem versneld terug te zien in de 3D-weergave.",
+    "explainServer": "Tochten opgenomen door de server, op elk scherm dezelfde, en tochten die alleen dit scherm heeft. Speel er een af om die versneld terug te zien in de 3D-weergave.",
+    "earlier": "Eerdere tochten",
     "none": "Nog geen tocht opgenomen. Ze verschijnen hier na een eerste tocht.",
     "max": "max",
-    "replay": "Afspelen"
+    "replay": "Afspelen",
+    "noCollisionWatch": "Aanvaringswacht gepauzeerd tijdens het afspelen"
   },
   "meteo": {
     "forecast": "Verwachting",
@@ -1016,7 +1020,11 @@
     "navigateTo": "Naar het baken",
     "silence": "Stil",
     "tapForSound": "Tik voor geluid",
-    "collision": "Aanvaringsgevaar"
+    "collision": "Aanvaringsgevaar",
+    "lost": {
+      "link": "Verbinding met de boordserver verbroken: alarmen bereiken dit scherm niet meer.",
+      "position": "GPS-positie verloren: aanvarings- en ankerwacht op dit scherm gestopt."
+    }
   },
   "anchor": {
     "title": "Ankerpositie",
@@ -1026,12 +1034,22 @@
     "auto": "Auto",
     "apply": "Anker verplaatsen",
     "undo": "Verplaatsing ongedaan maken",
-    "noBearing": "Koers onbekend: geef een peiling"
+    "noBearing": "Koers onbekend: geef een peiling",
+    "notArmed": "Geen ankeralarm: de server heeft geen ankerpositie"
   },
   "phone": {
     "apparent": "Schijn",
     "share": "Deel",
     "addToHome": "Zet op beginscherm",
     "openIcon": "Open Ocearo via het pictogram"
+  },
+  "paneFailed": {
+    "title": "Deze weergave is gestopt",
+    "explain": "De alarmen werken nog. Er wordt vanzelf opnieuw geprobeerd.",
+    "reload": "Scherm herladen"
+  },
+  "externalPage": {
+    "unreachable": "Pagina niet bereikbaar",
+    "explain": "{{site}} antwoordt niet: deze pagina heeft internet of haar server nodig. Ze opent vanzelf zodra er antwoord is."
   }
 }

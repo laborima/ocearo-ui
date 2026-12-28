@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} debe apartarse de usted",
     "standOnFrom_restricted": "{{name}} debe apartarse de usted",
     "youGiveWay": "Debe ceder el paso",
+    "sailWindUnknown": "{{name}}: a vela, dirección del viento desconocida. Manténgase apartado",
     "unknownVessel": "{{name}}: tipo desconocido, puede tener preferencia. Manténgase apartado",
     "restrictedVisibility": "Visibilidad reducida: nadie tiene preferencia, apártese de {{name}}"
   },
@@ -900,9 +901,12 @@
     "close": "Volver al directo",
     "voyages": "Travesías",
     "explain": "Travesías grabadas en esta pantalla (cada 5 s navegando). Reproduzca una para verla de nuevo en la vista 3D, acelerada.",
+    "explainServer": "Travesías grabadas por el servidor, las mismas en todas las pantallas, y las que solo tiene esta. Reproduzca una para volver a verla acelerada en la vista 3D.",
+    "earlier": "Travesías anteriores",
     "none": "Aún no hay travesías. Aparecerán aquí tras una primera salida.",
     "max": "máx",
-    "replay": "Reproducir"
+    "replay": "Reproducir",
+    "noCollisionWatch": "Vigilancia de colisión en pausa durante la reproducción"
   },
   "meteo": {
     "forecast": "Previsión",
@@ -1016,7 +1020,11 @@
     "navigateTo": "Ir a la baliza",
     "silence": "Silenciar",
     "tapForSound": "Toque para oír",
-    "collision": "Riesgo de abordaje"
+    "collision": "Riesgo de abordaje",
+    "lost": {
+      "link": "Conexión con el servidor del barco perdida: las alarmas ya no llegan a esta pantalla.",
+      "position": "Posición GPS perdida: vigilancia de colisión y fondeo detenida en esta pantalla."
+    }
   },
   "anchor": {
     "title": "Posición del ancla",
@@ -1026,12 +1034,22 @@
     "auto": "Auto",
     "apply": "Mover el ancla",
     "undo": "Deshacer el cambio",
-    "noBearing": "Rumbo desconocido: indique la demora"
+    "noBearing": "Rumbo desconocido: indique la demora",
+    "notArmed": "Sin alarma de fondeo: el servidor no tiene la posición del ancla"
   },
   "phone": {
     "apparent": "Apar.",
     "share": "Compartir",
     "addToHome": "Añadir a pantalla de inicio",
     "openIcon": "Abrir Ocearo desde su icono"
+  },
+  "paneFailed": {
+    "title": "Esta vista se ha detenido",
+    "explain": "Las alarmas siguen funcionando. Se vuelve a intentar automáticamente.",
+    "reload": "Recargar la pantalla"
+  },
+  "externalPage": {
+    "unreachable": "Página no accesible",
+    "explain": "{{site}} no responde: esta página necesita internet o su servidor. Se abrirá sola en cuanto responda."
   }
 }

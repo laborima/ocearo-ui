@@ -47,7 +47,8 @@ const FuelLogModal = ({
       });
       setErrors({});
     }
-  }, [isOpen, currentEngineHours, lastRefillEngineHours]);
+    // On opening only: the engine hours go on while the form is being filled in
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const validateForm = () => {
     const newErrors = {};

@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} skal vige for dig",
     "standOnFrom_restricted": "{{name}} skal vige for dig",
     "youGiveWay": "Du har vigepligt",
+    "sailWindUnknown": "{{name}}: for sejl, vindretning ukendt. Hold af vejen",
     "unknownVessel": "{{name}}: ukendt type, kan have forret. Hold af vejen",
     "restrictedVisibility": "Nedsat sigtbarhed: ingen har forret, hold af vejen for {{name}}"
   },
@@ -900,9 +901,12 @@
     "close": "Tilbage til live",
     "voyages": "Ture",
     "explain": "Ture optaget på denne skærm (hvert 5. sek. under sejlads). Afspil en for at se den igen i 3D-visningen, hurtigere.",
+    "explainServer": "Ture optaget af serveren, de samme på alle skærme, og dem kun denne skærm har. Afspil en for at se den igen i 3D-visningen, hurtigere.",
+    "earlier": "Tidligere ture",
     "none": "Ingen ture optaget endnu. De vises her efter første tur.",
     "max": "maks",
-    "replay": "Afspil"
+    "replay": "Afspil",
+    "noCollisionWatch": "Kollisionsvagt sat på pause under afspilning"
   },
   "meteo": {
     "forecast": "Prognose",
@@ -1016,7 +1020,11 @@
     "navigateTo": "Gå til senderen",
     "silence": "Lydløs",
     "tapForSound": "Tryk for lyd",
-    "collision": "Kollisionsfare"
+    "collision": "Kollisionsfare",
+    "lost": {
+      "link": "Forbindelsen til bådens server er tabt: alarmer når ikke længere denne skærm.",
+      "position": "GPS-position tabt: kollisions- og ankervagt er stoppet på denne skærm."
+    }
   },
   "anchor": {
     "title": "Ankerets position",
@@ -1026,12 +1034,22 @@
     "auto": "Auto",
     "apply": "Flyt ankeret",
     "undo": "Fortryd flytning",
-    "noBearing": "Ukendt kurs: angiv pejling"
+    "noBearing": "Ukendt kurs: angiv pejling",
+    "notArmed": "Ingen ankeralarm: serveren har ingen ankerposition"
   },
   "phone": {
     "apparent": "Tils.",
     "share": "Del",
     "addToHome": "Føj til hjemmeskærm",
     "openIcon": "Åbn Ocearo fra ikonet"
+  },
+  "paneFailed": {
+    "title": "Denne visning er stoppet",
+    "explain": "Alarmerne virker stadig. Der prøves igen automatisk.",
+    "reload": "Genindlæs skærmen"
+  },
+  "externalPage": {
+    "unreachable": "Siden kan ikke nås",
+    "explain": "{{site}} svarer ikke: siden kræver internet eller sin server. Den åbner af sig selv, når der er svar."
   }
 }

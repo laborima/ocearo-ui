@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useSignalKPath } from './hooks/useSignalK';
 import configService from './settings/ConfigService';
+import ExternalPage from './ExternalPage';
 
 /**
  * Loading fallback component used by dynamic imports.
@@ -80,18 +81,11 @@ const EXTERNAL_URLS = {
 const RightPane = ({ view }) => {
     const { t } = useTranslation();
     const [myPosition, setMyPosition] = useState(DEFAULT_POSITION);
-    const [error, setError] = useState(null);
     const config = configService.getAll();
     const signalkUrl = configService.getSignalKUrl();
 
     // Use subscription model for position updates
     const skPosition = useSignalKPath('navigation.position');
-
-    // Clear any stale error when switching views — otherwise an error from one
-    // external view would persist and hide every subsequent (internal) view.
-    useEffect(() => {
-        setError(null);
-    }, [view]);
 
     // Update internal position state only when significant change occurs
     useEffect(() => {
@@ -149,10 +143,6 @@ const RightPane = ({ view }) => {
 
     // Render component based on view type
     const renderContent = () => {
-        if (error) {
-            return <div className="text-oRed p-4 font-semibold uppercase text-caption">{error}</div>;
-        }
-
         switch (view) {
             case 'manual':
                 // Relative to the page: the app is served under a prefix (/ocearo-ui)
@@ -181,14 +171,7 @@ const RightPane = ({ view }) => {
                         </div>
                     );
                 }
-                return (
-                    <iframe
-                        className="flex-grow border-none"
-                        src={iframeSrc}
-                        title="External Application"
-                        onError={() => setError(t('errors.failedToLoadExternal'))}
-                    />
-                );
+                return <ExternalPage src={iframeSrc} />;
         }
     };
 

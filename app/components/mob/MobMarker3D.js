@@ -9,6 +9,7 @@ import { useSignalKPath } from '../hooks/useSignalK';
 import { useActiveMobs } from './useMob';
 import { useMobDrift } from './driftStore';
 import { vesselNow } from '../utils/VesselClock';
+import { vesselTimeOf } from '../utils/ServerClock';
 import useOwnTrack from '../3dview/fsd/useOwnTrack';
 
 const R = 6371000;
@@ -69,7 +70,7 @@ const MobMarker3D = () => {
     if (!mobs.length || !Number.isFinite(own?.latitude)) return null;
 
     return <group rotation={[0, heading, 0]}>{mobs.filter(m => Number.isFinite(m.position?.latitude)).map((mob) => {
-        const since = Math.max(0, (now - (Date.parse(mob.createdAt) || now)) / 1000);
+        const since = Math.max(0, (now - (vesselTimeOf(mob.createdAt) || now)) / 1000);
         const drop = offset(own, mob.position);
         const drift = driftOf(mob) ?? { east: 0, north: 0, ve: 0, vn: 0 };
         const est = { east: drop.east + drift.east, north: drop.north + drift.north };

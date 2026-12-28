@@ -1,11 +1,13 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { useAIS } from '../3dview/ais/AISContext';
 import { useSignalKPaths, useSignalKPrefix } from './useSignalK';
 import usePolarPerformance from './usePolarPerformance';
-import { isDistressBeacon, rightOfWay, targetCategory } from '../utils/Colregs';
+import { encounterRole, isDistressBeacon, targetCategory } from '../utils/Colregs';
+import { isEngineRunning } from '../utils/engine';
 import configService from '../settings/ConfigService';
 import { useOcearoContext } from '../context/OcearoContext';
+import { isReplaying, subscribeReplay } from '../replay/replayEngine';
 
 const NO_TARGETS = [];
 
@@ -21,10 +23,7 @@ const useOwnCategory = () => {
     const forced = configService.get('ownVesselCategory');
     return useMemo(() => {
         if (forced === 'sail' || forced === 'power') return forced;
-        const running = Object.entries(propulsion).some(([path, value]) =>
-            (path.endsWith('.revolutions') && Number(value) > 0.5) ||
-            (path.endsWith('.state') && value === 'started'));
-        return running ? 'power' : 'sail';
+        return isEngineRunning(propulsion) ? 'power' : 'sail';
     }, [propulsion, forced]);
 };
 
@@ -34,7 +33,8 @@ const useOwnCategory = () => {
  * The boat view only advises while its AIS layer is on: with AIS hidden,
  * no "keep clear" banner, orange hull or avoidance course either. The
  * dashboard radar shows the targets itself and passes `always`. Nothing is
- * advised alongside or at anchor (parking or anchor watch mode).
+ * advised alongside or at anchor (parking or anchor watch mode), nor during
+ * a replay: our position is then that of another day.
  *
  * @param {{ always?: boolean }} [options]
  * @returns {{ ownCategory: string, encounters: Array<{ target, role }>,
@@ -49,7 +49,8 @@ const useColregs = ({ always = false } = {}) => {
     const { states } = useOcearoContext();
     // Alongside or at anchor, boats passing close are not encounters to advise on
     const stationary = states.anchorWatch || states.parkingMode || states.moored;
-    const enabled = (always || states.ais) && !stationary;
+    const replaying = useSyncExternalStore(subscribeReplay, isReplaying, isReplaying);
+    const enabled = (always || states.ais) && !stationary && !replaying;
     const targets = enabled ? aisTargets : NO_TARGETS;
     const { twd, heading } = usePolarPerformance();
     const v = useSignalKPaths(PATHS);
@@ -58,22 +59,18 @@ const useColregs = ({ always = false } = {}) => {
 
     return useMemo(() => {
         const course = v['navigation.courseOverGroundTrue'] ?? heading;
-        const speed = v['navigation.speedOverGround'] ?? 0;
+        const speed = v['navigation.speedOverGround'];
         const encounters = [];
-        if (Number.isFinite(course)) {
-            for (const t of targets) {
-                if (t.risk !== 'danger' || isDistressBeacon(t)) continue;
-                const targetCourse = t.cog ?? t.cogMagnetic ?? t.heading;
-                if (!Number.isFinite(targetCourse) || t.sceneX === null) continue;
-                const role = rightOfWay(
-                    { course, speed, category: ownCategory },
-                    { x: t.sceneX / scale, y: -t.sceneZ / scale, course: targetCourse, speed: t.sog ?? 0, category: targetCategory(t) },
-                    twd,
-                    v['environment.outside.visibility'],
-                );
-                // Snapshot: the AIS store mutates targets in place
-                encounters.push({ target: { ...t }, role });
-            }
+        for (const t of targets) {
+            if (t.risk !== 'danger' || isDistressBeacon(t) || t.sceneX === null) continue;
+            const role = encounterRole(
+                { course, speed, category: ownCategory },
+                { x: t.sceneX / scale, y: -t.sceneZ / scale, course: t.cog ?? t.cogMagnetic ?? t.heading, speed: t.sog, category: targetCategory(t) },
+                twd,
+                v['environment.outside.visibility'],
+            );
+            // Snapshot: the AIS store mutates targets in place
+            if (role) encounters.push({ target: { ...t }, role });
         }
         encounters.sort((a, b) => (a.target.tcpaSeconds ?? Infinity) - (b.target.tcpaSeconds ?? Infinity));
         // What each target means for us (drives its colour everywhere):

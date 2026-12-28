@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { toDegrees } from '../context/OcearoContext';
+import { toDegrees, radiansToDegrees } from '../utils/UnitConversions';
 import useTheme from '../theme/useTheme';
 import { useSignalKPath } from '../hooks/useSignalK';
 import { drawAttitudeInstrument } from '../../lib/AttitudeDrawing';
@@ -17,8 +17,8 @@ export default function ThreeDBoatAttitudeIndicator() {
   // Memoize values to avoid unnecessary calculations
   const attitudeValues = useMemo(() => {
     return {
-      roll: toDegrees(attitude?.roll) || 0,
-      pitch: toDegrees(attitude?.pitch) || 0,
+      roll: radiansToDegrees(attitude?.roll) || 0,
+      pitch: radiansToDegrees(attitude?.pitch) || 0,
       yaw: toDegrees(attitude?.yaw) || 0
     };
   }, [attitude]);

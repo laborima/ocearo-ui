@@ -182,6 +182,8 @@ Ocearo lit des chemins Signal K standard ; quand un chemin manque, son affichage
 | [`@meri-imperiumi/signalk-autostate`](https://www.npmjs.com/package/@meri-imperiumi/signalk-autostate) | `navigation.state` | Affichage des voiles, priorité des alertes |
 | [`@signalk/set-system-time`](https://www.npmjs.com/package/@signalk/set-system-time) | Horloge système depuis le GPS | Marées, jour/nuit, journal |
 | [`@signalk/signalk-autopilot`](https://www.npmjs.com/package/@signalk/signalk-autopilot) | API pilote Signal K v2 | Vue pilote |
+| [`@signalk/tracks-plugin`](https://www.npmjs.com/package/@signalk/tracks-plugin) (facultatif) | Trace du bateau, gardée par le serveur | Sorties et évitage au mouillage, les mêmes sur tous les écrans ; sans lui, ceux enregistrés par chaque écran |
+| [`@meri-imperiumi/signalk-history-sqlite`](https://www.npmjs.com/package/@meri-imperiumi/signalk-history-sqlite) (facultatif) | Valeurs passées : vent, profondeur, vitesse, pression | Courbes remplies dès l’ouverture, vent et profondeur dans le rejeu ; sans lui, elles se remplissent au fil du temps |
 | [`ocearo-core`](https://github.com/laborima/ocearo-core) | Journal, mouillage, bathymétrie, métriques système, copilote IA | Journal, veille au mouillage, bathymétrie, onglet Raspberry Pi |
 
 Matériel : un Raspberry Pi 4 ou 5 fait tourner sans peine le serveur et un écran ; choisissez la qualité 3D *Raspberry Pi* sur l’écran du Pi. Tout navigateur récent sert d’écran déporté.
@@ -204,6 +206,7 @@ cd ocearo-ui
 npm install
 npm run dev        # http://localhost:3000 — indiquez votre serveur Signal K dans les réglages
 npm run lint
+npm test
 npm run build      # export statique dans out/
 ```
 

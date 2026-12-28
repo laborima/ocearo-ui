@@ -2,6 +2,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useSignalKPaths } from '../hooks/useSignalK';
 import { vesselNow } from '../utils/VesselClock';
+import { vesselTimeOf } from '../utils/ServerClock';
 import { advanceDrift } from './mobDrift';
 
 /**
@@ -59,7 +60,7 @@ export const useMobDriftRecorder = (mobs) => {
             const before = load();
             const next = {};
             active.forEach((mob) => {
-                const createdAt = Date.parse(mob.createdAt);
+                const createdAt = vesselTimeOf(mob.createdAt);
                 if (!Number.isFinite(createdAt)) return;
                 const key = keyOf(mob);
                 next[key] = advanceDrift(before[key] ?? null, createdAt, now, {

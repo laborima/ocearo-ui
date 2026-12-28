@@ -31,3 +31,13 @@ test('says there is no way out rather than turning to port', () => {
 test('a vessel moving away asks for nothing beyond the first step', () => {
     assert.equal(findAvoidance({ ...own, targets: [vessel(0, 3000, 9, 0)] }), 5 * DEG);
 });
+
+test('a stopped vessel without a course, or one we know little of, is not steered into', () => {
+    // She blocks the way out that is clear without her
+    const crossing = vessel(-3000, 3000, 5, 90);
+    const free = findAvoidance({ ...own, targets: [crossing], starboardOnly: true });
+    const at = (sog) => ({ ...vessel(3000 * Math.sin(free), 3000 * Math.cos(free), sog, 0), cog: null });
+    for (const sog of [0, 4, null]) {
+        assert.notEqual(findAvoidance({ ...own, targets: [crossing, at(sog)], starboardOnly: true }), free);
+    }
+});

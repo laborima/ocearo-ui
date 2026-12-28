@@ -14,6 +14,7 @@ import { Vector3, DoubleSide } from 'three';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
+import { boatHeading, trueWindOffBow } from './relativeAngle';
 
 /**
  * Configuration Constants
@@ -112,7 +113,6 @@ const WindSector3D = ({ outerRadius }) => {
     // Read preferred paths from settings
     const preferredWindSpeed = configService.get('preferredWindSpeedPath') || 'speedTrue';
     const preferredWindDir = configService.get('preferredWindDirectionPath') || 'directionTrue';
-    const preferredHeading = configService.get('preferredHeadingPath') || 'courseOverGroundTrue';
 
     // Subscribe to all relevant wind paths
     const windPaths = useMemo(() => [
@@ -124,51 +124,26 @@ const WindSector3D = ({ outerRadius }) => {
         'environment.wind.speedApparent',
         'environment.wind.angleTrueWater',
         'navigation.headingTrue',
-        'navigation.headingMagnetic',
         'navigation.courseOverGroundTrue',
-        'navigation.courseOverGroundMagnetic'
+        'navigation.speedOverGround'
     ], []);
 
     const skValues = useSignalKPaths(windPaths);
 
-    // Compute true wind angle relative to vessel using preferred direction path.
-    // - If preferred path is a relative angle (angleTrueWater, angleTrueGround): use directly.
-    // - If preferred path is an absolute direction (directionTrue): subtract vessel heading.
-    // Falls back through angleTrueGround → directionTrue → 0.
+    // True wind angle on the ring, null when it cannot be told
     const trueWindAngle = useMemo(() => {
-        const isAbsolute = preferredWindDir === 'directionTrue';
-
-        if (isAbsolute) {
-            const dirTrue = skValues[`environment.wind.${preferredWindDir}`]
-                ?? skValues['environment.wind.directionTrue'];
-            if (dirTrue != null) {
-                const heading = skValues[`navigation.${preferredHeading}`]
-                    ?? skValues['navigation.headingTrue']
-                    ?? skValues['navigation.courseOverGroundTrue']
-                    ?? 0;
-                return Math.PI / 2 - (dirTrue - heading);
-            }
-            // fallback to relative angle
-            const relAngle = skValues['environment.wind.angleTrueGround']
-                ?? skValues['environment.wind.angleTrueWater'];
-            if (relAngle != null) return Math.PI / 2 - relAngle;
-        } else {
-            const relAngle = skValues[`environment.wind.${preferredWindDir}`]
-                ?? skValues['environment.wind.angleTrueGround']
-                ?? skValues['environment.wind.angleTrueWater'];
-            if (relAngle != null) return Math.PI / 2 - relAngle;
-            // fallback to absolute
-            const dirTrue = skValues['environment.wind.directionTrue'];
-            if (dirTrue != null) {
-                const heading = skValues[`navigation.${preferredHeading}`]
-                    ?? skValues['navigation.headingTrue']
-                    ?? skValues['navigation.courseOverGroundTrue']
-                    ?? 0;
-                return Math.PI / 2 - (dirTrue - heading);
-            }
-        }
-        return Math.PI / 2;
-    }, [skValues, preferredWindDir, preferredHeading]);
+        const offBow = trueWindOffBow({
+            directionTrue: skValues['environment.wind.directionTrue'],
+            angleTrueWater: skValues['environment.wind.angleTrueWater'],
+            angleTrueGround: skValues['environment.wind.angleTrueGround'],
+            angleApparent: skValues['environment.wind.angleApparent'],
+        }, preferredWindDir, boatHeading({
+            headingTrue: skValues['navigation.headingTrue'],
+            courseOverGroundTrue: skValues['navigation.courseOverGroundTrue'],
+            speedOverGround: skValues['navigation.speedOverGround'],
+        }));
+        return offBow === null ? null : Math.PI / 2 - offBow;
+    }, [skValues, preferredWindDir]);
 
     const trueWindSpeed = useMemo(() => {
         const speed = skValues[`environment.wind.${preferredWindSpeed}`]
@@ -203,8 +178,8 @@ const WindSector3D = ({ outerRadius }) => {
 
     return (
         <group>
-            {/* True wind indicator - only shown when speed > 0 and not hidden by config */}
-            {trueWindSpeed > 0 && configService.get('hideTrueWind') !== true && (
+            {/* True wind indicator - only shown when speed > 0, its angle is known and not hidden by config */}
+            {trueWindSpeed > 0 && trueWindAngle !== null && configService.get('hideTrueWind') !== true && (
                 <WindArrow
                     position={trueWindPosition}
                     rotation={[-Math.PI / 2, 0, -(Math.PI / 2 - trueWindAngle)]}

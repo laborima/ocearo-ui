@@ -1,3 +1,47 @@
+## [2.2.3] - 2026-12-28
+
+### Added
+
+- **Alarms are acknowledged once for the whole boat**, from the display: each alarm has its button, and the other screens and ocearo-core follow. Needs a Signal K server with the notifications API; with an older one, the sound is silenced on the display, as before.
+- **Voyages recorded by the server** are listed in the logbook, replayed and drawn on the globe, the same on every screen, with those only this display has. With `@signalk/tracks-plugin`; wind and depth during the replay with a history plugin.
+- **Whole swing track at anchor**, through the restarts of the server, with `@signalk/tracks-plugin`.
+- **Speed, wind and depth curves already filled** when the display opens, with a history plugin.
+
+These plugins are optional: without them, or with an older server, everything works as before.
+
+### Changed
+
+- **Without internet**, the weather page and the other outside pages say so and open by themselves once the network is back, instead of the error page of the browser.
+- **Alarm messages** are shown in full.
+
+### Security
+
+- **Libraries** at their latest versions, with no known vulnerability.
+
+### Fixed
+
+- **Alarms during the replay of a voyage** are shown and heard; a person overboard, a distress beacon or an emergency ends the replay. The collision watch is paused meanwhile, and the replay bar says so.
+- **The display sounds the alarms that ocearo-core does not say**: voice set not to speak them, voice out of order, or a watch that no longer works. Needs ocearo-core 1.4.2; with an older one, as before.
+- **A stopped vessel that sends no course** is taken into account for the collision alert and for the course to steer.
+- **A failure of the 3D view or of an app** no longer takes the whole display down: the alarms go on and the view is tried again by itself.
+- **The server or the GPS position lost** is shown, with a sound, after ten seconds. Alongside, the lost server is shown without a sound.
+- **The anchor circle followed the boat** when the server had no anchor. It now stays where the anchor button was pressed, in grey, and the display says that no drag alarm is watching.
+- **Person overboard**: the time and the drift are right when the clock of the server is wrong, and the alarm stays on screen if the server restarts.
+- **Alarms that are over** no longer stay on screen after a restart of Signal K.
+- **A collision alarm once silenced** no longer sounds again each time the risk comes and goes.
+- **No position, wind or depth** when the display was opened while Signal K was starting: they now come as soon as it answers.
+- **Autopilot**: the present heading can no longer be sent as a wind angle, and with two pilots the one shown is the one commanded.
+- **True wind and current arrows** are placed from the heading of the boat; the current pointed the wrong way in the harbour view.
+- **La Rochelle tide tables**: the tide no longer freezes overnight, and none is invented when a height is missing.
+- **Forecasts** are refreshed at anchor too, and one that is out of date is no longer shown as the present weather. The weather widget shows the next three days, in the chosen units.
+- **Weather** comes back by itself after a network failure.
+- **Harbour view**: right advice when backing into a berth.
+- **Battery gauge at the top** showed a charged battery as empty; a missing sensor is no longer shown as zero.
+- **Second engine** no longer shows the temperatures of the first one.
+- **Logbook**: an entry edited replaces the original (needs ocearo-core 1.4.2), and one written without a GPS position no longer gets that of La Rochelle.
+- **Refuelling form** no longer cleared while typing with the engine running.
+- **Heel and trim**, shapes of the preferred-channel marks, low fuel rates, battery charge graph and the wind override of the debug view.
+
 ## [2.2.2] - 2026-12-27
 
 ### Fixed

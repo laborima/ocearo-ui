@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlay, faRoute } from '@fortawesome/free-solid-svg-icons';
-import { getSamples, listVoyages } from './voyageStore';
+import { loadSamples, loadVoyages } from './voyageSource';
 import { startReplay } from './replayEngine';
 
 const NM = 1852;
@@ -15,32 +15,42 @@ const duration = (ms) => {
 };
 
 /**
- * Voyages recorded on this display (see VoyageRecorder), newest first, each
- * with a Replay button that plays it back in the 3D view.
+ * Voyages recorded by the server or on this display (see voyageSource), newest
+ * first, each with a Replay button that plays it back in the 3D view.
  */
 const VoyageList = () => {
     const { t, i18n } = useTranslation();
-    const [voyages, setVoyages] = useState(null);
+    const [list, setList] = useState(null);
+    const [loadingEarlier, setLoadingEarlier] = useState(false);
+    const voyages = list?.voyages;
     const [error, setError] = useState(null);
     const [loadingId, setLoadingId] = useState(null);
 
     useEffect(() => {
         let cancelled = false;
-        listVoyages()
-            .then((v) => { if (!cancelled) setVoyages(v); })
-            .catch((e) => { if (!cancelled) { setError(e.message); setVoyages([]); } });
+        loadVoyages()
+            .then((loaded) => { if (!cancelled) setList(loaded); })
+            .catch((e) => { if (!cancelled) { setError(e.message); setList({ voyages: [] }); } });
         return () => { cancelled = true; };
     }, []);
 
     const replay = useCallback(async (voyage) => {
         setLoadingId(voyage.id);
         try {
-            const samples = await getSamples(voyage.start, voyage.end);
-            startReplay(voyage, samples);
+            startReplay(voyage, await loadSamples(voyage));
         } finally {
             setLoadingId(null);
         }
     }, []);
+
+    const showEarlier = async () => {
+        setLoadingEarlier(true);
+        try {
+            setList(await list.earlier());
+        } finally {
+            setLoadingEarlier(false);
+        }
+    };
 
     const dateFmt = new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -50,7 +60,7 @@ const VoyageList = () => {
                 <FontAwesomeIcon icon={faRoute} className="mr-2 text-oBlue text-xs" />
                 {t('replay.voyages')}
             </h3>
-            <p className="text-caption text-hud-muted max-w-prose">{t('replay.explain')}</p>
+            <p className="text-caption text-hud-muted max-w-prose">{t(list?.fromServer ? 'replay.explainServer' : 'replay.explain')}</p>
             {error && <div className="text-caption text-oRed">{error}</div>}
             {voyages && voyages.length === 0 && (
                 <div className="tesla-card p-4 text-label text-hud-secondary">{t('replay.none')}</div>
@@ -72,6 +82,12 @@ const VoyageList = () => {
                     </li>
                 ))}
             </ul>
+            {list?.earlier && (
+                <button type="button" onClick={showEarlier} disabled={loadingEarlier}
+                    className="self-start px-3 py-2 rounded border border-hud text-hud-secondary text-caption font-semibold uppercase disabled:opacity-50">
+                    {t('replay.earlier')}
+                </button>
+            )}
         </div>
     );
 };

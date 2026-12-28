@@ -1,13 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSignalKPaths } from '../../hooks/useSignalK';
+import useRecentValues from '../../hooks/useRecentValues';
+import { trendPerMinute } from '../../hooks/recentValues';
 import { convertDepthUnit, getDepthUnitLabel } from '../../utils/UnitConversions';
 import GlassPanel from './GlassPanel';
 import Sparkline from './Sparkline';
 
 const PATHS = ['environment.depth.belowKeel', 'environment.depth.belowTransducer', 'environment.depth.belowSurface'];
-const SAMPLE_MS = 5000;
-const WINDOW_SAMPLES = 120; // 10 minutes
 const SHALLOW_M = 3;
 
 /**
@@ -19,26 +19,15 @@ const DepthPanel = ({ compact = false }) => {
     const { t } = useTranslation();
     const v = useSignalKPaths(PATHS);
     const depth = v['environment.depth.belowKeel'] ?? v['environment.depth.belowTransducer'] ?? v['environment.depth.belowSurface'];
-    const depthRef = useRef(depth);
-    const [history, setHistory] = useState([]);
-
-    useEffect(() => { depthRef.current = depth; }, [depth]);
-    useEffect(() => {
-        const timer = setInterval(() => {
-            const d = depthRef.current;
-            if (!Number.isFinite(d)) return;
-            setHistory(h => [...h.slice(-(WINDOW_SAMPLES - 1)), d]);
-        }, SAMPLE_MS);
-        return () => clearInterval(timer);
-    }, []);
+    const recent = useRecentValues(depth, PATHS.find((path) => Number.isFinite(v[path])) ?? null);
+    const history = recent.map((sample) => sample.v);
 
     if (!Number.isFinite(depth)) {
         return compact ? null : <GlassPanel title={t('hud.depth')} className="w-[17rem]"><span className="text-value font-semibold text-hud-muted">--</span></GlassPanel>;
     }
 
     // Trend over the last minute, metres per minute (negative: shoaling)
-    const recent = history.slice(-12);
-    const trend = recent.length >= 2 ? (recent[recent.length - 1] - recent[0]) / ((recent.length - 1) * SAMPLE_MS / 60000) : null;
+    const trend = trendPerMinute(recent);
     const shallow = depth < SHALLOW_M;
 
     const trendLabel = Number.isFinite(trend) && Math.abs(trend) >= 0.05 && (

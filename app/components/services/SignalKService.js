@@ -13,16 +13,25 @@ import Client from '@signalk/client';
 import configService from '../settings/ConfigService';
 import session, { sessionFetch } from './session';
 import './clientToken';
+import { ownTrackPoints, rowsInOrder } from './recordedData';
 import { kelvinToCelsius as _kelvinToCelsius, msToKnots as _msToKnots, radiansToDegrees as _radiansToDegrees } from '../utils/UnitConversions';
 
 // Default HTTP timeout for Signal K REST calls
 const API_TIMEOUT_MS = 10000;
+
+// Weeks of a recording take a small board a while to read
+const RECORDED_TIMEOUT_MS = 30000;
+
+// A server without an optional API (too old, or no plugin behind it) is asked
+// again after this long: the plugin may have been installed meanwhile
+const MISSING_API_MS = 5 * 60 * 1000;
 
 class SignalKService {
     constructor() {
         this.client = null;
         this.weatherApiAvailable = null;
         this.featuresCache = null;
+        this.missingApis = {};
         this.connectionListeners = [];
         this.isConnected = false;
     }
@@ -144,7 +153,7 @@ class SignalKService {
         const baseUrl = this.getBaseUrl();
         const url = `${baseUrl}${path}`;
         const headers = { 'Content-Type': 'application/json' };
-        const credentialsOption = configService.get('useAuthentication') ? 'include' : 'omit';
+        const credentialsOption = configService.get('useAuthentication') ? 'include' : 'same-origin';
 
         // A request on flaky boat Wi-Fi must not hang a control forever
         const { timeoutMs = API_TIMEOUT_MS, ...fetchOptions } = options;
@@ -200,27 +209,67 @@ class SignalKService {
     }
 
     /**
+     * Ask an API the server may not have. What it answers decides, not its
+     * version: without the API (404) or without a plugin behind it (501) the
+     * result is null, and it is left alone for a few minutes.
+     * @param {string} api - name it is remembered by
+     * @param {string} path
+     * @returns {Promise<any|null>}
+     */
+    async optionalApiCall(api, path) {
+        const baseUrl = this.getBaseUrl();
+        const missing = this.missingApis[api];
+        if (missing?.baseUrl === baseUrl && Date.now() < missing.until) return null;
+        try {
+            return await this.apiCall(path, { timeoutMs: RECORDED_TIMEOUT_MS });
+        } catch (error) {
+            if (error.status === 404 || error.status === 501) {
+                this.missingApis[api] = { baseUrl, until: Date.now() + MISSING_API_MS };
+            }
+            return null;
+        }
+    }
+
+    /**
      * Fetch recorded values from the Signal K History API (needs a history
-     * provider plugin such as signalk-parquet or signalk-to-influxdb2).
+     * provider plugin such as signalk-history-sqlite or signalk-to-influxdb2).
      * @param {Object} query
      * @param {string[]} query.paths - Signal K paths (optionally `path:aggregate`)
-     * @param {string} query.duration - ISO 8601 duration ending now, e.g. 'PT1H'
+     * @param {string} [query.duration] - ISO 8601 duration ending now, e.g. 'PT1H'
+     * @param {number} [query.from] - or a window, epoch ms
+     * @param {number} [query.to]
      * @param {string} [query.resolution] - sample window, e.g. '1s', '1m'
      * @param {string} [query.context] - defaults to vessels.self on the server
      * @returns {Promise<Array<[string, ...any]>|null>} rows of [isoTime, ...values in
      *          `paths` order], or null when no history provider is available
      */
-    async getHistoryValues({ paths, duration, resolution, context }) {
-        const params = new URLSearchParams({ paths: paths.join(','), duration });
+    async getHistoryValues({ paths, duration, from, to, resolution, context }) {
+        const params = new URLSearchParams({ paths: paths.join(',') });
+        if (duration) params.set('duration', duration);
+        if (from) params.set('from', new Date(from).toISOString());
+        if (to) params.set('to', new Date(to).toISOString());
         if (resolution) params.set('resolution', resolution);
         if (context) params.set('context', context);
-        try {
-            const result = await this.apiCall(`/signalk/v2/api/history/values?${params}`);
-            return Array.isArray(result?.data) ? result.data : null;
-        } catch {
-            // 404/501: server without History API or without a provider
-            return null;
-        }
+        return rowsInOrder(await this.optionalApiCall('history', `/signalk/v2/api/history/values?${params}`), paths);
+    }
+
+    /**
+     * Where the boat has been, from the Signal K Track API (server 2.33 or
+     * later, with a plugin that records tracks such as @signalk/tracks-plugin).
+     * @param {Object} query
+     * @param {number} query.from - epoch ms
+     * @param {number} [query.to] - defaults to now
+     * @param {number} [query.stepS] - at most one point in this many seconds
+     * @param {number} [query.maxPoints]
+     * @returns {Promise<Array<{t, lat, lon}>|null>} in time order, empty when
+     *          nothing was recorded then, null when the server keeps no tracks
+     */
+    async getOwnTrack({ from, to, stepS, maxPoints }) {
+        const params = new URLSearchParams({ context: 'vessels.self', from: new Date(from).toISOString(), times: 'true' });
+        if (to) params.set('to', new Date(to).toISOString());
+        if (stepS) params.set('resolution', `PT${stepS}S`);
+        if (maxPoints) params.set('maxPoints', String(maxPoints));
+        return ownTrackPoints(await this.optionalApiCall('tracks', `/signalk/v2/api/tracks?${params}`));
     }
 
     /**
@@ -318,13 +367,14 @@ class SignalKService {
             // Try to access the weather API endpoint
             const response = await sessionFetch(`${this.getBaseUrl()}/signalk/v2/api/weather`);
 
-            this.weatherApiAvailable = response.ok;
-            return this.weatherApiAvailable;
+            // Refused for lack of a session: asked again next time
+            this.weatherApiAvailable = response.status === 401 || response.status === 403 ? null : response.ok;
+            return response.ok;
         } catch (error) {
             if (error.name !== 'TypeError' || (error.message !== 'Failed to fetch' && !error.message.includes('NetworkError'))) {
                 console.warn('SignalKService: Weather API check failed:', error.message);
             }
-            this.weatherApiAvailable = false;
+            this.weatherApiAvailable = null;
             return false;
         }
     }
@@ -341,10 +391,10 @@ class SignalKService {
      * Get hourly weather forecast for a specific position
      * @param {number} latitude - Latitude
      * @param {number} longitude - Longitude
-     * @param {number} count - Number of forecast periods (default 48 for 2 days)
+     * @param {number} count - Number of forecast periods (default 96: today and the 3 days after)
      * @returns {Promise<Object>} Weather forecast data
      */
-    async getWeatherForecast(latitude, longitude, count = 48) {
+    async getWeatherForecast(latitude, longitude, count = 96) {
         if (this.weatherApiAvailable === false) {
             throw new Error('Weather API is not available');
         }
@@ -1008,7 +1058,10 @@ class SignalKService {
     async getAutopilotDevices() {
         try {
             const data = await this.apiCall('/signalk/v2/api/vessels/self/autopilots');
-            return Object.keys(data || {});
+            // The default pilot first
+            return Object.entries(data || {})
+                .sort(([, a], [, b]) => Number(!!b?.isDefault) - Number(!!a?.isDefault))
+                .map(([id]) => id);
         } catch (error) {
             if (error.status === 404 || error.status === 501) return [];
             throw error;

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isBeaconTest, isDistressBeacon, rightOfWay, targetCategory } from './Colregs.js';
+import { encounterRole, isBeaconTest, isDistressBeacon, rightOfWay, targetCategory } from './Colregs.js';
 
 // The same file as ocearo-core (plugin/test/fixtures): voice and screen must agree
 const cases = JSON.parse(readFileSync(new URL('./colregs-cases.json', import.meta.url)));
@@ -47,4 +47,17 @@ test('an unknown vessel abaft the beam is avoided by slowing down, not turning',
     const base = cases.encounters.find((c) => c.name.startsWith('unknown status, to starboard'));
     assert.equal(roleOf(base).slowDown, false);
     assert.equal(roleOf({ ...base, target: { ...base.target, bearing: 100 } }).slowDown, true);
+});
+
+test('without a course on either side nobody is told to stand on', () => {
+    const own = { course: 0, speed: 5, category: 'power' };
+    // Crossing from port: she keeps clear of us
+    const target = { x: -1000, y: 1000, course: rad(90), speed: 5, category: 'power' };
+    assert.equal(encounterRole(own, target, null).ownRole, 'stand-on');
+    for (const role of [
+        encounterRole(own, { ...target, speed: 0, course: undefined }, null),
+        encounterRole({ ...own, speed: 0, course: undefined }, target, null),
+        encounterRole({ ...own, speed: 0, course: undefined }, { ...target, y: -1000 }, null),
+    ]) assert.deepEqual([role.ownRole, role.reason], ['give-way', 'unknownVessel']);
+    assert.equal(encounterRole(own, { ...target, speed: 3, course: undefined }, null), null);
 });

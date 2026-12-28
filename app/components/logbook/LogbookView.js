@@ -243,11 +243,9 @@ const LogbookView = () => {
 
         payload = {
           datetime: new Date().toISOString(),
-          position: {
-            latitude: position.latitude || 46.1591,
-            longitude: position.longitude || -1.1522,
-            source: 'GPS'
-          },
+          position: Number.isFinite(position.latitude) && Number.isFinite(position.longitude)
+            ? { latitude: position.latitude, longitude: position.longitude, source: 'GPS' }
+            : null,
           course: toDegrees(skValues['navigation.courseOverGroundTrue'] ?? heading),
           speed: {
             sog: msToKnots(skValues['navigation.speedOverGround'])

@@ -11,6 +11,7 @@ import { getRenderProfile } from '../../utils/RenderProfile';
 import FlowVeil from './FlowVeil';
 import { fetchWindField, uniformField, sampleWind, windColor, HALF_EXTENT_M } from './windField';
 import { colorMapTexture, colorAt } from './colorMaps';
+import useForecastField from './useForecastField';
 import { useFieldTexture, FIELD_RANGE } from './fieldVolume';
 import { getForecastHour, subscribeForecast, setSeries } from './forecastStore';
 import FlowMarkers from './FlowMarkers';
@@ -100,7 +101,6 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
     const position = v['navigation.position'];
     const { heading, step: ownStep } = useGroundMotion();
     const hour = useSyncExternalStore(subscribeForecast, getForecastHour, getForecastHour);
-    const [field, setField] = useState(null);
     const { id: themeId } = useTheme();
     const shade = themeId === 'day' ? SHADE_DAY : SHADE_NIGHT;
     const layerRef = useRef();
@@ -114,17 +114,8 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
     const awa = v['environment.wind.angleApparent'];
 
     // Forecast grid around the boat; the boat's own wind when offline
-    useEffect(() => {
-        if (!roundedKey) return undefined;
-        let cancelled = false;
-        const [la, lo] = roundedKey.split(',').map(Number);
-        fetchWindField(la, lo)
-            .then((f) => { if (!cancelled) setField(f); })
-            .catch(() => {
-                if (!cancelled && Number.isFinite(tws) && Number.isFinite(twd)) setField(uniformField(la, lo, tws, twd));
-            });
-        return () => { cancelled = true; };
-    }, [roundedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    const field = useForecastField(roundedKey, fetchWindField, (la, lo) => (
+        Number.isFinite(tws) && Number.isFinite(twd) ? uniformField(la, lo, tws, twd) : null));
 
     // Speed sheet: a small texture computed on the CPU from the grid
     const texture = useMemo(() => {

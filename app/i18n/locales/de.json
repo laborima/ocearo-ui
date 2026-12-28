@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} muss Ihnen ausweichen",
     "standOnFrom_restricted": "{{name}} muss Ihnen ausweichen",
     "youGiveWay": "Sie müssen ausweichen",
+    "sailWindUnknown": "{{name}}: unter Segeln, Windrichtung unbekannt. Ausweichen",
     "unknownVessel": "{{name}}: Typ unbekannt, evtl. Kurshalter. Ausweichen",
     "restrictedVisibility": "Verminderte Sicht: niemand hat Vorrang, {{name}} ausweichen"
   },
@@ -900,9 +901,12 @@
     "close": "Zurück zu live",
     "voyages": "Törns",
     "explain": "Auf diesem Display aufgezeichnete Törns (alle 5 s in Fahrt). Spielen Sie einen ab, um ihn beschleunigt in der 3D-Ansicht zu sehen.",
+    "explainServer": "Vom Server aufgezeichnete Törns, auf jedem Display dieselben, und solche, die nur dieses Display hat. Spielen Sie einen ab, um ihn beschleunigt in der 3D-Ansicht zu sehen.",
+    "earlier": "Frühere Törns",
     "none": "Noch kein Törn aufgezeichnet. Sie erscheinen hier nach der ersten Ausfahrt.",
     "max": "max",
-    "replay": "Wiedergabe"
+    "replay": "Wiedergabe",
+    "noCollisionWatch": "Kollisionswache während der Wiedergabe pausiert"
   },
   "meteo": {
     "forecast": "Vorhersage",
@@ -1016,7 +1020,11 @@
     "navigateTo": "Zum Sender",
     "silence": "Stumm",
     "tapForSound": "Für Ton antippen",
-    "collision": "Kollisionsgefahr"
+    "collision": "Kollisionsgefahr",
+    "lost": {
+      "link": "Verbindung zum Bordserver verloren: Alarme erreichen diese Anzeige nicht mehr.",
+      "position": "GPS-Position verloren: Kollisions- und Ankerwache auf dieser Anzeige gestoppt."
+    }
   },
   "anchor": {
     "title": "Ankerposition",
@@ -1026,12 +1034,22 @@
     "auto": "Auto",
     "apply": "Anker versetzen",
     "undo": "Versetzen rückgängig",
-    "noBearing": "Kurs unbekannt: Peilung eingeben"
+    "noBearing": "Kurs unbekannt: Peilung eingeben",
+    "notArmed": "Kein Ankeralarm: Der Server kennt die Ankerposition nicht"
   },
   "phone": {
     "apparent": "Schein",
     "share": "Teilen",
     "addToHome": "Zum Home-Bildschirm",
     "openIcon": "Ocearo über das Symbol öffnen"
+  },
+  "paneFailed": {
+    "title": "Diese Ansicht wurde beendet",
+    "explain": "Die Alarme funktionieren weiter. Ein neuer Versuch erfolgt automatisch.",
+    "reload": "Anzeige neu laden"
+  },
+  "externalPage": {
+    "unreachable": "Seite nicht erreichbar",
+    "explain": "{{site}} antwortet nicht: Diese Seite braucht das Internet oder ihren Server. Sie öffnet sich von selbst, sobald er antwortet."
   }
 }

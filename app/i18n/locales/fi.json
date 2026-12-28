@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} on väistettävä sinua",
     "standOnFrom_restricted": "{{name}} on väistettävä sinua",
     "youGiveWay": "Sinun on väistettävä",
+    "sailWindUnknown": "{{name}}: purjeilla, tuulen suunta tuntematon. Väistä",
     "unknownVessel": "{{name}}: tyyppi tuntematon, voi olla etuoikeutettu. Väistä",
     "restrictedVisibility": "Rajoitettu näkyvyys: kenelläkään ei ole etuoikeutta, väistä alusta {{name}}"
   },
@@ -900,9 +901,12 @@
     "close": "Takaisin suoraan",
     "voyages": "Matkat",
     "explain": "Tällä näytöllä tallennetut matkat (5 s välein kulussa). Toista matka nähdäksesi sen uudelleen 3D-näkymässä nopeutettuna.",
+    "explainServer": "Palvelimen tallentamat matkat, samat joka näytöllä, sekä vain tällä näytöllä olevat. Toista matka nähdäksesi sen nopeutettuna 3D-näkymässä.",
+    "earlier": "Aiemmat matkat",
     "none": "Ei vielä tallennettuja matkoja. Ne näkyvät täällä ensimmäisen lähdön jälkeen.",
     "max": "maks",
-    "replay": "Toista"
+    "replay": "Toista",
+    "noCollisionWatch": "Törmäysvahti keskeytetty toiston ajaksi"
   },
   "meteo": {
     "forecast": "Ennuste",
@@ -1016,7 +1020,11 @@
     "navigateTo": "Mene lähettimelle",
     "silence": "Hiljennä",
     "tapForSound": "Napauta kuullaksesi",
-    "collision": "Törmäysvaara"
+    "collision": "Törmäysvaara",
+    "lost": {
+      "link": "Yhteys veneen palvelimeen katkesi: hälytykset eivät enää tule tälle näytölle.",
+      "position": "GPS-sijainti kadonnut: törmäys- ja ankkurivahti pysähtyi tällä näytöllä."
+    }
   },
   "anchor": {
     "title": "Ankkurin sijainti",
@@ -1026,12 +1034,22 @@
     "auto": "Auto",
     "apply": "Siirrä ankkuri",
     "undo": "Peru siirto",
-    "noBearing": "Keulasuunta tuntematon: anna suuntima"
+    "noBearing": "Keulasuunta tuntematon: anna suuntima",
+    "notArmed": "Ei ankkurihälytystä: palvelimella ei ole ankkurin sijaintia"
   },
   "phone": {
     "apparent": "Näenn.",
     "share": "Jaa",
     "addToHome": "Lisää Koti-valikkoon",
     "openIcon": "Avaa Ocearo kuvakkeesta"
+  },
+  "paneFailed": {
+    "title": "Tämä näkymä pysähtyi",
+    "explain": "Hälytykset toimivat edelleen. Uusi yritys tehdään automaattisesti.",
+    "reload": "Lataa näyttö uudelleen"
+  },
+  "externalPage": {
+    "unreachable": "Sivua ei tavoiteta",
+    "explain": "{{site}} ei vastaa: sivu tarvitsee internetin tai palvelimensa. Se avautuu itsestään, kun yhteys toimii."
   }
 }

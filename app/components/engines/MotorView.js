@@ -211,8 +211,8 @@ const MotorView = () => {
   // Get comprehensive engine data
   const engineData = useMemo(() => {
     const instance = selectedEngine;
-    const coolantTemperatureKelvin = getEngineValue('coolantTemperature') ?? getEngineValue('temperature') ?? getSKValue('propulsion.port.temperature');
-    const exhaustTemperatureKelvin = getEngineValue('exhaustTemperature') ?? getSKValue('propulsion.main.exhaustTemperature');
+    const coolantTemperatureKelvin = getEngineValue('coolantTemperature') ?? getEngineValue('temperature');
+    const exhaustTemperatureKelvin = getEngineValue('exhaustTemperature');
     
     return {
       // Primary Engine Data
@@ -241,8 +241,8 @@ const MotorView = () => {
       // Electrical Data
       batteryVoltage: getSKValue('electrical.batteries.0.voltage'),
       batteryCurrent: getSKValue('electrical.batteries.0.current'),
-      alternatorVoltage: getSKValue(`electrical.alternators.${instance}.voltage`) ?? getSKValue('propulsion.port.alternatorVoltage'),
-      alternatorCurrent: getSKValue(`electrical.alternators.${instance}.current`) ?? getSKValue('propulsion.port.alternatorCurrent'),
+      alternatorVoltage: getSKValue(`electrical.alternators.${instance}.voltage`) ?? (instance === '0' ? getSKValue('propulsion.port.alternatorVoltage') : null),
+      alternatorCurrent: getSKValue(`electrical.alternators.${instance}.current`) ?? (instance === '0' ? getSKValue('propulsion.port.alternatorCurrent') : null),
       
       // Fuel Tank Data
       fuelLevel: MotorUtils.ratioToPercent(getSKValue('tanks.fuel.0.currentLevel')),

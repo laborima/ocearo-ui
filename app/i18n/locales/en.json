@@ -855,6 +855,7 @@
     "standOnFrom_fishing": "{{name}} must keep clear of you",
     "standOnFrom_restricted": "{{name}} must keep clear of you",
     "youGiveWay": "You must give way",
+    "sailWindUnknown": "{{name}}: under sail, wind direction unknown. Keep clear",
     "unknownVessel": "{{name}}: type unknown, she may have right of way. Keep clear",
     "restrictedVisibility": "Restricted visibility: nobody has right of way, keep clear of {{name}}"
   },
@@ -903,9 +904,12 @@
     "close": "Back to live",
     "voyages": "Voyages",
     "explain": "Voyages recorded on this display (every 5 s under way). Replay one to watch it again in the 3D view, accelerated.",
+    "explainServer": "Voyages recorded by the server, the same on every display, and those only this one has. Replay one to watch it again in the 3D view, accelerated.",
+    "earlier": "Earlier voyages",
     "none": "No voyage recorded yet. They appear here after a first outing.",
     "max": "max",
-    "replay": "Replay"
+    "replay": "Replay",
+    "noCollisionWatch": "Collision watch paused during the replay"
   },
   "meteo": {
     "forecast": "Forecast",
@@ -1108,7 +1112,7 @@
       "spots": {
         "button": {
           "title": "Anchor mode",
-          "text": "Switches to the anchor watch. The anchor position and the alarm radius come from the server (ocearo-core or the anchor alarm plugin); until the anchor is set, the circle is centred on the boat."
+          "text": "Switches to the anchor watch. The anchor position and the alarm radius come from the server (ocearo-core or the anchor alarm plugin); without it, the circle stays grey where you pressed the button, and no alarm watches it."
         },
         "position": {
           "title": "Position and time",
@@ -1420,7 +1424,11 @@
     "navigateTo": "Go to beacon",
     "silence": "Silence",
     "tapForSound": "Tap for sound",
-    "collision": "Collision risk"
+    "collision": "Collision risk",
+    "lost": {
+      "link": "Link with the boat's server lost: the alarms no longer reach this display.",
+      "position": "GPS position lost: collision and anchor watch stopped on this display."
+    }
   },
   "anchor": {
     "title": "Anchor position",
@@ -1430,12 +1438,22 @@
     "auto": "Auto",
     "apply": "Move anchor",
     "undo": "Undo move",
-    "noBearing": "Heading unknown: enter a bearing"
+    "noBearing": "Heading unknown: enter a bearing",
+    "notArmed": "No drag alarm: the server has no anchor position"
   },
   "phone": {
     "apparent": "App.",
     "share": "Share",
     "addToHome": "Add to Home Screen",
     "openIcon": "Open Ocearo from its icon"
+  },
+  "paneFailed": {
+    "title": "This view has stopped",
+    "explain": "The alarms still work. It is tried again by itself.",
+    "reload": "Reload the display"
+  },
+  "externalPage": {
+    "unreachable": "Page not reachable",
+    "explain": "{{site}} does not answer: this page needs its own server or the internet. It opens by itself once it answers."
   }
 }

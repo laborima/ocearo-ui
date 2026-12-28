@@ -46,6 +46,7 @@ const ReplayBar = () => {
                 className="w-8 h-8 rounded-full text-hud-muted hover:text-hud-main flex items-center justify-center shrink-0">
                 <FontAwesomeIcon icon={faXmark} />
             </button>
+            <span className="basis-full text-caption text-hud-secondary">{t('replay.noCollisionWatch')}</span>
         </div>
     );
 };

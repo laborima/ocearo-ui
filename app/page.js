@@ -8,6 +8,7 @@ import { AISProvider } from './components/3dview/ais/AISContext';
 import { WeatherContextProvider } from './components/context/WeatherContext';
 import { TideContextProvider } from './components/context/TideContext';
 import ErrorBoundary from './ErrorBoundary';
+import PaneBoundary from './PaneBoundary';
 import I18nProvider from './i18n/I18nProvider';
 import VoyageRecorder from './components/replay/VoyageRecorder';
 import { subscribeReplay } from './components/replay/replayEngine';
@@ -284,7 +285,9 @@ export default function Home() {
                             <div className={layoutClasses.leftPane}>
                                 {/* Pause the 3D render loop when the boat view is hidden (APP mode)
                                     so it doesn't keep burning GPU on low-power devices. */}
+                                <PaneBoundary view="Boat">
                                 <ThreeDMainView active={currentViewMode !== VIEW_MODES.APP} fullscreen={currentViewMode === VIEW_MODES.BOAT} phoneHud={phoneHud} onApps={toggleAppMenu} />
+                                </PaneBoundary>
                             </div>
 
                             {!phoneHud && <div 
@@ -296,7 +299,9 @@ export default function Home() {
                             </div>}
 
                             <div className={layoutClasses.rightPane}>
-                                <RightPane view={rightView} />
+                                <PaneBoundary view={rightView}>
+                                    <RightPane view={rightView} />
+                                </PaneBoundary>
                             </div>
                         </div>
 

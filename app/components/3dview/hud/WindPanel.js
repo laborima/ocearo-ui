@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSignalKPaths } from '../../hooks/useSignalK';
+import useRecentValues from '../../hooks/useRecentValues';
 import { convertSpeedUnit, getSpeedUnitLabel } from '../../utils/UnitConversions';
 import GlassPanel from './GlassPanel';
 import Sparkline from './Sparkline';
@@ -10,8 +11,6 @@ const PATHS = [
     'environment.wind.speedApparent',
     'environment.wind.directionTrue',
 ];
-const SAMPLE_MS = 5000;
-const WINDOW_SAMPLES = 120; // 10 minutes
 
 /** Arrow pointing where the wind blows to, from its true direction (radians, FROM) */
 const WindArrow = ({ from, size = 14 }) => (
@@ -34,18 +33,8 @@ const WindPanel = ({ compact = false }) => {
     const apparent = !Number.isFinite(trueSpeed);
     const speed = apparent ? v['environment.wind.speedApparent'] : trueSpeed;
     const from = v['environment.wind.directionTrue'];
-    const speedRef = useRef(speed);
-    const [history, setHistory] = useState([]);
-
-    useEffect(() => { speedRef.current = speed; }, [speed]);
-    useEffect(() => {
-        const timer = setInterval(() => {
-            const s = speedRef.current;
-            if (!Number.isFinite(s)) return;
-            setHistory(h => [...h.slice(-(WINDOW_SAMPLES - 1)), s]);
-        }, SAMPLE_MS);
-        return () => clearInterval(timer);
-    }, []);
+    const recent = useRecentValues(speed, !Number.isFinite(speed) ? null : apparent ? 'environment.wind.speedApparent' : 'environment.wind.speedTrue');
+    const history = recent.map((sample) => sample.v);
 
     if (!Number.isFinite(speed)) {
         return compact ? null : <GlassPanel title={t('hud.wind')} className="w-[17rem]"><span className="text-value font-semibold text-hud-muted">--</span></GlassPanel>;

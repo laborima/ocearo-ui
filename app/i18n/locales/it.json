@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} deve lasciarvi libera la rotta",
     "standOnFrom_restricted": "{{name}} deve lasciarvi libera la rotta",
     "youGiveWay": "Dovete dare la precedenza",
+    "sailWindUnknown": "{{name}}: a vela, direzione del vento sconosciuta. Tenersi lontani",
     "unknownVessel": "{{name}}: tipo sconosciuto, può avere la precedenza. Tenersi lontani",
     "restrictedVisibility": "Visibilità ridotta: nessuno ha la precedenza, tenersi lontani da {{name}}"
   },
@@ -900,9 +901,12 @@
     "close": "Torna al live",
     "voyages": "Navigazioni",
     "explain": "Navigazioni registrate su questo display (ogni 5 s in navigazione). Riproducetene una per rivederla nella vista 3D, accelerata.",
+    "explainServer": "Navigazioni registrate dal server, le stesse su ogni schermo, e quelle presenti solo su questo. Riproducetene una per rivederla accelerata nella vista 3D.",
+    "earlier": "Navigazioni precedenti",
     "none": "Nessuna navigazione registrata. Compariranno qui dopo una prima uscita.",
     "max": "max",
-    "replay": "Riproduci"
+    "replay": "Riproduci",
+    "noCollisionWatch": "Sorveglianza collisioni sospesa durante la riproduzione"
   },
   "meteo": {
     "forecast": "Previsione",
@@ -1016,7 +1020,11 @@
     "navigateTo": "Vai al radiofaro",
     "silence": "Silenzia",
     "tapForSound": "Tocca per il suono",
-    "collision": "Rischio di collisione"
+    "collision": "Rischio di collisione",
+    "lost": {
+      "link": "Collegamento con il server di bordo perso: gli allarmi non arrivano più su questo schermo.",
+      "position": "Posizione GPS persa: sorveglianza collisioni e ancoraggio ferma su questo schermo."
+    }
   },
   "anchor": {
     "title": "Posizione dell'ancora",
@@ -1026,12 +1034,22 @@
     "auto": "Auto",
     "apply": "Sposta l'ancora",
     "undo": "Annulla spostamento",
-    "noBearing": "Prua sconosciuta: indicare il rilevamento"
+    "noBearing": "Prua sconosciuta: indicare il rilevamento",
+    "notArmed": "Nessun allarme ancora: il server non ha la posizione dell'ancora"
   },
   "phone": {
     "apparent": "App.",
     "share": "Condividi",
     "addToHome": "Aggiungi alla schermata Home",
     "openIcon": "Aprire Ocearo dalla sua icona"
+  },
+  "paneFailed": {
+    "title": "Questa vista si è fermata",
+    "explain": "Gli allarmi funzionano ancora. Un nuovo tentativo parte da solo.",
+    "reload": "Ricarica lo schermo"
+  },
+  "externalPage": {
+    "unreachable": "Pagina non raggiungibile",
+    "explain": "{{site}} non risponde: questa pagina richiede internet o il suo server. Si aprirà da sola appena risponde."
   }
 }

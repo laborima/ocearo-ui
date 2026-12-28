@@ -137,7 +137,7 @@ export default function AutopilotView() {
                 return;
             }
 
-            const device = deviceList.includes(selectedDevice) || selectedDevice === '_default'
+            const device = deviceList.includes(selectedDevice)
                 ? selectedDevice
                 : deviceList[0];
             if (device !== selectedDevice) setSelectedDevice(device);
@@ -253,10 +253,11 @@ export default function AutopilotView() {
 
     // Live v2 deltas (default pilot) update instantly after a command; the REST
     // poll covers other devices and the option lists.
-    const useLive = selectedDevice === '_default' || devices.length <= 1;
+    const useLive = selectedDevice === '_default' || devices.length <= 1 || selectedDevice === devices[0];
     const liveValue = (path) => (useLive ? skValues[path] : undefined);
     const pilotState = liveValue('steering.autopilot.state') ?? autopilotData?.state;
     const pilotMode = liveValue('steering.autopilot.mode') ?? autopilotData?.mode;
+    const steersHeading = !/wind|gps|route|nav|track/i.test(`${pilotMode ?? ''} ${pilotState ?? ''}`);
     const liveTarget = liveValue('steering.autopilot.target');
     const pilotTarget = typeof liveTarget === 'number' ? liveTarget : autopilotData?.target;
     // `engaged` is the API's answer to "is it steering"; state names are vendor
@@ -448,8 +449,9 @@ export default function AutopilotView() {
                 {/* Set current heading button */}
                 <button
                     onClick={() => currentHeading != null && handleSetHeading(toDegrees(currentHeading))}
-                    disabled={offline || currentHeading == null}
-                    className="w-full mt-3 py-2.5 bg-hud-bg hover:bg-hud-elevated text-hud-main rounded border border-hud font-bold text-caption uppercase"
+                    // The target is a wind angle in wind mode, and the route's in the others
+                    disabled={offline || currentHeading == null || !steersHeading}
+                    className="disabled:opacity-40 w-full mt-3 py-2.5 bg-hud-bg hover:bg-hud-elevated text-hud-main rounded border border-hud font-bold text-caption uppercase"
                 >
                     <FontAwesomeIcon icon={faCompass} className="mr-2" />
                     {t('autopilot.syncTargetToHeading')}

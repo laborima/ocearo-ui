@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
@@ -84,19 +84,17 @@ const VesselCard = ({ card, onClose }) => {
     );
 };
 
-/** Our boat, live; wind and heading from the paths chosen in the settings */
+const OWN_PATHS = [
+    'navigation.speedOverGround', 'navigation.speedThroughWater', 'navigation.headingTrue',
+    'navigation.headingMagnetic', 'navigation.courseOverGroundTrue', 'performance.velocityMadeGood',
+    'performance.polarSpeedRatio', 'environment.wind.speedTrue', 'environment.wind.angleTrueWater',
+    'environment.wind.speedApparent', 'environment.wind.angleApparent', 'navigation.position', 'name',
+];
+
+/** Our boat, live */
 const OwnBoatCard = ({ onClose }) => {
     const { t } = useTranslation();
-    const config = configService.getAll();
-    const windSpeedPath = `environment.wind.${config.preferredWindSpeedPath || 'speedTrue'}`;
-    const windAnglePath = `environment.wind.${config.preferredWindDirectionPath || 'angleTrueWater'}`;
-    const paths = useMemo(() => [
-        'navigation.speedOverGround', 'navigation.speedThroughWater', 'navigation.headingTrue',
-        'navigation.headingMagnetic', 'navigation.courseOverGroundTrue', 'performance.velocityMadeGood',
-        'performance.polarSpeedRatio', windSpeedPath, windAnglePath,
-        'environment.wind.speedApparent', 'environment.wind.angleApparent', 'navigation.position', 'name',
-    ], [windSpeedPath, windAnglePath]);
-    const v = useSignalKPaths(paths);
+    const v = useSignalKPaths(OWN_PATHS);
     const deg = (rad) => { const d = toDegrees(rad); return d === null ? null : String(d).padStart(3, '0'); };
     const wind = (speed, angle) => {
         const kn = toKnots(speed);
@@ -124,7 +122,7 @@ const OwnBoatCard = ({ onClose }) => {
             details: [
                 { label: 'VMG', value: toKnots(v['performance.velocityMadeGood']) && `${toKnots(v['performance.velocityMadeGood'])} kn` },
                 { label: t('hud.polar'), value: Number.isFinite(ratio) && ratio > 0 ? `${Math.round(ratio * 100)} %` : null },
-                { label: t('hud.tws'), value: wind(v[windSpeedPath], v[windAnglePath]) },
+                { label: t('hud.tws'), value: wind(v['environment.wind.speedTrue'], v['environment.wind.angleTrueWater']) },
                 { label: t('hud.aws'), value: wind(v['environment.wind.speedApparent'], v['environment.wind.angleApparent']) },
                 { label: t('infoPanel.latitude'), value: position && formatCoordinate(position.latitude, true) },
                 { label: t('infoPanel.longitude'), value: position && formatCoordinate(position.longitude, false) },
