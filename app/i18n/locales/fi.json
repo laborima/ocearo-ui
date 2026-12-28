@@ -901,6 +901,8 @@
     "close": "Takaisin suoraan",
     "voyages": "Matkat",
     "explain": "Tällä näytöllä tallennetut matkat (5 s välein kulussa). Toista matka nähdäksesi sen uudelleen 3D-näkymässä nopeutettuna.",
+    "explainServer": "Palvelimen tallentamat matkat, samat joka näytöllä, sekä vain tällä näytöllä olevat. Toista matka nähdäksesi sen nopeutettuna 3D-näkymässä.",
+    "earlier": "Aiemmat matkat",
     "none": "Ei vielä tallennettuja matkoja. Ne näkyvät täällä ensimmäisen lähdön jälkeen.",
     "max": "maks",
     "replay": "Toista"

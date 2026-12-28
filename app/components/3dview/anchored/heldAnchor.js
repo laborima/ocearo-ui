@@ -1,6 +1,6 @@
 /**
  * Where the boat was when the crew chose the anchor watch on this display:
- * { latitude, longitude }, or null. The circle stays there while the server
+ * { latitude, longitude, since }, or null (`since`: when, epoch ms). The circle stays there while the server
  * gives no anchor position (no ocearo-core, or it did not answer). It is only
  * drawn: the drag alarm needs the server's anchor.
  */
@@ -36,7 +36,7 @@ const set = (next) => {
 
 /** The anchor watch starts here; without a fix, at the first one (keepAnchorAt) */
 export const holdAnchorAt = (position) =>
-    set(valid(position) ? { latitude: position.latitude, longitude: position.longitude } : null);
+    set(valid(position) ? { latitude: position.latitude, longitude: position.longitude, since: Date.now() } : null);
 
 /** Holds this position only when none is held yet */
 export const keepAnchorAt = (position) => { if (!held) holdAnchorAt(position); };

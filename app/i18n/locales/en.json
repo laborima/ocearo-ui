@@ -904,6 +904,8 @@
     "close": "Back to live",
     "voyages": "Voyages",
     "explain": "Voyages recorded on this display (every 5 s under way). Replay one to watch it again in the 3D view, accelerated.",
+    "explainServer": "Voyages recorded by the server, the same on every display, and those only this one has. Replay one to watch it again in the 3D view, accelerated.",
+    "earlier": "Earlier voyages",
     "none": "No voyage recorded yet. They appear here after a first outing.",
     "max": "max",
     "replay": "Replay"

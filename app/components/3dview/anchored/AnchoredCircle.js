@@ -5,6 +5,8 @@ import useTheme from '../../theme/useTheme';
 import { useSignalKPath } from '../../hooks/useSignalK';
 import { useAnchorPreview } from './repositionStore';
 import { keepAnchorAt, useHeldAnchor } from './heldAnchor';
+import { joinSwing } from './swingTrack';
+import useServerSwing from './useServerSwing';
 import { getAnchorTrack } from '../../utils/OcearoCoreUtils';
 
 /** Scene plane the anchorage is drawn on, just under the hull. */
@@ -165,6 +167,12 @@ const AnchoredCircle = () => {
         return heldAnchor;
     }, [skAnchorPosition, heldAnchor]);
 
+    // The full recording of the server, when it keeps tracks
+    const serverSwing = useServerSwing(
+        anchorPosition ? `${anchorPosition.latitude.toFixed(5)},${anchorPosition.longitude.toFixed(5)}` : null,
+        onServer ? null : heldAnchor?.since ?? null,
+    );
+
     // Record our own swing locally, restarted whenever the anchor moves
     useEffect(() => {
         if (skPosition?.latitude == null || skPosition?.longitude == null) return;
@@ -221,8 +229,9 @@ const AnchoredCircle = () => {
         // `!= null`, not a falsy test: latitude 0 is a valid position, and
         // longitude has to be guarded too since project() dereferences it.
         if (skPosition?.latitude == null || skPosition?.longitude == null) return null;
-        // The server's track when there is one, else the one recorded here
-        const source = track.length ? track : localTrack.points;
+        // What the server and ocearo-core recorded, else what this display has seen
+        const recorded = joinSwing(serverSwing, track);
+        const source = recorded.length > 1 ? recorded : localTrack.points;
         if (!source.length) return null;
         const pts = source
             .filter(p => Number.isFinite(p?.latitude) && Number.isFinite(p?.longitude))
@@ -234,7 +243,7 @@ const AnchoredCircle = () => {
         // line always ends where the hull is drawn.
         pts.push([0, PLANE_Y + 0.05, 0]);
         return pts.length >= 2 ? pts : null;
-    }, [track, localTrack, skPosition]);
+    }, [serverSwing, track, localTrack, skPosition]);
 
     // Older swings fade out, the latest stretch is drawn strongest
     const trackColors = useMemo(() => {

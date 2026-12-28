@@ -901,6 +901,8 @@
     "close": "Zurück zu live",
     "voyages": "Törns",
     "explain": "Auf diesem Display aufgezeichnete Törns (alle 5 s in Fahrt). Spielen Sie einen ab, um ihn beschleunigt in der 3D-Ansicht zu sehen.",
+    "explainServer": "Vom Server aufgezeichnete Törns, auf jedem Display dieselben, und solche, die nur dieses Display hat. Spielen Sie einen ab, um ihn beschleunigt in der 3D-Ansicht zu sehen.",
+    "earlier": "Frühere Törns",
     "none": "Noch kein Törn aufgezeichnet. Sie erscheinen hier nach der ersten Ausfahrt.",
     "max": "max",
     "replay": "Wiedergabe"

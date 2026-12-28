@@ -901,6 +901,8 @@
     "close": "Terug naar live",
     "voyages": "Tochten",
     "explain": "Tochten opgenomen op dit scherm (elke 5 s varend). Speel er een af om hem versneld terug te zien in de 3D-weergave.",
+    "explainServer": "Tochten opgenomen door de server, op elk scherm dezelfde, en tochten die alleen dit scherm heeft. Speel er een af om die versneld terug te zien in de 3D-weergave.",
+    "earlier": "Eerdere tochten",
     "none": "Nog geen tocht opgenomen. Ze verschijnen hier na een eerste tocht.",
     "max": "max",
     "replay": "Afspelen"

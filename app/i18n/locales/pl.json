@@ -901,6 +901,8 @@
     "close": "Wróć na żywo",
     "voyages": "Rejsy",
     "explain": "Rejsy zapisane na tym ekranie (co 5 s w ruchu). Odtwórz rejs, aby obejrzeć go ponownie w widoku 3D, przyspieszony.",
+    "explainServer": "Rejsy zapisane przez serwer, te same na każdym ekranie, oraz te, które ma tylko ten ekran. Odtwórz rejs, aby zobaczyć go ponownie w przyspieszeniu w widoku 3D.",
+    "earlier": "Wcześniejsze rejsy",
     "none": "Brak zapisanych rejsów. Pojawią się tu po pierwszym wyjściu.",
     "max": "maks.",
     "replay": "Odtwórz"

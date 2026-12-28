@@ -901,6 +901,8 @@
     "close": "Voltar ao direto",
     "voyages": "Viagens",
     "explain": "Viagens gravadas neste ecrã (a cada 5 s em navegação). Reproduza uma para a rever na vista 3D, acelerada.",
+    "explainServer": "Viagens gravadas pelo servidor, as mesmas em todos os ecrãs, e as que só este ecrã tem. Reproduza uma para a rever acelerada na vista 3D.",
+    "earlier": "Viagens anteriores",
     "none": "Ainda não há viagens. Aparecem aqui depois de uma primeira saída.",
     "max": "máx",
     "replay": "Reproduzir"

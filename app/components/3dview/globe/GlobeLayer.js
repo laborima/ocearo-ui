@@ -16,7 +16,7 @@ import GlobeTiles from './GlobeTiles';
 import GlobeWeather, { windAt } from './GlobeWeather';
 import { fetchForecast, ownWindField } from './globeForecast';
 import { getForecastHour, getSeries, setSeries, subscribeForecast } from '../meteo/forecastStore';
-import { getSamples, listVoyages } from '../../replay/voyageStore';
+import { loadShape, loadVoyages } from '../../replay/voyageSource';
 import { useGlobeActive, useGlobeLayers } from '../hud/GlobeHud';
 import { BUNDLED_MAX_ZOOM, CHART_MAX_ZOOM, CHART_MIN_ZOOM, SATELLITE_MAX_ZOOM, SATELLITE_MIN_ZOOM, chartLoader, loadSatellite } from './globeSources';
 import {
@@ -341,11 +341,10 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
         let cancelled = false;
         (async () => {
             const lines = [];
-            for (const voyage of await listVoyages()) {
+            for (const voyage of (await loadVoyages()).voyages) {
+                if (cancelled) return;
                 if (voyage.distanceM < MIN_VOYAGE_M) continue;
-                const samples = await getSamples(voyage.start, voyage.end);
-                const step = Math.max(1, Math.ceil(samples.length / VOYAGE_POINTS));
-                lines.push(samples.filter((s, i) => (i % step === 0 || i === samples.length - 1) && Number.isFinite(s.lat) && Number.isFinite(s.lon)));
+                lines.push(await loadShape(voyage, VOYAGE_POINTS));
             }
             if (!cancelled) setTracks(lines);
         })().catch(() => { /* nothing recorded on this display */ });

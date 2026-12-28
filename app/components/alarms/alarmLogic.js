@@ -19,6 +19,37 @@ export const beaconKind = (mmsi) => {
 
 const answered = (value) => !!(value.status?.acknowledged || value.status?.silenced);
 
+// The two that have a banner of their own
+const OWN_BANNER = /^notifications\.(mob(\.|$)|ocearo-core\.distress\.)/;
+
+/**
+ * The boat's alarms nobody has acknowledged, those with their sound cut
+ * included. `canAcknowledge` and `canSilence`: the server can take the answer
+ * for every display and for the voice (Notifications API, server 2.28 or
+ * later); an older one gives neither an id nor a status.
+ *
+ * @param {Object} notifications - path -> notification value
+ * @returns {Array<{key, message, id, silenced, canAcknowledge, canSilence}>}
+ */
+export const boatAlarms = (notifications) => Object.entries(notifications).flatMap(([path, value]) => {
+    if (OWN_BANNER.test(path) || !LOUD_STATES.includes(value?.state) || value.status?.acknowledged) return [];
+    const silenced = !!value.status?.silenced;
+    // A method list without 'sound': its sender wants it silent (or the server
+    // took the sound away when it was silenced)
+    if (!silenced && Array.isArray(value.method) && !value.method.includes('sound')) return [];
+    const managed = !!value.id;
+    return [{
+        // Another state is another alarm: it sounds again
+        key: `${path}@${value.state}`,
+        message: value.message || path.replace(/^notifications\./, ''),
+        id: value.id,
+        silenced,
+        canAcknowledge: managed && !!value.status?.canAcknowledge,
+        // The server never silences an emergency, it only lets it be acknowledged
+        canSilence: managed && !silenced && !!value.status?.canSilence && value.state !== 'emergency',
+    }];
+});
+
 /**
  * What must be heard on this display, most serious first.
  *
@@ -43,15 +74,8 @@ export const soundingAlarms = ({ mobs, beacons, notifications, giveWay, coreSpea
             .map(({ key, target }) => ({ key, level: 'distress', kind: 'beacon', message: target.name })),
     ];
     if (!coreSpeaks) {
-        for (const [path, value] of Object.entries(notifications)) {
-            // The two above, already there
-            if (/^notifications\.(mob(\.|$)|ocearo-core\.distress\.)/.test(path)) continue;
-            if (!LOUD_STATES.includes(value?.state) || answered(value)) continue;
-            // A method list without 'sound': its sender wants it silent
-            if (Array.isArray(value.method) && !value.method.includes('sound')) continue;
-            // Another state is another alarm: it sounds again
-            all.push({ key: `${path}@${value.state}`, level: 'alarm', kind: 'notification', message: value.message || path.replace(/^notifications\./, '') });
-        }
+        boatAlarms(notifications).filter(({ silenced }) => !silenced)
+            .forEach(({ key, message }) => all.push({ key, level: 'alarm', kind: 'notification', message }));
         giveWay.forEach(({ target }) => all.push({ key: `collision.${target.mmsi}`, level: 'alarm', kind: 'collision', message: target.name }));
     }
     return all.filter(({ key }) => !muted[key]);

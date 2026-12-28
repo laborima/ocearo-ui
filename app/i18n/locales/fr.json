@@ -904,6 +904,8 @@
     "close": "Retour au direct",
     "voyages": "Sorties",
     "explain": "Sorties enregistrées sur cet écran (toutes les 5 s en route). Rejouez-en une pour la revoir en accéléré dans la vue 3D.",
+    "explainServer": "Sorties enregistrées par le serveur, les mêmes sur tous les écrans, et celles que seul cet écran possède. Rejouez-en une pour la revoir en accéléré dans la vue 3D.",
+    "earlier": "Sorties plus anciennes",
     "none": "Aucune sortie enregistrée pour l'instant. Elles apparaîtront ici après une première sortie.",
     "max": "max",
     "replay": "Rejouer"

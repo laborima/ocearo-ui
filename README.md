@@ -182,6 +182,8 @@ Ocearo reads standard Signal K paths; when a path is missing, its display is emp
 | [`@meri-imperiumi/signalk-autostate`](https://www.npmjs.com/package/@meri-imperiumi/signalk-autostate) | `navigation.state` | Sail visibility, alert priorities |
 | [`@signalk/set-system-time`](https://www.npmjs.com/package/@signalk/set-system-time) | System clock from GPS | Tides, day/night, logbook |
 | [`@signalk/signalk-autopilot`](https://www.npmjs.com/package/@signalk/signalk-autopilot) | Signal K v2 autopilot API | Autopilot view |
+| [`@signalk/tracks-plugin`](https://www.npmjs.com/package/@signalk/tracks-plugin) (optional) | Track of the boat, kept by the server | Voyages and swing at anchor, the same on every screen; without it, those recorded by each display |
+| [`@meri-imperiumi/signalk-history-sqlite`](https://www.npmjs.com/package/@meri-imperiumi/signalk-history-sqlite) (optional) | Past values: wind, depth, speed, pressure | Curves filled at opening, wind and depth in replays; without it, they fill as time goes by |
 | [`ocearo-core`](https://github.com/laborima/ocearo-core) | Logbook, anchor, bathymetry, system metrics, AI copilot | Logbook, anchor watch, bathymetry, Raspberry Pi tab |
 
 Hardware: a Raspberry Pi 4 or 5 runs the server and a display comfortably; select the *Raspberry Pi* 3D quality on the Pi's own screen. Any recent browser works as a remote display.
@@ -204,6 +206,7 @@ cd ocearo-ui
 npm install
 npm run dev        # http://localhost:3000 — point it at your Signal K server in Settings
 npm run lint
+npm test
 npm run build      # static export in out/
 ```
 

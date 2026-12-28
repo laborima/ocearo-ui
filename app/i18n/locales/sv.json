@@ -901,6 +901,8 @@
     "close": "Tillbaka till live",
     "voyages": "Turer",
     "explain": "Turer inspelade på denna skärm (var 5:e sekund under gång). Spela upp en för att se den igen i 3D-vyn, snabbare.",
+    "explainServer": "Turer inspelade av servern, samma på alla skärmar, och de som bara denna skärm har. Spela upp en för att se den igen, snabbare, i 3D-vyn.",
+    "earlier": "Tidigare turer",
     "none": "Inga turer inspelade ännu. De visas här efter första turen.",
     "max": "max",
     "replay": "Spela upp"

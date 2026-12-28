@@ -1,13 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSignalKPaths } from '../../hooks/useSignalK';
+import useRecentValues from '../../hooks/useRecentValues';
 import { convertSpeedUnit, getSpeedUnitLabel } from '../../utils/UnitConversions';
 import GlassPanel from './GlassPanel';
 import Sparkline from './Sparkline';
 
 const PATHS = ['navigation.speedOverGround', 'navigation.speedThroughWater'];
-const SAMPLE_MS = 5000;
-const WINDOW_SAMPLES = 120; // 10 minutes
 
 /**
  * Speed panel: speed over the ground, through the water beside it (their gap
@@ -19,18 +18,8 @@ const SpeedPanel = () => {
     const v = useSignalKPaths(PATHS);
     const sog = v['navigation.speedOverGround'];
     const stw = v['navigation.speedThroughWater'];
-    const sogRef = useRef(sog);
-    const [history, setHistory] = useState([]);
-
-    useEffect(() => { sogRef.current = sog; }, [sog]);
-    useEffect(() => {
-        const timer = setInterval(() => {
-            const s = sogRef.current;
-            if (!Number.isFinite(s)) return;
-            setHistory(h => [...h.slice(-(WINDOW_SAMPLES - 1)), s]);
-        }, SAMPLE_MS);
-        return () => clearInterval(timer);
-    }, []);
+    const recent = useRecentValues(sog, 'navigation.speedOverGround');
+    const history = recent.map((sample) => sample.v);
 
     const unit = getSpeedUnitLabel();
     if (!Number.isFinite(sog)) {

@@ -12,7 +12,7 @@ import { acknowledge } from './muteStore';
 
 const PATHS = ['navigation.position', 'navigation.headingTrue', 'navigation.courseOverGroundTrue'];
 
-const Beacon = ({ beacon, now, own, heading, canNavigate }) => {
+const Beacon = ({ beacon, now, own, heading, canNavigate, onAcknowledge }) => {
     const { t } = useTranslation();
     const [error, setError] = useState(null);
     const { target, key } = beacon;
@@ -60,7 +60,7 @@ const Beacon = ({ beacon, now, own, heading, canNavigate }) => {
                 )}
             </div>
             <div className="flex flex-wrap gap-2">
-                <button type="button" className={`${actionClass} bg-white text-oRed`} onClick={() => acknowledge([key])}>
+                <button type="button" className={`${actionClass} bg-white text-oRed`} onClick={() => { acknowledge([key]); onAcknowledge?.(beacon); }}>
                     {t('mob.acknowledge')}
                 </button>
                 {canNavigate && Number.isFinite(target.latitude) && (
@@ -75,7 +75,7 @@ const Beacon = ({ beacon, now, own, heading, canNavigate }) => {
 };
 
 /** Banner of the distress beacons heard and not acknowledged on this display */
-const DistressAlert = ({ beacons }) => {
+const DistressAlert = ({ beacons, onAcknowledge }) => {
     const v = useSignalKPaths(PATHS);
     const { navigate } = useMobSupport();
     // Report times are kept on the clock of this display
@@ -89,7 +89,7 @@ const DistressAlert = ({ beacons }) => {
         <div role="alert" className="bg-oRed text-white rounded-2xl shadow-2xl border-2 border-white/60 p-4 flex flex-col gap-4 divide-y divide-white/30">
             {beacons.map((beacon) => (
                 <div key={beacon.key} className="pt-4 first:pt-0">
-                    <Beacon beacon={beacon} now={now} own={v['navigation.position']} canNavigate={navigate}
+                    <Beacon beacon={beacon} now={now} own={v['navigation.position']} canNavigate={navigate} onAcknowledge={onAcknowledge}
                         heading={v['navigation.headingTrue'] ?? v['navigation.courseOverGroundTrue']} />
                 </div>
             ))}

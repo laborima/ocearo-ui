@@ -901,6 +901,8 @@
     "close": "Volver al directo",
     "voyages": "Travesías",
     "explain": "Travesías grabadas en esta pantalla (cada 5 s navegando). Reproduzca una para verla de nuevo en la vista 3D, acelerada.",
+    "explainServer": "Travesías grabadas por el servidor, las mismas en todas las pantallas, y las que solo tiene esta. Reproduzca una para volver a verla acelerada en la vista 3D.",
+    "earlier": "Travesías anteriores",
     "none": "Aún no hay travesías. Aparecerán aquí tras una primera salida.",
     "max": "máx",
     "replay": "Reproducir"

@@ -901,6 +901,8 @@
     "close": "Torna al live",
     "voyages": "Navigazioni",
     "explain": "Navigazioni registrate su questo display (ogni 5 s in navigazione). Riproducetene una per rivederla nella vista 3D, accelerata.",
+    "explainServer": "Navigazioni registrate dal server, le stesse su ogni schermo, e quelle presenti solo su questo. Riproducetene una per rivederla accelerata nella vista 3D.",
+    "earlier": "Navigazioni precedenti",
     "none": "Nessuna navigazione registrata. Compariranno qui dopo una prima uscita.",
     "max": "max",
     "replay": "Riproduci"

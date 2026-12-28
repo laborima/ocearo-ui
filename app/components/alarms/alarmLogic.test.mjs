@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { beaconKind, distressBeacons, soundingAlarms } from './alarmLogic.js';
+import { beaconKind, boatAlarms, distressBeacons, soundingAlarms } from './alarmLogic.js';
 
 const none = { mobs: [], beacons: [], notifications: {}, giveWay: [], coreSpeaks: false, muted: {} };
 const id = (mmsi) => `urn:mrn:imo:mmsi:${mmsi}`;
@@ -52,4 +52,27 @@ test('silenced here until it gets worse', () => {
     const at = (state) => soundingAlarms({ ...none, muted, notifications: { 'notifications.navigation.anchor': { state } } }).length;
     assert.equal(at('alarm'), 0);
     assert.equal(at('emergency'), 1);
+});
+
+test('an alarm the server manages can be answered for every display', () => {
+    const drag = { state: 'emergency', message: 'Dragging', method: ['visual', 'sound'], id: 'a', status: { canAcknowledge: true, canSilence: true } };
+    const [alarm] = boatAlarms({ 'notifications.navigation.anchor.drag': drag });
+    assert.equal(alarm.canAcknowledge, true);
+    // The server refuses to silence an emergency
+    assert.equal(alarm.canSilence, false);
+    assert.equal(boatAlarms({ 'notifications.bilge': { ...drag, state: 'alarm' } })[0].canSilence, true);
+    assert.deepEqual(boatAlarms({ 'notifications.navigation.anchor.drag': { ...drag, status: { ...drag.status, acknowledged: true } } }), []);
+});
+
+test('silenced, an alarm stays on screen to be acknowledged, without its sound', () => {
+    const notifications = { 'notifications.bilge': { state: 'alarm', method: ['visual'], id: 'a', status: { canAcknowledge: true, canSilence: true, silenced: true } } };
+    const [alarm] = boatAlarms(notifications);
+    assert.deepEqual([alarm.silenced, alarm.canAcknowledge, alarm.canSilence], [true, true, false]);
+    assert.deepEqual(soundingAlarms({ ...none, notifications }), []);
+});
+
+test('an older server takes no answer: nothing is offered', () => {
+    const [alarm] = boatAlarms(anchor);
+    assert.deepEqual([alarm.canAcknowledge, alarm.canSilence], [false, false]);
+    assert.equal(soundingAlarms({ ...none, notifications: anchor }).length, 1);
 });

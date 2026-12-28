@@ -1,5 +1,18 @@
 ## [Unreleased]
 
+### Added
+
+- **Alarms are acknowledged once for the whole boat**, from the display: each alarm has its button, and the other screens and ocearo-core follow. Needs a Signal K server with the notifications API; with an older one, the sound is silenced on the display, as before.
+- **Voyages recorded by the server** are listed in the logbook, replayed and drawn on the globe, the same on every screen, with those only this display has. With `@signalk/tracks-plugin`; wind and depth during the replay with a history plugin.
+- **Whole swing track at anchor**, through the restarts of the server, with `@signalk/tracks-plugin`.
+- **Speed, wind and depth curves already filled** when the display opens, with a history plugin.
+
+These plugins are optional: without them, or with an older server, everything works as before.
+
+### Changed
+
+- **Alarm messages** are shown in full.
+
 ### Fixed
 
 - **The anchor circle followed the boat** when the server had no anchor. It now stays where the anchor button was pressed, in grey, and the display says that no drag alarm is watching.

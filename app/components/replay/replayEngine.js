@@ -80,6 +80,11 @@ export const sampleToPaths = (s) => {
     return p;
 };
 
+// Every path a sample can set
+const REPLAYED_PATHS = Object.keys(sampleToPaths({
+    lat: 0, lon: 0, hdg: 0, cog: 0, sog: 0, stw: 0, tws: 0, twa: 0, twd: 0, aws: 0, awa: 0, rud: 0, depth: 0, roll: 0,
+}));
+
 const TICK_MS = 100;
 
 const tick = () => {
@@ -109,7 +114,9 @@ export const startReplay = (voyage, voyageSamples) => {
     samples = voyageSamples;
     set({ active: true, playing: true, time: voyage.start, start: voyage.start, end: voyage.end, voyage });
     const first = sampleAt(voyage.start);
-    if (first && push) push(sampleToPaths(first));
+    // What the voyage has no record of is blank, not today's wind or depth
+    const blank = Object.fromEntries(REPLAYED_PATHS.map((path) => [path, null]));
+    if (first && push) push({ ...blank, ...sampleToPaths(first) });
     lastTick = Date.now();
     timer = setInterval(tick, TICK_MS);
 };

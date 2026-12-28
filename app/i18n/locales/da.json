@@ -901,6 +901,8 @@
     "close": "Tilbage til live",
     "voyages": "Ture",
     "explain": "Ture optaget på denne skærm (hvert 5. sek. under sejlads). Afspil en for at se den igen i 3D-visningen, hurtigere.",
+    "explainServer": "Ture optaget af serveren, de samme på alle skærme, og dem kun denne skærm har. Afspil en for at se den igen i 3D-visningen, hurtigere.",
+    "earlier": "Tidligere ture",
     "none": "Ingen ture optaget endnu. De vises her efter første tur.",
     "max": "maks",
     "replay": "Afspil"
