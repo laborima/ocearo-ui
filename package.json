@@ -33,6 +33,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --test",
     "link": "ln -s $PWD/out $HOME/.signalk/node_modules/ocearo-ui"
   },
   "devDependencies": {
