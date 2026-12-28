@@ -6,6 +6,20 @@
 /** Velocity vector (East, North) of a course/speed */
 export const velocity = (sog, cog) => ({ x: sog * Math.sin(cog), y: sog * Math.cos(cog) });
 
+// Below this (0.3 kn) a vessel is stopped: many then send no course at all
+const STOPPED_MS = 0.3 * 1852 / 3600;
+
+/**
+ * Speed and course for the collision geometry, or null when they are not
+ * known. Same rule as ocearo-core (plugin/src/analyses/ais.js): a stopped
+ * vessel without a course stays where she is.
+ */
+export const motionOf = (sog, cog) => {
+    if (!Number.isFinite(sog)) return null;
+    if (Number.isFinite(cog)) return { sog, cog };
+    return sog < STOPPED_MS ? { sog: 0, cog: 0 } : null;
+};
+
 /**
  * Closest point of approach between our boat (at the origin) and a target.
  *
@@ -17,13 +31,15 @@ export const velocity = (sog, cog) => ({ x: sog * Math.sin(cog), y: sog * Math.c
  * @returns {{cpa: number, tcpa: number, own: {x,y}, target: {x,y}}|null}
  *   cpa in metres; tcpa in seconds (negative: the closest point is behind
  *   us); own / target: both positions at the closest point. Null when any
- *   input is unknown: an unknown CPA must stay unknown, not become 0.
+ *   input is unknown (see motionOf): an unknown CPA must stay unknown, not become 0.
  */
 export const closestApproach = ({ rx, ry, ownSog, ownCog, targetSog, targetCog }) => {
-    if (![rx, ry, ownSog, ownCog, targetSog, targetCog].every(Number.isFinite)) return null;
+    const ownMotion = motionOf(ownSog, ownCog);
+    const targetMotion = motionOf(targetSog, targetCog);
+    if (!Number.isFinite(rx) || !Number.isFinite(ry) || !ownMotion || !targetMotion) return null;
 
-    const own = velocity(ownSog, ownCog);
-    const tgt = velocity(targetSog, targetCog);
+    const own = velocity(ownMotion.sog, ownMotion.cog);
+    const tgt = velocity(targetMotion.sog, targetMotion.cog);
     const vx = tgt.x - own.x;
     const vy = tgt.y - own.y;
     const vv = vx * vx + vy * vy;

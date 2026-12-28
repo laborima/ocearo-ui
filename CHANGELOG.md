@@ -15,6 +15,11 @@ These plugins are optional: without them, or with an older server, everything wo
 
 ### Fixed
 
+- **Alarms during the replay of a voyage** are shown and heard; a person overboard, a distress beacon or an emergency ends the replay. The collision watch is paused meanwhile, and the replay bar says so.
+- **The display sounds the alarms that ocearo-core does not say**: voice set not to speak them, voice out of order, or a watch that no longer works. Needs the next ocearo-core; with an older one, as before.
+- **A stopped vessel that sends no course** is taken into account for the collision alert and for the course to steer.
+- **A failure of the 3D view or of an app** no longer takes the whole display down: the alarms go on and the view is tried again by itself.
+- **The server or the GPS position lost** is shown, with a sound, after ten seconds. Alongside, the lost server is shown without a sound.
 - **The anchor circle followed the boat** when the server had no anchor. It now stays where the anchor button was pressed, in grey, and the display says that no drag alarm is watching.
 - **Person overboard**: the time and the drift are right when the clock of the server is wrong, and the alarm stays on screen if the server restarts.
 - **Alarms that are over** no longer stay on screen after a restart of Signal K.

@@ -905,7 +905,8 @@
     "earlier": "Travesías anteriores",
     "none": "Aún no hay travesías. Aparecerán aquí tras una primera salida.",
     "max": "máx",
-    "replay": "Reproducir"
+    "replay": "Reproducir",
+    "noCollisionWatch": "Vigilancia de colisión en pausa durante la reproducción"
   },
   "meteo": {
     "forecast": "Previsión",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Ir a la baliza",
     "silence": "Silenciar",
     "tapForSound": "Toque para oír",
-    "collision": "Riesgo de abordaje"
+    "collision": "Riesgo de abordaje",
+    "lost": {
+      "link": "Conexión con el servidor del barco perdida: las alarmas ya no llegan a esta pantalla.",
+      "position": "Posición GPS perdida: vigilancia de colisión y fondeo detenida en esta pantalla."
+    }
   },
   "anchor": {
     "title": "Posición del ancla",
@@ -1037,5 +1042,10 @@
     "share": "Compartir",
     "addToHome": "Añadir a pantalla de inicio",
     "openIcon": "Abrir Ocearo desde su icono"
+  },
+  "paneFailed": {
+    "title": "Esta vista se ha detenido",
+    "explain": "Las alarmas siguen funcionando. Se vuelve a intentar automáticamente.",
+    "reload": "Recargar la pantalla"
   }
 }

@@ -905,7 +905,8 @@
     "earlier": "Tidligere ture",
     "none": "Ingen ture optaget endnu. De vises her efter første tur.",
     "max": "maks",
-    "replay": "Afspil"
+    "replay": "Afspil",
+    "noCollisionWatch": "Kollisionsvagt sat på pause under afspilning"
   },
   "meteo": {
     "forecast": "Prognose",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Gå til senderen",
     "silence": "Lydløs",
     "tapForSound": "Tryk for lyd",
-    "collision": "Kollisionsfare"
+    "collision": "Kollisionsfare",
+    "lost": {
+      "link": "Forbindelsen til bådens server er tabt: alarmer når ikke længere denne skærm.",
+      "position": "GPS-position tabt: kollisions- og ankervagt er stoppet på denne skærm."
+    }
   },
   "anchor": {
     "title": "Ankerets position",
@@ -1037,5 +1042,10 @@
     "share": "Del",
     "addToHome": "Føj til hjemmeskærm",
     "openIcon": "Åbn Ocearo fra ikonet"
+  },
+  "paneFailed": {
+    "title": "Denne visning er stoppet",
+    "explain": "Alarmerne virker stadig. Der prøves igen automatisk.",
+    "reload": "Genindlæs skærmen"
   }
 }

@@ -908,7 +908,8 @@
     "earlier": "Sorties plus anciennes",
     "none": "Aucune sortie enregistrée pour l'instant. Elles apparaîtront ici après une première sortie.",
     "max": "max",
-    "replay": "Rejouer"
+    "replay": "Rejouer",
+    "noCollisionWatch": "Veille collision suspendue pendant le rejeu"
   },
   "meteo": {
     "forecast": "Prévision",
@@ -1423,7 +1424,11 @@
     "navigateTo": "Aller à la balise",
     "silence": "Couper le son",
     "tapForSound": "Touchez pour le son",
-    "collision": "Risque de collision"
+    "collision": "Risque de collision",
+    "lost": {
+      "link": "Liaison avec le serveur du bateau perdue : les alarmes n'arrivent plus sur cet écran.",
+      "position": "Position GPS perdue : veille collision et mouillage arrêtée sur cet écran."
+    }
   },
   "anchor": {
     "title": "Position de l'ancre",
@@ -1441,5 +1446,10 @@
     "share": "Partager",
     "addToHome": "Sur l’écran d’accueil",
     "openIcon": "Ouvrir Ocearo depuis son icône"
+  },
+  "paneFailed": {
+    "title": "Cette vue s'est arrêtée",
+    "explain": "Les alarmes fonctionnent toujours. Un nouvel essai se fait tout seul.",
+    "reload": "Recharger l'écran"
   }
 }

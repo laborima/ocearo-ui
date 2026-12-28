@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faVolumeHigh, faVolumeXmark } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
@@ -11,10 +11,13 @@ import { useAIS } from '../3dview/ais/AISContext';
 import MobAlert from '../mob/MobAlert';
 import { useActiveMobs } from '../mob/useMob';
 import DistressAlert from './DistressAlert';
-import { boatAlarms, distressBeacons, soundingAlarms } from './alarmLogic';
+import { boatAlarms, distressBeacons, emergencyKeys, soundingAlarms } from './alarmLogic';
 import { isSoundReady, setAlarmSound, subscribeSound, unlockSound } from './alarmSound';
 import { acknowledge, keepMuted, silence, useMuted } from './muteStore';
 import useCoreSpeaks from './useCoreSpeaks';
+import useLoss from './useLoss';
+import { useOcearoContext } from '../context/OcearoContext';
+import { stopReplay } from '../replay/replayEngine';
 import useWakeLock from './useWakeLock';
 import PhoneCollision from '../phone/PhoneCollision';
 
@@ -23,8 +26,8 @@ const FAILED_MS = 10000;
 
 /**
  * Everything that must be seen and heard whatever the view: person overboard,
- * distress beacons and the alarms of the boat. Those sound here only when
- * ocearo-core is not there to speak; when the server takes the answers
+ * distress beacons, the server or the position lost, and the alarms of the
+ * boat. Those sound here only when ocearo-core does not say them; when the server takes the answers
  * (Notifications API), they are shown anyway, to be acknowledged or silenced for
  * every display and for the voice. Also keeps the screen on when asked to.
  *
@@ -39,6 +42,9 @@ const AlertStack = ({ phone = false }) => {
     const notifications = useSignalKPrefix('notifications.');
     const { encounters } = useColregs({ always: true });
     const coreSpeaks = useCoreSpeaks();
+    const { states } = useOcearoContext();
+    const alongside = !!(states.moored || states.parkingMode);
+    const loss = useLoss(alongside);
     const muted = useMuted();
     const soundReady = useSyncExternalStore(subscribeSound, isSoundReady, () => false);
 
@@ -48,7 +54,7 @@ const AlertStack = ({ phone = false }) => {
     const beacons = useMemo(() => distressBeacons(Object.values(aisData)), [aisData]);
     const shown = beacons.filter((beacon) => !beacon.test && muted[beacon.key] !== 'acknowledged');
     const giveWay = encounters.filter(({ role }) => role.ownRole !== 'stand-on');
-    const all = soundingAlarms({ mobs, beacons, notifications, giveWay, coreSpeaks, muted: NOTHING });
+    const all = soundingAlarms({ mobs, beacons, notifications, giveWay, coreSpeaks, muted: NOTHING, loss, alongside });
     const sounding = soundOn ? all.filter(({ key }) => !muted[key]) : [];
     const level = sounding.some((alarm) => alarm.level === 'distress') ? 'distress' : sounding.length ? 'alarm' : null;
 
@@ -56,9 +62,21 @@ const AlertStack = ({ phone = false }) => {
     // Shown while the server still waits for an answer, heard here or not
     const waiting = boat.filter((alarm) => (alarm.canAcknowledge || alarm.canSilence) && muted[alarm.key] !== 'acknowledged');
 
+    const lossKey = loss && `loss.${loss}`;
+    const lossShown = loss && muted[lossKey] !== 'acknowledged';
+
     // Beacons stay in the list with the sound off: their banner is answered too
-    const activeKeys = [...new Set([...all, ...boat].map(({ key }) => key))].join('\n');
+    const activeKeys = [...new Set([...all, ...boat].map(({ key }) => key).concat(lossKey || []))].join('\n');
     useEffect(() => { keepMuted(activeKeys.split('\n')); }, [activeKeys]);
+
+    // A new emergency brings the display back to the present
+    const emergencies = emergencyKeys({ mobs, beacons, notifications }).join('\n');
+    const knownRef = useRef([]);
+    useEffect(() => {
+        const keys = emergencies ? emergencies.split('\n') : [];
+        if (keys.some((key) => !knownRef.current.includes(key))) stopReplay();
+        knownRef.current = keys;
+    }, [emergencies]);
 
     useEffect(() => {
         window.addEventListener('pointerdown', unlockSound);
@@ -85,7 +103,7 @@ const AlertStack = ({ phone = false }) => {
     }, [failed]);
 
     const collision = phone ? giveWay[0] : null;
-    if (!mobs.length && !shown.length && !level && !collision && !waiting.length && !failed) return null;
+    if (!mobs.length && !shown.length && !level && !collision && !waiting.length && !failed && !lossShown) return null;
 
     const waitingKeys = new Set(waiting.map(({ key }) => key));
     const others = sounding.filter(({ key, kind }) => (kind === 'notification' && !waitingKeys.has(key)) || (kind === 'collision' && !phone));
@@ -121,10 +139,19 @@ const AlertStack = ({ phone = false }) => {
             <MobAlert />
             {shown.length > 0 && <DistressAlert beacons={shown} onAcknowledge={acknowledgeBeacon} />}
             {collision && <PhoneCollision encounter={collision} others={giveWay.length - 1} soundReady={soundReady} onSilence={collisionKeys.length ? () => silence(collisionKeys) : null} />}
-            {(soundRow || waiting.length > 0 || failed) && (
+            {(soundRow || waiting.length > 0 || failed || lossShown) && (
                 <div role="alert" className="bg-hud-menu text-hud-main border-2 border-oRed rounded-2xl shadow-2xl px-4 py-2 flex items-center gap-3">
                     <FontAwesomeIcon icon={soundReady || !soundRow ? faVolumeHigh : faVolumeXmark} className="text-oRed text-value" />
                     <div className="flex-1 min-w-0 flex flex-col gap-1 text-label font-semibold">
+                        {lossShown && (
+                            <div className="flex items-center gap-2">
+                                <span className="flex-1 min-w-0">{t(`distress.lost.${loss}`)}</span>
+                                <button type="button" className="shrink-0 px-3 py-2 rounded-lg font-bold uppercase tracking-wider text-label bg-oRed text-white"
+                                    onClick={() => acknowledge([lossKey])}>
+                                    {t('mob.acknowledge')}
+                                </button>
+                            </div>
+                        )}
                         {waiting.map((alarm) => (
                             <div key={alarm.key} className="flex items-center gap-2">
                                 <span className="flex-1 min-w-0">{alarm.message}</span>

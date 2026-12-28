@@ -905,7 +905,8 @@
     "earlier": "Frühere Törns",
     "none": "Noch kein Törn aufgezeichnet. Sie erscheinen hier nach der ersten Ausfahrt.",
     "max": "max",
-    "replay": "Wiedergabe"
+    "replay": "Wiedergabe",
+    "noCollisionWatch": "Kollisionswache während der Wiedergabe pausiert"
   },
   "meteo": {
     "forecast": "Vorhersage",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Zum Sender",
     "silence": "Stumm",
     "tapForSound": "Für Ton antippen",
-    "collision": "Kollisionsgefahr"
+    "collision": "Kollisionsgefahr",
+    "lost": {
+      "link": "Verbindung zum Bordserver verloren: Alarme erreichen diese Anzeige nicht mehr.",
+      "position": "GPS-Position verloren: Kollisions- und Ankerwache auf dieser Anzeige gestoppt."
+    }
   },
   "anchor": {
     "title": "Ankerposition",
@@ -1037,5 +1042,10 @@
     "share": "Teilen",
     "addToHome": "Zum Home-Bildschirm",
     "openIcon": "Ocearo über das Symbol öffnen"
+  },
+  "paneFailed": {
+    "title": "Diese Ansicht wurde beendet",
+    "explain": "Die Alarme funktionieren weiter. Ein neuer Versuch erfolgt automatisch.",
+    "reload": "Anzeige neu laden"
   }
 }

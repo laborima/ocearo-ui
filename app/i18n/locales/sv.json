@@ -905,7 +905,8 @@
     "earlier": "Tidigare turer",
     "none": "Inga turer inspelade ännu. De visas här efter första turen.",
     "max": "max",
-    "replay": "Spela upp"
+    "replay": "Spela upp",
+    "noCollisionWatch": "Kollisionsvakten pausad under uppspelningen"
   },
   "meteo": {
     "forecast": "Prognos",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Gå till sändaren",
     "silence": "Tysta",
     "tapForSound": "Tryck för ljud",
-    "collision": "Kollisionsrisk"
+    "collision": "Kollisionsrisk",
+    "lost": {
+      "link": "Förbindelsen med båtens server är bruten: larmen når inte längre den här skärmen.",
+      "position": "GPS-position förlorad: kollisions- och ankarvakt stoppad på den här skärmen."
+    }
   },
   "anchor": {
     "title": "Ankarets position",
@@ -1037,5 +1042,10 @@
     "share": "Dela",
     "addToHome": "Lägg till på hemskärmen",
     "openIcon": "Öppna Ocearo från ikonen"
+  },
+  "paneFailed": {
+    "title": "Den här vyn har stannat",
+    "explain": "Larmen fungerar fortfarande. Ett nytt försök görs automatiskt.",
+    "reload": "Ladda om skärmen"
   }
 }

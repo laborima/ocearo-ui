@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useContext, useRef, useCallback, useMemo } from 'react';
 import configService from '../settings/ConfigService';
-import { isReplaying } from '../replay/replayEngine';
+import { heldByReplay, isReplaying, REPLAYED_PATHS, subscribeReplay } from '../replay/replayEngine';
+import { setLinked } from '../services/linkState';
 import session from '../services/session';
 import signalKService from '../services/SignalKService';
 import { updateOcearoCoreMode, isOcearoCoreEnabled, handleOcearoCoreError, getOcearoCoreStatus } from '../utils/OcearoCoreUtils';
@@ -543,6 +544,7 @@ export const OcearoContextProvider = ({ children }) => {
     // Initialize SignalK client connection
     useEffect(() => {
         let isMounted = true;
+        let restartSampleData = null;
 
         /**
          * Connects to the SignalK server and sets up data handling
@@ -633,6 +635,8 @@ export const OcearoContextProvider = ({ children }) => {
                 }, SAMPLE_DATA_INTERVAL);
             };
 
+            if (debugMode) restartSampleData = setupDebugDataInterval;
+
             if (!signalkUrl || signalkUrl.trim().length === 0) {
                 if (debugMode) {
                     setupDebugDataInterval();
@@ -662,8 +666,8 @@ export const OcearoContextProvider = ({ children }) => {
                         staleTracker.forget(value.path);
                         return;
                     }
-                    // A voyage replay owns the own-boat data meanwhile
-                    if (isReplaying()) return;
+                    // A voyage replay owns the own-boat data meanwhile, not the alarms
+                    if (heldByReplay(value.path)) return;
                     // Old value replayed from the server's model: not live
                     if (!staleTracker.seen(value.path, update.timestamp, now)) return;
                     livePaths.add(value.path);
@@ -679,14 +683,13 @@ export const OcearoContextProvider = ({ children }) => {
             // leaves nothing live on screen (the server replays its model on reconnect)
             client.on('connect', () => {
                 if (!isMounted) return;
+                setLinked(true);
                 staleTracker.reset();
                 // A server that restarted has forgotten its alarms and will never
                 // say they are over; it sends again the ones still active. A person
                 // overboard stays, with the position, until the crew cancels it.
-                if (!isReplaying()) {
-                    clearPaths(Object.keys(signalkDataRef.current)
-                        .filter((path) => path.startsWith('notifications.') && !path.startsWith('notifications.mob')));
-                }
+                clearPaths(Object.keys(signalkDataRef.current)
+                    .filter((path) => path.startsWith('notifications.') && !path.startsWith('notifications.mob')));
             });
             client.on('connectionInfo', (info) => {
                 staleTracker.syncClock(info?.timestamp, Date.now());
@@ -694,8 +697,9 @@ export const OcearoContextProvider = ({ children }) => {
             });
             client.on('disconnect', () => {
                 if (!isMounted) return;
+                setLinked(false);
                 staleTracker.reset();
-                if (!isReplaying()) clearPaths(staleTracker.clear());
+                clearPaths(staleTracker.clear().filter((path) => !isReplaying() || !REPLAYED_PATHS.includes(path)));
             });
 
             if (staleTracker.timeoutMs) {
@@ -746,10 +750,19 @@ export const OcearoContextProvider = ({ children }) => {
         // Initialize SignalK client connection
         connectSignalKClient();
 
+        // The sample data of the demo mode comes once: again after a replay
+        let replayed = isReplaying();
+        const unsubscribeReplay = subscribeReplay(({ active }) => {
+            const ended = replayed && !active;
+            replayed = active;
+            if (ended) restartSampleData?.();
+        });
+
 
             // Cleanup function to disconnect from SignalK and clear interval on unmount
             return () => {
                 isMounted = false;
+                unsubscribeReplay();
                 if (clientRef.current) {
                     clientRef.current.disconnect();
                 }

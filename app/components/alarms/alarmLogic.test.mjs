@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { beaconKind, boatAlarms, distressBeacons, soundingAlarms } from './alarmLogic.js';
+import { beaconKind, boatAlarms, distressBeacons, emergencyKeys, soundingAlarms } from './alarmLogic.js';
 
-const none = { mobs: [], beacons: [], notifications: {}, giveWay: [], coreSpeaks: false, muted: {} };
+const none = { mobs: [], beacons: [], notifications: {}, giveWay: [], coreSpeaks: { alarms: false, collisions: false }, muted: {} };
 const id = (mmsi) => `urn:mrn:imo:mmsi:${mmsi}`;
 const anchor = { 'notifications.navigation.anchor': { state: 'emergency', message: 'Dragging', method: ['visual', 'sound'] } };
 
@@ -30,7 +30,7 @@ test('distress and MOB sound even when ocearo-core speaks, the rest does not', (
         notifications: anchor,
         giveWay: [{ target: { mmsi: id('227000001'), name: 'Ferry' } }],
     };
-    assert.deepEqual(soundingAlarms({ ...input, coreSpeaks: true }).map((a) => a.kind), ['mob', 'beacon']);
+    assert.deepEqual(soundingAlarms({ ...input, coreSpeaks: { alarms: true, collisions: true } }).map((a) => a.kind), ['mob', 'beacon']);
     assert.deepEqual(soundingAlarms(input).map((a) => a.kind), ['mob', 'beacon', 'notification', 'collision']);
 });
 
@@ -75,4 +75,33 @@ test('an older server takes no answer: nothing is offered', () => {
     const [alarm] = boatAlarms(anchor);
     assert.deepEqual([alarm.canAcknowledge, alarm.canSilence], [false, false]);
     assert.equal(soundingAlarms({ ...none, notifications: anchor }).length, 1);
+});
+
+test('this display sounds only what ocearo-core does not say', () => {
+    const kinds = (coreSpeaks, more) => soundingAlarms({
+        ...none, notifications: anchor, giveWay: [{ target: { mmsi: id('227000001') } }], coreSpeaks, ...more,
+    }).map(({ kind }) => kind);
+    assert.deepEqual(kinds({ alarms: false, collisions: true }), ['notification']);
+    assert.deepEqual(kinds({ alarms: true, collisions: false }), ['collision']);
+    // The server lost, nobody else can be counted on
+    assert.deepEqual(kinds({ alarms: true, collisions: true }, { loss: 'link' }), ['loss', 'notification', 'collision']);
+});
+
+test('a lost server or position sounds, but not alongside nor when the voice says it', () => {
+    const count = (more) => soundingAlarms({ ...none, ...more }).length;
+    const speaks = { alarms: true, collisions: true };
+    assert.equal(count({ loss: 'link', coreSpeaks: speaks }), 1);
+    assert.equal(count({ loss: 'link', alongside: true }), 0);
+    assert.equal(count({ loss: 'position' }), 1);
+    assert.equal(count({ loss: 'position', coreSpeaks: speaks }), 0);
+    assert.equal(count({ loss: 'link', muted: { 'loss.link': 'silenced' } }), 0);
+});
+
+test('an emergency ends a replay, an ordinary alarm or a beacon test does not', () => {
+    const keys = emergencyKeys({
+        mobs: [{ path: 'notifications.mob.1', createdAt: 'x' }],
+        beacons: distressBeacons([{ mmsi: id('970000001'), navState: 'ais-sart' }, { mmsi: id('970000002'), navState: 'default' }]),
+        notifications: { ...anchor, 'notifications.bilge': { state: 'alarm' } },
+    });
+    assert.deepEqual(keys, ['notifications.mob.1@x', `distress.${id('970000001')}`, 'notifications.navigation.anchor@emergency']);
 });

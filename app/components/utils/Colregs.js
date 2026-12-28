@@ -13,6 +13,7 @@
  * boat at the origin, speeds in m/s.
  */
 import { wrapPi } from './angles.js';
+import { motionOf } from './approach.js';
 
 const DEG = Math.PI / 180;
 
@@ -145,4 +146,28 @@ export const rightOfWay = (own, target, twd, visibility = null) => {
     return targetFromOwn > 0
         ? { ownRole: 'give-way', rule: '15', reason: 'crossingStarboard', targetTurn: 0 }
         : { ownRole: 'stand-on', rule: '15', reason: 'crossingPort', targetTurn: passAstern };
+};
+
+/**
+ * rightOfWay for vessels as they report themselves: a stopped one sends no
+ * course. No side can be told from a made-up one, so both face each other and
+ * nobody counts on the other to keep clear. Null when a motion is not known.
+ *
+ * @param {Object} own - { course, speed, category }, the course may be missing
+ * @param {Object} target - { x, y, course, speed, category }, likewise
+ */
+export const encounterRole = (own, target, twd, visibility = null) => {
+    if (!motionOf(own.speed, own.course) || !motionOf(target.speed, target.course)) return null;
+    const bearing = Math.atan2(target.x, target.y);
+    const bothCourses = Number.isFinite(own.course) && Number.isFinite(target.course);
+    return rightOfWay(
+        { ...own, course: Number.isFinite(own.course) ? own.course : bearing },
+        {
+            ...target,
+            course: Number.isFinite(target.course) ? target.course : wrapPi(bearing + Math.PI),
+            category: bothCourses || target.category === 'restricted' ? target.category : 'unknown',
+        },
+        twd,
+        visibility,
+    );
 };

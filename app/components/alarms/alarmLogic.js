@@ -54,29 +54,49 @@ export const boatAlarms = (notifications) => Object.entries(notifications).flatM
  * What must be heard on this display, most serious first.
  *
  * A person overboard and a distress beacon always sound here. The rest is
- * ocearo-core's job, which speaks on board: this display only takes over when
- * it is not there.
+ * ocearo-core's job, which speaks on board: this display only takes over what
+ * it does not say. A lost server sounds here too, except alongside, where it
+ * is most often the crew switching the boat off.
  *
  * @param {Object} input
  * @param {Array} input.mobs - active MOB notifications, each with its `path`
  * @param {Array} input.beacons - see distressBeacons
  * @param {Object} input.notifications - path -> notification value
  * @param {Array} input.giveWay - encounters where we must keep clear
- * @param {boolean} input.coreSpeaks - ocearo-core answers
+ * @param {{ alarms: boolean, collisions: boolean }} input.coreSpeaks - what
+ *   ocearo-core says; nothing once the server is lost
+ * @param {null|'link'|'position'} [input.loss] - see lossWatch
+ * @param {boolean} [input.alongside]
  * @param {Object} input.muted - key -> anything true, silenced on this display
  * @returns {Array<{key, level: 'distress'|'alarm', kind, message}>}
  */
-export const soundingAlarms = ({ mobs, beacons, notifications, giveWay, coreSpeaks, muted }) => {
+export const soundingAlarms = ({ mobs, beacons, notifications, giveWay, coreSpeaks, muted, loss = null, alongside = false }) => {
+    const said = loss === 'link' ? {} : coreSpeaks;
     const all = [
         ...mobs.filter((mob) => !answered(mob))
             .map((mob) => ({ key: `${mob.path}@${mob.createdAt ?? ''}`, level: 'distress', kind: 'mob', message: mob.message })),
         ...beacons.filter((beacon) => !beacon.test)
             .map(({ key, target }) => ({ key, level: 'distress', kind: 'beacon', message: target.name })),
     ];
-    if (!coreSpeaks) {
+    if (loss && !alongside && !(loss === 'position' && said.collisions)) {
+        all.push({ key: `loss.${loss}`, level: 'alarm', kind: 'loss' });
+    }
+    if (!said.alarms) {
         boatAlarms(notifications).filter(({ silenced }) => !silenced)
             .forEach(({ key, message }) => all.push({ key, level: 'alarm', kind: 'notification', message }));
+    }
+    if (!said.collisions) {
         giveWay.forEach(({ target }) => all.push({ key: `collision.${target.mmsi}`, level: 'alarm', kind: 'collision', message: target.name }));
     }
     return all.filter(({ key }) => !muted[key]);
 };
+
+/**
+ * Keys of what ends a replay at once when it comes: a person overboard, a
+ * distress beacon, an emergency of the boat. The present is then what counts.
+ */
+export const emergencyKeys = ({ mobs, beacons, notifications }) => [
+    ...mobs.map((mob) => `${mob.path}@${mob.createdAt ?? ''}`),
+    ...beacons.filter((beacon) => !beacon.test).map(({ key }) => key),
+    ...boatAlarms(notifications).map(({ key }) => key).filter((key) => key.endsWith('@emergency')),
+];

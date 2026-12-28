@@ -1,6 +1,6 @@
 /**
- * Replay of a recorded voyage: while active, live own-boat data is ignored
- * (see OcearoContext) and the recorded samples are fed into the same Signal K
+ * Replay of a recorded voyage: while active, live own-boat data is ignored,
+ * the alarms excepted (see OcearoContext), and the recorded samples are fed into the same Signal K
  * store, interpolated, at an accelerated rate. Every view (3D, HUD, wake,
  * sails, isochrones) then shows the voyage as if it were live.
  *
@@ -81,9 +81,12 @@ export const sampleToPaths = (s) => {
 };
 
 // Every path a sample can set
-const REPLAYED_PATHS = Object.keys(sampleToPaths({
+export const REPLAYED_PATHS = Object.keys(sampleToPaths({
     lat: 0, lon: 0, hdg: 0, cog: 0, sog: 0, stw: 0, tws: 0, twa: 0, twd: 0, aws: 0, awa: 0, rud: 0, depth: 0, roll: 0,
 }));
+
+/** Live values that wait for the end of the replay: all but the alarms */
+export const heldByReplay = (path) => state.active && !path.startsWith('notifications.');
 
 const TICK_MS = 100;
 
@@ -125,6 +128,8 @@ export const stopReplay = () => {
     if (timer) clearInterval(timer);
     timer = null;
     samples = [];
+    // The boat is not where the voyage left her: blank until the next live values
+    if (state.active && push) push(Object.fromEntries(REPLAYED_PATHS.map((path) => [path, null])));
     set({ active: false, playing: false, voyage: null });
 };
 

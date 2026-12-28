@@ -905,7 +905,8 @@
     "earlier": "Wcześniejsze rejsy",
     "none": "Brak zapisanych rejsów. Pojawią się tu po pierwszym wyjściu.",
     "max": "maks.",
-    "replay": "Odtwórz"
+    "replay": "Odtwórz",
+    "noCollisionWatch": "Wachta kolizyjna wstrzymana podczas odtwarzania"
   },
   "meteo": {
     "forecast": "Prognoza",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Płyń do nadajnika",
     "silence": "Wycisz",
     "tapForSound": "Dotknij, aby włączyć dźwięk",
-    "collision": "Ryzyko kolizji"
+    "collision": "Ryzyko kolizji",
+    "lost": {
+      "link": "Utracono połączenie z serwerem jachtu: alarmy nie docierają już na ten ekran.",
+      "position": "Utracono pozycję GPS: wachta kolizyjna i kotwiczna na tym ekranie zatrzymana."
+    }
   },
   "anchor": {
     "title": "Pozycja kotwicy",
@@ -1037,5 +1042,10 @@
     "share": "Udostępnij",
     "addToHome": "Do ekranu początkowego",
     "openIcon": "Otwórz Ocearo z ikony"
+  },
+  "paneFailed": {
+    "title": "Ten widok przestał działać",
+    "explain": "Alarmy nadal działają. Kolejna próba nastąpi automatycznie.",
+    "reload": "Przeładuj ekran"
   }
 }

@@ -905,7 +905,8 @@
     "earlier": "Viagens anteriores",
     "none": "Ainda não há viagens. Aparecem aqui depois de uma primeira saída.",
     "max": "máx",
-    "replay": "Reproduzir"
+    "replay": "Reproduzir",
+    "noCollisionWatch": "Vigilância de colisão suspensa durante a reprodução"
   },
   "meteo": {
     "forecast": "Previsão",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Ir à baliza",
     "silence": "Silenciar",
     "tapForSound": "Toque para ouvir",
-    "collision": "Risco de colisão"
+    "collision": "Risco de colisão",
+    "lost": {
+      "link": "Ligação ao servidor do barco perdida: os alarmes já não chegam a este ecrã.",
+      "position": "Posição GPS perdida: vigilância de colisão e fundeio parada neste ecrã."
+    }
   },
   "anchor": {
     "title": "Posição da âncora",
@@ -1037,5 +1042,10 @@
     "share": "Partilhar",
     "addToHome": "Adicionar ao ecrã principal",
     "openIcon": "Abrir o Ocearo a partir do ícone"
+  },
+  "paneFailed": {
+    "title": "Esta vista parou",
+    "explain": "Os alarmes continuam a funcionar. Uma nova tentativa é feita automaticamente.",
+    "reload": "Recarregar o ecrã"
   }
 }

@@ -905,7 +905,8 @@
     "earlier": "Eerdere tochten",
     "none": "Nog geen tocht opgenomen. Ze verschijnen hier na een eerste tocht.",
     "max": "max",
-    "replay": "Afspelen"
+    "replay": "Afspelen",
+    "noCollisionWatch": "Aanvaringswacht gepauzeerd tijdens het afspelen"
   },
   "meteo": {
     "forecast": "Verwachting",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Naar het baken",
     "silence": "Stil",
     "tapForSound": "Tik voor geluid",
-    "collision": "Aanvaringsgevaar"
+    "collision": "Aanvaringsgevaar",
+    "lost": {
+      "link": "Verbinding met de boordserver verbroken: alarmen bereiken dit scherm niet meer.",
+      "position": "GPS-positie verloren: aanvarings- en ankerwacht op dit scherm gestopt."
+    }
   },
   "anchor": {
     "title": "Ankerpositie",
@@ -1037,5 +1042,10 @@
     "share": "Deel",
     "addToHome": "Zet op beginscherm",
     "openIcon": "Open Ocearo via het pictogram"
+  },
+  "paneFailed": {
+    "title": "Deze weergave is gestopt",
+    "explain": "De alarmen werken nog. Er wordt vanzelf opnieuw geprobeerd.",
+    "reload": "Scherm herladen"
   }
 }

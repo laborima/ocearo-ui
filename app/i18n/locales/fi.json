@@ -905,7 +905,8 @@
     "earlier": "Aiemmat matkat",
     "none": "Ei vielä tallennettuja matkoja. Ne näkyvät täällä ensimmäisen lähdön jälkeen.",
     "max": "maks",
-    "replay": "Toista"
+    "replay": "Toista",
+    "noCollisionWatch": "Törmäysvahti keskeytetty toiston ajaksi"
   },
   "meteo": {
     "forecast": "Ennuste",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Mene lähettimelle",
     "silence": "Hiljennä",
     "tapForSound": "Napauta kuullaksesi",
-    "collision": "Törmäysvaara"
+    "collision": "Törmäysvaara",
+    "lost": {
+      "link": "Yhteys veneen palvelimeen katkesi: hälytykset eivät enää tule tälle näytölle.",
+      "position": "GPS-sijainti kadonnut: törmäys- ja ankkurivahti pysähtyi tällä näytöllä."
+    }
   },
   "anchor": {
     "title": "Ankkurin sijainti",
@@ -1037,5 +1042,10 @@
     "share": "Jaa",
     "addToHome": "Lisää Koti-valikkoon",
     "openIcon": "Avaa Ocearo kuvakkeesta"
+  },
+  "paneFailed": {
+    "title": "Tämä näkymä pysähtyi",
+    "explain": "Hälytykset toimivat edelleen. Uusi yritys tehdään automaattisesti.",
+    "reload": "Lataa näyttö uudelleen"
   }
 }

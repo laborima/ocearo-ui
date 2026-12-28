@@ -905,7 +905,8 @@
     "earlier": "Navigazioni precedenti",
     "none": "Nessuna navigazione registrata. Compariranno qui dopo una prima uscita.",
     "max": "max",
-    "replay": "Riproduci"
+    "replay": "Riproduci",
+    "noCollisionWatch": "Sorveglianza collisioni sospesa durante la riproduzione"
   },
   "meteo": {
     "forecast": "Previsione",
@@ -1019,7 +1020,11 @@
     "navigateTo": "Vai al radiofaro",
     "silence": "Silenzia",
     "tapForSound": "Tocca per il suono",
-    "collision": "Rischio di collisione"
+    "collision": "Rischio di collisione",
+    "lost": {
+      "link": "Collegamento con il server di bordo perso: gli allarmi non arrivano più su questo schermo.",
+      "position": "Posizione GPS persa: sorveglianza collisioni e ancoraggio ferma su questo schermo."
+    }
   },
   "anchor": {
     "title": "Posizione dell'ancora",
@@ -1037,5 +1042,10 @@
     "share": "Condividi",
     "addToHome": "Aggiungi alla schermata Home",
     "openIcon": "Aprire Ocearo dalla sua icona"
+  },
+  "paneFailed": {
+    "title": "Questa vista si è fermata",
+    "explain": "Gli allarmi funzionano ancora. Un nuovo tentativo parte da solo.",
+    "reload": "Ricarica lo schermo"
   }
 }
