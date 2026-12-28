@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} deve afastar-se de si",
     "standOnFrom_restricted": "{{name}} deve afastar-se de si",
     "youGiveWay": "Deve dar passagem",
+    "sailWindUnknown": "{{name}}: à vela, direção do vento desconhecida. Mantenha-se afastado",
     "unknownVessel": "{{name}}: tipo desconhecido, pode ter prioridade. Afaste-se",
     "restrictedVisibility": "Visibilidade reduzida: ninguém tem prioridade, afaste-se de {{name}}"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Mover a âncora",
     "undo": "Desfazer a mudança",
-    "noBearing": "Rumo desconhecido: indique a marcação"
+    "noBearing": "Rumo desconhecido: indique a marcação",
+    "notArmed": "Sem alarme de fundeio: o servidor não tem a posição da âncora"
   },
   "phone": {
     "apparent": "Apar.",

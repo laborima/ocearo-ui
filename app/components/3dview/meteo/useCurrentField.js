@@ -3,6 +3,7 @@ import { useSignalKPaths } from '../../hooks/useSignalK';
 import { fetchCurrentField, uniformCurrent, setCurrentScale } from './currentField';
 import { getForecastHour, subscribeForecast, setSeries } from './forecastStore';
 import { sampleWind } from './windField';
+import useForecastField from './useForecastField';
 import { colorAt } from './colorMaps';
 import { markerLattice } from './markerLattice';
 import { getRenderProfile } from '../../utils/RenderProfile';
@@ -26,25 +27,14 @@ export const useCurrentField = () => {
     const position = v['navigation.position'];
     const measured = v['environment.current'];
     const hour = useSyncExternalStore(subscribeForecast, getForecastHour, getForecastHour);
-    const [field, setField] = useState(null);
     const [top, setTop] = useState(1);
     const lat = position?.latitude;
     const lon = position?.longitude;
     const roundedKey = Number.isFinite(lat) ? `${lat.toFixed(1)},${lon.toFixed(1)}` : null;
 
-    useEffect(() => {
-        if (!roundedKey) return undefined;
-        let cancelled = false;
-        const [la, lo] = roundedKey.split(',').map(Number);
-        fetchCurrentField(la, lo)
-            .then((f) => { if (!cancelled) setField(f); })
-            .catch(() => {
-                if (!cancelled && Number.isFinite(measured?.drift) && Number.isFinite(measured?.setTrue)) {
-                    setField(uniformCurrent(la, lo, measured.drift, measured.setTrue));
-                }
-            });
-        return () => { cancelled = true; };
-    }, [roundedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    const field = useForecastField(roundedKey, fetchCurrentField, (la, lo) => (
+        Number.isFinite(measured?.drift) && Number.isFinite(measured?.setTrue)
+            ? uniformCurrent(la, lo, measured.drift, measured.setTrue) : null));
 
     // Top of the colour scale, shared with the legend
     useEffect(() => {

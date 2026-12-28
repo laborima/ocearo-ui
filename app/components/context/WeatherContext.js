@@ -11,6 +11,8 @@ import React, { createContext, useState, useEffect, useContext, useCallback, use
 import signalKService from '../services/SignalKService';
 import { useSignalKPath, useSignalKPaths } from '../hooks/useSignalK';
 import { finite, knotsToMs, degToRad } from '../utils/UnitConversions';
+import { forecastAt } from '../utils/forecast';
+import { vesselNow } from '../utils/VesselClock';
 
 const WeatherContext = createContext();
 
@@ -143,7 +145,7 @@ export const WeatherContextProvider = ({ children }) => {
      * @returns {Object} Current weather data
      */
     const getCurrentWeather = useCallback(() => {
-        const currentForecast = forecasts.length > 0 ? forecasts[0] : null;
+        const currentForecast = forecastAt(forecasts, vesselNow());
 
         // Per-field merge: sensor value first, then forecast fallback
         // Forecast values need conversion back to SignalK units
@@ -183,7 +185,7 @@ export const WeatherContextProvider = ({ children }) => {
      * @returns {Object} Wind data in SignalK units (m/s, radians)
      */
     const getWindData = useCallback(() => {
-        const currentForecast = forecasts.length > 0 ? forecasts[0] : null;
+        const currentForecast = forecastAt(forecasts, vesselNow());
 
         const speed = finite(sensorValues['environment.wind.speedTrue'])
             ?? finite(knotsToMs(currentForecast?.wind?.speed));

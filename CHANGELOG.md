@@ -1,3 +1,24 @@
+## [Unreleased]
+
+### Fixed
+
+- **The anchor circle followed the boat** when the server had no anchor. It now stays where the anchor button was pressed, in grey, and the display says that no drag alarm is watching.
+- **Person overboard**: the time and the drift are right when the clock of the server is wrong, and the alarm stays on screen if the server restarts.
+- **Alarms that are over** no longer stay on screen after a restart of Signal K.
+- **A collision alarm once silenced** no longer sounds again each time the risk comes and goes.
+- **No position, wind or depth** when the display was opened while Signal K was starting: they now come as soon as it answers.
+- **Autopilot**: the present heading can no longer be sent as a wind angle, and with two pilots the one shown is the one commanded.
+- **True wind and current arrows** are placed from the heading of the boat; the current pointed the wrong way in the harbour view.
+- **La Rochelle tide tables**: the tide no longer freezes overnight, and none is invented when a height is missing.
+- **Forecasts** are refreshed at anchor too, and one that is out of date is no longer shown as the present weather. The weather widget shows the next three days, in the chosen units.
+- **Weather** comes back by itself after a network failure.
+- **Harbour view**: right advice when backing into a berth.
+- **Battery gauge at the top** showed a charged battery as empty; a missing sensor is no longer shown as zero.
+- **Second engine** no longer shows the temperatures of the first one.
+- **Logbook**: an entry edited replaces the original (needs the next ocearo-core), and one written without a GPS position no longer gets that of La Rochelle.
+- **Refuelling form** no longer cleared while typing with the engine running.
+- **Heel and trim**, shapes of the preferred-channel marks, low fuel rates, battery charge graph and the wind override of the debug view.
+
 ## [2.2.2] - 2026-12-27
 
 ### Fixed

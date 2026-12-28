@@ -33,3 +33,11 @@ test('a name received now does not refresh an old position', () => {
     assert.equal(isSilent({ positionAt: NOW - 3 * MIN, lastUpdate: NOW - 3 * MIN }, NOW, 10 * MIN), false);
     assert.equal(isSilent({ positionAt: 0, lastUpdate: NOW - MIN }, NOW, 10 * MIN), false);
 });
+
+test('an alarm raised by a server three days late is timed from now', () => {
+    const LATE = 3 * 24 * 60 * MIN;
+    const clock = createReportClock();
+    clock.sync(iso(NOW - LATE), NOW);
+    // Raised 5 minutes after the connection, read one minute later
+    assert.equal(clock.at(iso(NOW + 5 * MIN - LATE), NOW + 6 * MIN), NOW + 5 * MIN);
+});

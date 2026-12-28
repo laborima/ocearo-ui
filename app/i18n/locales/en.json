@@ -855,6 +855,7 @@
     "standOnFrom_fishing": "{{name}} must keep clear of you",
     "standOnFrom_restricted": "{{name}} must keep clear of you",
     "youGiveWay": "You must give way",
+    "sailWindUnknown": "{{name}}: under sail, wind direction unknown. Keep clear",
     "unknownVessel": "{{name}}: type unknown, she may have right of way. Keep clear",
     "restrictedVisibility": "Restricted visibility: nobody has right of way, keep clear of {{name}}"
   },
@@ -1108,7 +1109,7 @@
       "spots": {
         "button": {
           "title": "Anchor mode",
-          "text": "Switches to the anchor watch. The anchor position and the alarm radius come from the server (ocearo-core or the anchor alarm plugin); until the anchor is set, the circle is centred on the boat."
+          "text": "Switches to the anchor watch. The anchor position and the alarm radius come from the server (ocearo-core or the anchor alarm plugin); without it, the circle stays grey where you pressed the button, and no alarm watches it."
         },
         "position": {
           "title": "Position and time",
@@ -1430,7 +1431,8 @@
     "auto": "Auto",
     "apply": "Move anchor",
     "undo": "Undo move",
-    "noBearing": "Heading unknown: enter a bearing"
+    "noBearing": "Heading unknown: enter a bearing",
+    "notArmed": "No drag alarm: the server has no anchor position"
   },
   "phone": {
     "apparent": "App.",

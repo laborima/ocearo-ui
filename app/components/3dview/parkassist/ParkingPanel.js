@@ -3,11 +3,10 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useOwnTrack from '../fsd/useOwnTrack';
 import useBerthGuidance from './useBerthGuidance';
+import { berthMove } from './berthMove';
 import { BERTH_TYPES, useBerth, setBerth, placeVirtualBerth } from './parkingStore';
 
 const DEG = 180 / Math.PI;
-const ALIGNED = 4;      // degrees
-const CENTRED = 0.4;    // metres
 
 /**
  * Harbour view controls and guidance, floating over the scene: the kind of
@@ -26,19 +25,12 @@ const ParkingPanel = () => {
 
     let advice = null;
     if (guidance) {
-        const turn = Math.round(guidance.headingError * DEG);
-        const lateral = guidance.lateral;
-        const side = (v) => t(v >= 0 ? 'parking.starboard' : 'parking.port');
-        if (Math.abs(guidance.bearing) > Math.PI * 0.6) {
-            advice = t('parking.behind');
-        } else if (Math.abs(lateral) > CENTRED) {
-            // Off the axis: move across first (the opposite way of the offset)
-            advice = t('parking.moveAcross', { metres: Math.abs(lateral).toFixed(1), side: side(-lateral) });
-        } else if (Math.abs(turn) > ALIGNED) {
-            advice = t('parking.turn', { deg: Math.abs(turn), side: side(turn) });
-        } else {
-            advice = t(guidance.astern ? 'parking.alignedAstern' : 'parking.aligned');
-        }
+        const { move, side: way } = berthMove(guidance);
+        const side = t(way >= 0 ? 'parking.starboard' : 'parking.port');
+        if (move === 'behind') advice = t('parking.behind');
+        else if (move === 'across') advice = t('parking.moveAcross', { metres: Math.abs(guidance.lateral).toFixed(1), side });
+        else if (move === 'turn') advice = t('parking.turn', { deg: Math.abs(Math.round(guidance.headingError * DEG)), side });
+        else advice = t(guidance.astern ? 'parking.alignedAstern' : 'parking.aligned');
     }
 
     return (

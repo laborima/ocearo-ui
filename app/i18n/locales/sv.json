@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} ska hålla undan för dig",
     "standOnFrom_restricted": "{{name}} ska hålla undan för dig",
     "youGiveWay": "Du har väjningsplikt",
+    "sailWindUnknown": "{{name}}: under segel, vindriktning okänd. Håll undan",
     "unknownVessel": "{{name}}: okänd typ, kan ha företräde. Håll undan",
     "restrictedVisibility": "Nedsatt sikt: ingen har företräde, håll undan för {{name}}"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Flytta ankaret",
     "undo": "Ångra flytten",
-    "noBearing": "Okänd kurs: ange bäring"
+    "noBearing": "Okänd kurs: ange bäring",
+    "notArmed": "Inget ankarlarm: servern saknar ankarets position"
   },
   "phone": {
     "apparent": "Sken.",

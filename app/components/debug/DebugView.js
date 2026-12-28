@@ -1,9 +1,7 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import configService from '../settings/ConfigService';
-import { useOcearoContext } from '../context/OcearoContext';
 import { useSignalKPaths } from '../hooks/useSignalK';
-import { KNOTS_TO_MPS } from '../utils/UnitConversions';
 
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 
@@ -28,33 +26,11 @@ const ToggleRow = ({ label, description, checked, onChange }) => (
 
 const DebugView = () => {
     const { t } = useTranslation();
-    const { updateSignalKData } = useOcearoContext();
 
     const [windOverride, setWindOverride] = useState(() => configService.get('debugWindOverride') || false);
     const [overrideSpeed, setOverrideSpeed] = useState(() => configService.get('debugWindSpeed') ?? 10);
     const [overrideDirection, setOverrideDirection] = useState(() => configService.get('debugWindDirection') ?? 0);
     const [showAxes, setShowAxes] = useState(() => configService.get('debugShowAxes') || false);
-
-    const applyWindOverride = useCallback((speed, direction) => {
-        const speedMps = speed * KNOTS_TO_MPS;
-        const directionRad = (direction * Math.PI) / 180;
-        updateSignalKData({
-            'environment.wind.speedTrue': speedMps,
-            'environment.wind.speedApparent': speedMps,
-            'environment.wind.angleTrueWater': directionRad,
-            'environment.wind.angleApparent': directionRad,
-            'environment.wind.directionTrue': directionRad,
-        });
-    }, [updateSignalKData]);
-
-    useEffect(() => {
-        if (!windOverride) return;
-        applyWindOverride(overrideSpeed, overrideDirection);
-        const interval = setInterval(() => {
-            applyWindOverride(overrideSpeed, overrideDirection);
-        }, 1000);
-        return () => clearInterval(interval);
-    }, [windOverride, overrideSpeed, overrideDirection, applyWindOverride]);
 
     const handleWindOverrideToggle = (enabled) => {
         setWindOverride(enabled);

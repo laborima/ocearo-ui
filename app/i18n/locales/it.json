@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} deve lasciarvi libera la rotta",
     "standOnFrom_restricted": "{{name}} deve lasciarvi libera la rotta",
     "youGiveWay": "Dovete dare la precedenza",
+    "sailWindUnknown": "{{name}}: a vela, direzione del vento sconosciuta. Tenersi lontani",
     "unknownVessel": "{{name}}: tipo sconosciuto, può avere la precedenza. Tenersi lontani",
     "restrictedVisibility": "Visibilità ridotta: nessuno ha la precedenza, tenersi lontani da {{name}}"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Sposta l'ancora",
     "undo": "Annulla spostamento",
-    "noBearing": "Prua sconosciuta: indicare il rilevamento"
+    "noBearing": "Prua sconosciuta: indicare il rilevamento",
+    "notArmed": "Nessun allarme ancora: il server non ha la posizione dell'ancora"
   },
   "phone": {
     "apparent": "App.",

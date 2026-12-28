@@ -9,10 +9,13 @@ import { setAnchorPreview } from './repositionStore';
 const STATUS_POLL_MS = 15000;
 /** Pause in the tapping before the server is asked where the anchor would go */
 const PREVIEW_DELAY_MS = 300;
+const PREVIEW_REFRESH_MS = 3000;
 const BEARING_STEP = 5;
 /** Rode offered when none is known, in times the depth */
 const DEFAULT_SCOPE = 5;
 const DEFAULT_DEPTH_M = 5;
+/** Time left to the server to set the anchor before saying there is no alarm */
+const NOT_ARMED_DELAY_MS = 10000;
 
 const Stepper = ({ label, value, onLess, onMore, children }) => (
     <div className="flex flex-col items-center gap-1">
@@ -30,11 +33,15 @@ const Stepper = ({ label, value, onLess, onMore, children }) => (
  * Corrects where the anchor is, from the rode out, the depth and the bearing
  * of the anchor (the boat's heading, or given by hand). The new place is drawn
  * over the anchorage before anything changes, and the last move can be undone.
- * Needs ocearo-core 1.4.1 with an anchor down; shows nothing otherwise.
+ * Needs ocearo-core 1.4.1 with an anchor down. Says so when no anchor is set
+ * on the server: the circle is then only a drawing, nothing watches it.
  */
 const AnchorPanel = () => {
     const { t } = useTranslation();
     const depthBelowSurface = useSignalKPath('environment.depth.belowSurface');
+    const anchorPosition = useSignalKPath('navigation.anchor.position');
+    const armed = anchorPosition?.latitude != null;
+    const [notArmed, setNotArmed] = useState(false);
     const [status, setStatus] = useState(null);
     const [form, setForm] = useState(null);      // { rode, depth, bearing } in metres and degrees, null: closed
     const [placement, setPlacement] = useState(null);
@@ -49,12 +56,19 @@ const AnchorPanel = () => {
         return () => clearInterval(id);
     }, [refresh]);
 
+    useEffect(() => {
+        setNotArmed(false);
+        if (armed) return undefined;
+        const id = setTimeout(() => setNotArmed(true), NOT_ARMED_DELAY_MS);
+        return () => clearTimeout(id);
+    }, [armed]);
+
     // Ask the server where the anchor would go, so that what is drawn is what
     // will be applied
     useEffect(() => {
         if (!form) return undefined;
         let cancelled = false;
-        const timer = setTimeout(async () => {
+        const preview = async () => {
             try {
                 const result = await anchorReposition(form.rode, form.depth, { bearing: form.bearing, preview: true });
                 if (cancelled) return;
@@ -67,11 +81,18 @@ const AnchorPanel = () => {
                 setAnchorPreview(null);
                 setError(e.message);
             }
-        }, PREVIEW_DELAY_MS);
-        return () => { cancelled = true; clearTimeout(timer); };
+        };
+        const timer = setTimeout(preview, PREVIEW_DELAY_MS);
+        // The boat goes on swinging while the form is open
+        const again = setInterval(preview, PREVIEW_REFRESH_MS);
+        return () => { cancelled = true; clearTimeout(timer); clearInterval(again); };
     }, [form]);
 
     useEffect(() => () => setAnchorPreview(null), []);
+
+    if (notArmed) {
+        return <div role="alert" className="hud-halo text-label font-semibold text-oRed text-center">{t('anchor.notArmed')}</div>;
+    }
 
     // ocearo-core before 1.4.1 knows neither the preview nor the undo: asked for
     // a preview, it would move the anchor for good

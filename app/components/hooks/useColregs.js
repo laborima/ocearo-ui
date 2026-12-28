@@ -4,6 +4,7 @@ import { useAIS } from '../3dview/ais/AISContext';
 import { useSignalKPaths, useSignalKPrefix } from './useSignalK';
 import usePolarPerformance from './usePolarPerformance';
 import { isDistressBeacon, rightOfWay, targetCategory } from '../utils/Colregs';
+import { isEngineRunning } from '../utils/engine';
 import configService from '../settings/ConfigService';
 import { useOcearoContext } from '../context/OcearoContext';
 
@@ -21,10 +22,7 @@ const useOwnCategory = () => {
     const forced = configService.get('ownVesselCategory');
     return useMemo(() => {
         if (forced === 'sail' || forced === 'power') return forced;
-        const running = Object.entries(propulsion).some(([path, value]) =>
-            (path.endsWith('.revolutions') && Number(value) > 0.5) ||
-            (path.endsWith('.state') && value === 'started'));
-        return running ? 'power' : 'sail';
+        return isEngineRunning(propulsion) ? 'power' : 'sail';
     }, [propulsion, forced]);
 };
 

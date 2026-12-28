@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react';
 import BaseWidget from './BaseWidget';
 import configService from '../../settings/ConfigService';
-import { convertSpeedUnit, getSpeedUnitLabel, convertTemperatureUnit, getTemperatureUnitLabel, convertPressure, toDegrees, finite } from '../../utils/UnitConversions';
+import { convertSpeedUnit, getSpeedUnitLabel, convertTemperatureUnit, getTemperatureUnitLabel, convertPressure, toDegrees, finite, knotsToMs, toKelvin } from '../../utils/UnitConversions';
 import { useWeather } from '../../context/WeatherContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
@@ -17,6 +17,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { vesselNow } from '../../utils/VesselClock';
+import { dailyForecast } from './dailyForecast';
 
 export default function WeatherWidget() {
   const { t } = useTranslation();
@@ -91,7 +92,7 @@ export default function WeatherWidget() {
       windSpeed: finalWindSpeed,
       windDirection: finalWindDir,
       condition,
-      forecast: forecasts
+      forecast: dailyForecast(forecasts, vesselNow())
     };
   }, [getCurrentWeather, forecasts, debugMode]);
 
@@ -204,17 +205,18 @@ export default function WeatherWidget() {
         </div>
 
         {/* 3-day wind + weather forecast */}
-        {weatherData.forecast && weatherData.forecast.length > 1 && (
+        {weatherData.forecast?.length > 0 && (
           <div className="space-y-2 shrink-0">
-            {weatherData.forecast.slice(1, 4).map((day, idx) => {
-              const dayDate = day.date ? new Date(day.date) : new Date(vesselNow().getTime() + (idx + 1) * 86400000);
-              const dayName = !isNaN(dayDate.getTime()) ? dayDate.toLocaleDateString('en-GB', { weekday: 'short' }) : day.time || `+${idx + 1}d`;
+            {weatherData.forecast.map((day, idx) => {
+              const dayName = new Date(day.date).toLocaleDateString('en-GB', { weekday: 'short' });
               const dayCondition = day.description ? (
                 day.description.toLowerCase().includes('rain') ? 'rainy' :
                 day.description.toLowerCase().includes('cloud') ? 'cloudy' :
                 day.description.toLowerCase().includes('snow') ? 'snow' : 'sunny'
               ) : 'partly-cloudy';
-              const dayWindSpeed = finite(day.wind?.speed) !== null ? Math.round(day.wind.speed * 10) / 10 : null;
+              // The forecast comes in knots and °C
+              const dayTemperature = convertTemperatureUnit(toKelvin(day.temperature));
+              const dayWindSpeed = convertSpeedUnit(knotsToMs(day.wind?.speed));
               const dayWindDir = getWindDirection(day.wind?.direction) || null;
               return (
                 <div key={idx} className="flex items-center justify-between py-1.5 border-b border-hud/30 last:border-0">
@@ -222,7 +224,7 @@ export default function WeatherWidget() {
                     <span className="text-hud-muted text-caption font-semibold uppercase tracking-widest w-8">{dayName}</span>
                     <FontAwesomeIcon icon={getWeatherIcon(dayCondition)} className={`text-sm w-5 ${getWeatherColor(dayCondition)}`} />
                     <span className="text-hud-main text-label font-semibold gliding-value w-8">
-                      {day.temperature !== null ? `${Math.round(day.temperature)}°` : '--'}
+                      {dayTemperature !== null ? `${Math.round(dayTemperature)}°` : '--'}
                     </span>
                   </div>
                   <div className="flex items-center space-x-2">

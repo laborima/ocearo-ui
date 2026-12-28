@@ -4,6 +4,7 @@ import Line from '../Line';
 import useTheme from '../../theme/useTheme';
 import { useSignalKPath } from '../../hooks/useSignalK';
 import { useAnchorPreview } from './repositionStore';
+import { keepAnchorAt, useHeldAnchor } from './heldAnchor';
 import { getAnchorTrack } from '../../utils/OcearoCoreUtils';
 
 /** Scene plane the anchorage is drawn on, just under the hull. */
@@ -149,12 +150,20 @@ const AnchoredCircle = () => {
         return () => { cancelled = true; if (id) clearInterval(id); };
     }, []);
 
+    // Without the server's anchor, the circle stays where the boat was when the
+    // crew chose the anchor watch (or at the first fix after that)
+    const heldAnchor = useHeldAnchor();
+    const onServer = skAnchorPosition?.latitude != null && skAnchorPosition?.longitude != null;
+    useEffect(() => {
+        if (!onServer) keepAnchorAt(skPosition);
+    }, [onServer, skPosition]);
+
     const anchorPosition = useMemo(() => {
         if (skAnchorPosition?.latitude != null && skAnchorPosition?.longitude != null) {
             return { latitude: skAnchorPosition.latitude, longitude: skAnchorPosition.longitude };
         }
-        return null;
-    }, [skAnchorPosition]);
+        return heldAnchor;
+    }, [skAnchorPosition, heldAnchor]);
 
     // Record our own swing locally, restarted whenever the anchor moves
     useEffect(() => {
@@ -177,15 +186,8 @@ const AnchoredCircle = () => {
     const radius = (radiusKnown ? skMaxRadius : DEFAULT_RADIUS_M) / M_PER_UNIT;
 
     // Anchor position in scene coordinates, relative to the boat at the origin.
-    //
-    // With no anchor dropped the circle is centred on the boat itself, as a
-    // preview of the alarm radius. Anchoring it to the first fix ever seen
-    // would drift kilometres away on a moving boat — and the plugin publishes
-    // a null position once the anchor is raised, so that stale centre would
-    // survive weighing anchor.
     const anchorScene = useMemo(() => {
-        if (skPosition?.latitude == null || skPosition?.longitude == null) return null;
-        if (!anchorPosition) return [0, PLANE_Y, 0];
+        if (!anchorPosition || skPosition?.latitude == null || skPosition?.longitude == null) return null;
         const [x, z] = project(anchorPosition, skPosition);
         return [x, PLANE_Y, z];
     }, [anchorPosition, skPosition]);
@@ -243,11 +245,10 @@ const AnchoredCircle = () => {
     }, [trackPoints, oYellow, oGray]);
 
     // Rode: a straight line from the anchor to the bow, the quickest read on
-    // which way the boat is lying. Pointless when the circle is centred on the
-    // boat because no anchor is down.
+    // which way the boat is lying.
     const rodePoints = useMemo(
-        () => (anchorScene && anchorPosition ? [anchorScene, [0, PLANE_Y, 0]] : null),
-        [anchorScene, anchorPosition]
+        () => (anchorScene ? [anchorScene, [0, PLANE_Y, 0]] : null),
+        [anchorScene]
     );
 
     // Where the repositioning being prepared would put the anchor
@@ -263,7 +264,7 @@ const AnchoredCircle = () => {
     // Drag colouring needs both a real drop point and a real alarm radius:
     // against the 30 m default, a boat lying correctly at 40 m on a 60 m scope
     // would be painted as dragging while the server raises nothing.
-    const dragging = anchorPosition !== null && radiusKnown &&
+    const dragging = onServer && radiusKnown &&
         Math.hypot(anchorScene[0], anchorScene[2]) > radius;
 
     return (
@@ -272,7 +273,7 @@ const AnchoredCircle = () => {
             <group position={anchorScene}>
                 <Line
                     points={circlePoints}
-                    color={dragging ? oRed : oYellow}
+                    color={dragging ? oRed : onServer ? oYellow : oGray}
                     lineWidth={2}
                     transparent
                     opacity={0.7}

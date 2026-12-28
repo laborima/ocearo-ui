@@ -114,8 +114,12 @@ export const rightOfWay = (own, target, twd, visibility = null) => {
             : { ownRole: 'stand-on', rule: '18', reason: `standOnFrom_${target.category}`, targetTurn: passAstern };
     }
 
-    // Rule 12: two sailing vessels
-    if (own.category === 'sail' && Number.isFinite(twd)) {
+    // Rule 12: two sailing vessels. The wind decides; rules 14 and 15 are for
+    // power-driven vessels, so without it nobody can be told to stand on
+    if (own.category === 'sail' && !Number.isFinite(twd)) {
+        return { ...caution, rule: '12', reason: 'sailWindUnknown' };
+    }
+    if (own.category === 'sail') {
         // Wind on the port side (TWA < 0) = port tack
         const ownTack = wrapPi(twd - own.course) >= 0 ? 'starboard' : 'port';
         const targetTack = wrapPi(twd - target.course) >= 0 ? 'starboard' : 'port';

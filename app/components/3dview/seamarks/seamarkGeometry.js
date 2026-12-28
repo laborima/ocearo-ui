@@ -54,7 +54,8 @@ export const markStyle = (mark) => {
         if (!topColours.length) topColours = ['black'];
         shape = shape || 'pillar';
     } else if (kind === 'lateral') {
-        const port = !category.includes('starboard') || category.startsWith('preferred_channel_port');
+        // Preferred channel to port: the mark itself is a starboard one
+        const port = category !== 'starboard' && !category.startsWith('preferred_channel_port');
         if (!colours.length) colours = lateralColour(category, system);
         if (!topmark) topmark = port ? 'cylinder' : 'cone, point up';
         if (!topColours.length) topColours = [colours[0]];

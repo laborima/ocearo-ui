@@ -17,7 +17,7 @@ import signalKService from '../services/SignalKService';
 
 
 // A sign on what flows: − drawn from the battery, + charging it
-const signed = (value, digits) => `${value < 0 ? '−' : value > 0 ? '+' : ''}${Math.abs(value).toFixed(digits)}`;
+const signed = (value, digits) => value === null ? '--' : `${value < 0 ? '−' : value > 0 ? '+' : ''}${Math.abs(value).toFixed(digits)}`;
 const HISTORY_SAMPLES = 60;
 const emptyBatteryHistory = () => Array.from({ length: HISTORY_SAMPLES }, () => ({
   voltage: null, current: null, stateOfCharge: null, power: null, temperature: null, time: '',
@@ -63,7 +63,7 @@ const BatteryMonitor = () => {
   // Process current battery data
   const currentBatteryData = useMemo(() => {
     const voltage = batteryValues[`electrical.batteries.${selectedBattery}.voltage`] ?? null;
-    const current = batteryValues[`electrical.batteries.${selectedBattery}.current`] ?? 0;
+    const current = batteryValues[`electrical.batteries.${selectedBattery}.current`] ?? null;
     const stateOfCharge = batteryValues[`electrical.batteries.${selectedBattery}.capacity.stateOfCharge`];
     const temperatureKelvin = batteryValues[`electrical.batteries.${selectedBattery}.temperature`];
     
@@ -71,7 +71,7 @@ const BatteryMonitor = () => {
       voltage: voltage ?? 0,
       current,
       stateOfCharge: (stateOfCharge !== null && stateOfCharge !== undefined) ? (stateOfCharge * 100) : (voltage !== null ? estimateStateOfCharge(voltage) : 0),
-      power: (voltage ?? 0) * current,
+      power: voltage !== null && current !== null ? voltage * current : null,
       temperature: temperatureKelvin !== null ? convertTemperature(temperatureKelvin) : null,
       chemistry: batteryValues[`electrical.batteries.${selectedBattery}.chemistry`],
       name: batteryValues[`electrical.batteries.${selectedBattery}.name`],
@@ -396,7 +396,7 @@ const BatteryMonitor = () => {
                   {[
                     { key: 'voltage', label: t('battery.voltageNode'), value: currentBatteryData.voltage.toFixed(1), unit: 'V', color: 'var(--color-oBlue)' },
                     { key: 'current', label: t('battery.amperageLoad'), value: signed(currentBatteryData.current, 1), unit: 'A', color: 'var(--color-oYellow)' },
-                    { key: 'power', label: t('battery.gridOutput'), value: signed(currentBatteryData.voltage * currentBatteryData.current, 0), unit: 'W', color: 'var(--color-oGreen)' },
+                    { key: 'power', label: t('battery.gridOutput'), value: signed(currentBatteryData.power, 0), unit: 'W', color: 'var(--color-oGreen)' },
                   ].map((stat) => (
                     <div key={stat.key} className="tesla-card">
                       <div className="text-caption font-semibold uppercase tracking-widest text-hud-secondary">{stat.label}</div>
@@ -446,7 +446,7 @@ const BatteryMonitor = () => {
               <div className="flex-1 tesla-card min-h-[220px] ">
                 <LineChart 
                   data={batteryHistory}
-                  dataKey={activeView}
+                  dataKey={activeView === 'soc' ? 'stateOfCharge' : activeView}
                   color={activeView === 'voltage' ? 'var(--color-oBlue)' : activeView === 'current' ? 'var(--color-oYellow)' : 'var(--color-oGreen)'}
                   unit={activeView === 'voltage' ? 'V' : activeView === 'current' ? 'A' : '%'}
                   scale={batteryScales[activeView]}

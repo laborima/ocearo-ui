@@ -7,6 +7,8 @@ import signalKService from '../services/SignalKService';
 import { useSignalKPath } from '../hooks/useSignalK';
 import { convertDistanceUnit, getDistanceUnitLabel } from '../utils/UnitConversions';
 import { vesselNow } from '../utils/VesselClock';
+import { vesselTimeOf } from '../utils/ServerClock';
+import { useOcearoContext } from '../context/OcearoContext';
 import { useActiveMobs, useMobSupport, distanceAndBearing } from './useMob';
 import { useMobDriftRecorder } from './driftStore';
 
@@ -32,6 +34,7 @@ export const actionClass = 'px-3 py-2 rounded-lg font-bold uppercase tracking-wi
 
 const MobEntry = ({ mob, now, ownPosition, heading, canNavigate }) => {
   const { t } = useTranslation();
+  const { updateSignalKData } = useOcearoContext();
   const [pending, setPending] = useState(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [error, setError] = useState(null);
@@ -40,7 +43,7 @@ const MobEntry = ({ mob, now, ownPosition, heading, canNavigate }) => {
   useEffect(() => () => clearTimeout(confirmTimerRef.current), []);
 
   const status = mob.status || {};
-  const createdAt = mob.createdAt ? Date.parse(mob.createdAt) : NaN;
+  const createdAt = vesselTimeOf(mob.createdAt);
   const range = distanceAndBearing(ownPosition, mob.position);
 
   const run = async (name, action) => {
@@ -63,7 +66,15 @@ const MobEntry = ({ mob, now, ownPosition, heading, canNavigate }) => {
     }
     clearTimeout(confirmTimerRef.current);
     setConfirmClear(false);
-    run('clear', () => signalKService.clearNotification(mob.id));
+    run('clear', async () => {
+      try {
+        await signalKService.clearNotification(mob.id);
+      } catch (err) {
+        // The server restarted and has forgotten this alarm: only shown here
+        if (!/not found/i.test(err.message)) throw err;
+        updateSignalKData({ [mob.path]: null });
+      }
+    });
   };
 
   return (

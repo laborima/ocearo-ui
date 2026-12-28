@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} muss Ihnen ausweichen",
     "standOnFrom_restricted": "{{name}} muss Ihnen ausweichen",
     "youGiveWay": "Sie müssen ausweichen",
+    "sailWindUnknown": "{{name}}: unter Segeln, Windrichtung unbekannt. Ausweichen",
     "unknownVessel": "{{name}}: Typ unbekannt, evtl. Kurshalter. Ausweichen",
     "restrictedVisibility": "Verminderte Sicht: niemand hat Vorrang, {{name}} ausweichen"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Anker versetzen",
     "undo": "Versetzen rückgängig",
-    "noBearing": "Kurs unbekannt: Peilung eingeben"
+    "noBearing": "Kurs unbekannt: Peilung eingeben",
+    "notArmed": "Kein Ankeralarm: Der Server kennt die Ankerposition nicht"
   },
   "phone": {
     "apparent": "Schein",

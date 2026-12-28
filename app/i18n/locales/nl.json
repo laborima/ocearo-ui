@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} moet voor u uitwijken",
     "standOnFrom_restricted": "{{name}} moet voor u uitwijken",
     "youGiveWay": "U moet uitwijken",
+    "sailWindUnknown": "{{name}}: onder zeil, windrichting onbekend. Wijk uit",
     "unknownVessel": "{{name}}: type onbekend, heeft mogelijk voorrang. Wijk uit",
     "restrictedVisibility": "Beperkt zicht: niemand heeft voorrang, wijk uit voor {{name}}"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Anker verplaatsen",
     "undo": "Verplaatsing ongedaan maken",
-    "noBearing": "Koers onbekend: geef een peiling"
+    "noBearing": "Koers onbekend: geef een peiling",
+    "notArmed": "Geen ankeralarm: de server heeft geen ankerpositie"
   },
   "phone": {
     "apparent": "Schijn",

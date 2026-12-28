@@ -22,11 +22,37 @@ import { createStaleTracker, staleTimeoutMs, STALE_CHECK_INTERVAL_MS } from './S
 import { THEMES, applyThemeTokens, normalizeThemeMode, themeForSunElevation } from '../theme/themes';
 import { sunPosition } from '../utils/SunUtils';
 import { vesselNow } from '../utils/VesselClock';
+import { syncServerClock } from '../utils/ServerClock';
+import { isEngineRunning } from '../utils/engine';
 import { TRUE_WIND_PATHS, trueWindUpdate } from '../utils/TrueWind';
+import { holdAnchorAt, releaseHeldAnchor } from '../3dview/anchored/heldAnchor';
 
 export { trueWindFromApparent } from '../utils/TrueWind';
 
 const OcearoContext = createContext();
+
+// Fake wind of the debug view, in place of the boat's own
+const WIND_OVERRIDE_PATHS = [
+    'environment.wind.speedTrue',
+    'environment.wind.speedApparent',
+    'environment.wind.angleTrueWater',
+    'environment.wind.angleApparent',
+    'environment.wind.directionTrue',
+    'environment.wind.speedOverGround',
+    'environment.wind.angleTrueGround',
+];
+const windOverridden = () => configService.get('debugMode') && configService.get('debugWindOverride');
+const overrideWind = () => {
+    const speed = (configService.get('debugWindSpeed') ?? 10) * (1852 / 3600);
+    const angle = MathUtils.degToRad(configService.get('debugWindDirection') ?? 0);
+    return {
+        'environment.wind.speedTrue': speed,
+        'environment.wind.speedApparent': speed,
+        'environment.wind.angleTrueWater': angle,
+        'environment.wind.angleApparent': angle,
+        'environment.wind.directionTrue': angle,
+    };
+};
 
 
 export const oBlue = '#09bfff';
@@ -328,10 +354,17 @@ export const OcearoContextProvider = ({ children }) => {
     const coreModeRef = useRef(null);
     const localModeChangeRef = useRef(0);
 
+    // Mode of the boat once she leaves the anchor, the berth or a race
+    const underWayMode = () => (isEngineRunning(signalkDataRef.current) ? 'motoring' : 'sailing');
+
     // Method to toggle any state (e.g., autopilot, anchorWatch)
     const toggleState = useCallback(async (key, value = undefined) => {
         const newValue = value !== undefined ? value : !states[key];
         localModeChangeRef.current = Date.now();
+        if (key === 'anchorWatch') {
+            if (newValue) holdAnchorAt(signalkDataRef.current['navigation.position']);
+            else releaseHeldAnchor();
+        }
 
         setStates((prevState) => ({
             ...prevState,
@@ -348,9 +381,7 @@ export const OcearoContextProvider = ({ children }) => {
                     }
                 } else {
                     // Determine navigation mode based on engine state
-                    const data = signalkDataRef.current;
-                    const engineState = data['propulsion.main.state'] || data['propulsion.main.revolutions'];
-                    const navigationMode = (engineState === 'running' || (typeof engineState === 'number' && engineState > 0)) ? 'motoring' : 'sailing';
+                    const navigationMode = underWayMode();
                     
                     if (isOcearoCoreEnabled()) {
                         await updateOcearoCoreMode(navigationMode);
@@ -375,9 +406,7 @@ export const OcearoContextProvider = ({ children }) => {
                     }
                 } else if (isOcearoCoreEnabled()) {
                     // Leaving the berth: back to sailing or motoring
-                    const data = signalkDataRef.current;
-                    const engineState = data['propulsion.main.state'] || data['propulsion.main.revolutions'];
-                    await updateOcearoCoreMode((engineState === 'running' || (typeof engineState === 'number' && engineState > 0)) ? 'motoring' : 'sailing');
+                    await updateOcearoCoreMode(underWayMode());
                 }
             } catch (error) {
                 if (error.name === 'NetworkError') {
@@ -399,7 +428,7 @@ export const OcearoContextProvider = ({ children }) => {
                 } else {
                     // When deactivating racing mode, return to navigation mode
                     if (isOcearoCoreEnabled()) {
-                        await updateOcearoCoreMode('sailing');
+                        await updateOcearoCoreMode(underWayMode());
                     }
                 }
             } catch (error) {
@@ -427,6 +456,8 @@ export const OcearoContextProvider = ({ children }) => {
         
         // If we're turning it ON, we turn OFF all others
         if (newValue) {
+            if (key === 'anchorWatch') holdAnchorAt(signalkDataRef.current['navigation.position']);
+            else releaseHeldAnchor();
             setStates((prevState) => {
                 const newState = { ...prevState };
                 exclusiveKeys.forEach(k => {
@@ -441,9 +472,7 @@ export const OcearoContextProvider = ({ children }) => {
                     if (key === 'anchorWatch') await updateOcearoCoreMode('anchored');
                     else if (key === 'parkingMode') await updateOcearoCoreMode('moored');
                     else if (key === 'autopilot') {
-                         const data = signalkDataRef.current;
-                         const engineState = data['propulsion.main.state'] || data['propulsion.main.revolutions'];
-                         const navigationMode = (engineState === 'running' || (typeof engineState === 'number' && engineState > 0)) ? 'motoring' : 'sailing';
+                         const navigationMode = underWayMode();
                          await updateOcearoCoreMode(navigationMode);
                     }
                 }
@@ -464,9 +493,7 @@ export const OcearoContextProvider = ({ children }) => {
             // Moored at startup with the navigation view on: pressing it means
             // "we are under way", without waiting for the boat to move
             try {
-                const data = signalkDataRef.current;
-                const engineState = data['propulsion.main.state'] || data['propulsion.main.revolutions'];
-                await updateOcearoCoreMode((engineState === 'running' || (typeof engineState === 'number' && engineState > 0)) ? 'motoring' : 'sailing');
+                await updateOcearoCoreMode(underWayMode());
                 setStates((prevState) => ({ ...prevState, moored: false }));
             } catch (error) {
                 console.warn('Failed to leave moored mode:', handleOcearoCoreError(error));
@@ -490,6 +517,7 @@ export const OcearoContextProvider = ({ children }) => {
             // A toggle made here is on its way to ocearo-core: let it land
             if (Date.now() - localModeChangeRef.current < 5000) return;
             coreModeRef.current = key;
+            if (mode !== 'anchored') releaseHeldAnchor();
             // Moored by the crew (P button) shows the docking assistant; moored
             // at startup keeps the 3D view
             const docking = mode === 'moored' && source === 'user';
@@ -573,7 +601,7 @@ export const OcearoContextProvider = ({ children }) => {
 
                 // Only push sample wind data if wind override is not active
                 // and the server has no wind of its own
-                if (!configService.get('debugWindOverride') && !liveWind()) {
+                if (!windOverridden() && !liveWind()) {
                     Object.assign(initialData, SAMPLE_DATA.wind);
                 }
 
@@ -594,7 +622,7 @@ export const OcearoContextProvider = ({ children }) => {
 
                     // Skip wind angle updates when wind override is active, or
                     // when the server sends its own wind
-                    if (!configService.get('debugWindOverride') && !liveWind()) {
+                    if (!windOverridden() && !liveWind()) {
                         currentWindAngle = (currentWindAngle + 5) % 360;
                         updates['environment.wind.angleTrueWater'] = MathUtils.degToRad(currentWindAngle);
                         updates['environment.wind.angleApparent'] = MathUtils.degToRad(currentWindAngle);
@@ -622,20 +650,6 @@ export const OcearoContextProvider = ({ children }) => {
 
             clientRef.current = client; // Store client in ref
 
-            // Connect to the client
-            await client.connect();
-
-            // Wind paths that should be blocked when wind override is active
-            const WIND_OVERRIDE_PATHS = [
-                'environment.wind.speedTrue',
-                'environment.wind.speedApparent',
-                'environment.wind.angleTrueWater',
-                'environment.wind.angleApparent',
-                'environment.wind.directionTrue',
-                'environment.wind.speedOverGround',
-                'environment.wind.angleTrueGround',
-            ];
-
             // Listen for delta updates from SignalK server
             client.on('delta', (delta) => {
                         if (!isMounted) return;
@@ -644,7 +658,7 @@ export const OcearoContextProvider = ({ children }) => {
                     if (update.values) {
                         update.values.forEach((value) => {
                     // Skip wind paths when wind override is active
-                    if (configService.get('debugWindOverride') && WIND_OVERRIDE_PATHS.includes(value.path)) {
+                    if (windOverridden() && WIND_OVERRIDE_PATHS.includes(value.path)) {
                         staleTracker.forget(value.path);
                         return;
                     }
@@ -663,10 +677,21 @@ export const OcearoContextProvider = ({ children }) => {
 
             // A new connection brings a new clock skew estimate; a lost one
             // leaves nothing live on screen (the server replays its model on reconnect)
-            client.on('connect', () => staleTracker.reset());
-            const syncServerClock = (info) => staleTracker.syncClock(info?.timestamp, Date.now());
-            client.on('connectionInfo', syncServerClock);
-            if (client.connection?.connectionInfo) syncServerClock(client.connection.connectionInfo);
+            client.on('connect', () => {
+                if (!isMounted) return;
+                staleTracker.reset();
+                // A server that restarted has forgotten its alarms and will never
+                // say they are over; it sends again the ones still active. A person
+                // overboard stays, with the position, until the crew cancels it.
+                if (!isReplaying()) {
+                    clearPaths(Object.keys(signalkDataRef.current)
+                        .filter((path) => path.startsWith('notifications.') && !path.startsWith('notifications.mob')));
+                }
+            });
+            client.on('connectionInfo', (info) => {
+                staleTracker.syncClock(info?.timestamp, Date.now());
+                syncServerClock(info?.timestamp);
+            });
             client.on('disconnect', () => {
                 if (!isMounted) return;
                 staleTracker.reset();
@@ -685,6 +710,11 @@ export const OcearoContextProvider = ({ children }) => {
                 }, STALE_CHECK_INTERVAL_MS);
             }
 
+
+            // Once everything listens: after a first attempt refused, the client
+            // connects again by itself
+            await client.connect();
+            if (!isMounted) return;
 
                 // Set up interval for sample data if debugMode is enabled
                 if (debugMode) {
@@ -732,6 +762,18 @@ export const OcearoContextProvider = ({ children }) => {
             };
         }, []); // Empty dependency array means this runs once on mount
 
+
+        // Wind override of the debug view, whatever the view on screen
+        useEffect(() => {
+            let written = false;
+            const timer = setInterval(() => {
+                const active = windOverridden();
+                if (active) updateSignalKData(overrideWind());
+                else if (written) updateSignalKData(Object.fromEntries(WIND_OVERRIDE_PATHS.map((path) => [path, null])));
+                written = active;
+            }, 1000);
+            return () => clearInterval(timer);
+        }, [updateSignalKData]);
 
         // Automatic theme: follow the sun at the boat's position (GPS time, so a
         // Pi that booted with a stale clock still switches at the right moment)
@@ -785,5 +827,3 @@ export const OcearoContextProvider = ({ children }) => {
 
 // Hook to access the Ocearo context throughout the application
 export const useOcearoContext = () => useContext(OcearoContext);
-
-export { tideHeightBetweenTurns } from './TideContext';

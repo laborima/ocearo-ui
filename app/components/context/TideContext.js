@@ -12,8 +12,7 @@ import signalKService from '../services/SignalKService';
 import { useOcearoContext } from './OcearoContext';
 import { useSignalKPath, useSignalKPaths } from '../hooks/useSignalK';
 import { useVesselClock, vesselNow } from '../utils/VesselClock';
-import { tideShare } from '../utils/Tide';
-import { localTidesApply } from '../utils/LocalTides';
+import { localTidesApply, tableMonths, tideFromTables } from '../utils/LocalTides';
 
 const TideContext = createContext();
 
@@ -39,156 +38,38 @@ const TIDE_PATHS = [
     'environment.tide.coeffNow'
 ];
 
-/**
- * Tide height now, on a cosine between the high and the low water around now.
- *
- * @param {number} highTideHeight - Water height at high tide in meters
- * @param {number} lowTideHeight - Water height at low tide in meters
- * @param {string} currentTime - Current time in 24-hour format (HH:MM)
- * @param {string} highTideTime - Time of high tide in 24-hour format (HH:MM)
- * @param {string} lowTideTime - Time of low tide in 24-hour format (HH:MM)
- * @returns {number} Estimated tide height at the current time in meters
- */
-export const tideHeightBetweenTurns = (highTideHeight, lowTideHeight, currentTime, highTideTime, lowTideTime) => {
-    if (!currentTime || !highTideTime || !lowTideTime ||
-        !/^\d{1,2}:\d{2}$/.test(currentTime) ||
-        !/^\d{1,2}:\d{2}$/.test(highTideTime) ||
-        !/^\d{1,2}:\d{2}$/.test(lowTideTime)) {
-        console.error('Invalid time format provided to tideHeightBetweenTurns');
-        return (highTideHeight + lowTideHeight) / 2;
+/** Tables already read, by month: they never change */
+const tables = new Map();
+
+/** Tables of a month next to the app (tides/larochelle/MM_YYYY.json), {} without */
+const loadMonth = async (month) => {
+    if (!tables.has(month)) {
+        // Relative: Signal K serves the app under /ocearo-ui/, not at the root
+        const response = await fetch(`./tides/larochelle/${month}.json`);
+        if (!response.ok) return {};
+        tables.set(month, await response.json());
     }
-
-    const convertTimeToMinutes = (timeString) => {
-        const [hours, minutes] = timeString.split(':').map(Number);
-        return hours * 60 + minutes;
-    };
-
-    const highTideMinutes = convertTimeToMinutes(highTideTime);
-    const lowTideMinutes = convertTimeToMinutes(lowTideTime);
-    const currentMinutes = convertTimeToMinutes(currentTime);
-
-    let isRising = false;
-    let startHeight, endHeight, startMinutes, endMinutes;
-
-    if (lowTideMinutes <= currentMinutes && currentMinutes <= highTideMinutes) {
-        isRising = true;
-        startHeight = lowTideHeight;
-        endHeight = highTideHeight;
-        startMinutes = lowTideMinutes;
-        endMinutes = highTideMinutes;
-    } else {
-        startHeight = highTideHeight;
-        endHeight = lowTideHeight;
-        startMinutes = highTideMinutes;
-        endMinutes = lowTideMinutes + (lowTideMinutes < highTideMinutes ? 1440 : 0);
-    }
-
-    const tideCycleDuration = Math.abs(endMinutes - startMinutes);
-    const tideChange = Math.abs(endHeight - startHeight);
-
-    let elapsedTime = currentMinutes - startMinutes;
-    if (elapsedTime < 0) elapsedTime += 1440;
-
-    // The same curve as the tide panel
-    const heightChange = tideChange * tideShare(elapsedTime / tideCycleDuration);
-
-    return isRising ? startHeight + heightChange : startHeight - heightChange;
+    return tables.get(month);
 };
 
 /**
- * Fetch tide data from local JSON files (fallback when SignalK plugin is unavailable).
- * Files are expected at tides/larochelle/MM_YYYY.json next to the app, and
- * only used near La Rochelle (localTidesApply).
+ * Tide from the local tables (fallback when the SignalK plugin is unavailable),
+ * only used near La Rochelle (localTidesApply). Nothing is shown rather than an
+ * old height when they do not say.
  *
  * @param {Function} updateSignalKData - Callback to inject tide values into the SignalK data store
  */
 const fetchLocalTideData = async (updateSignalKData) => {
+    // Vessel time, not system time: the tables are named after the month
+    const now = vesselNow();
+    let tide = null;
     try {
-        // Vessel time, not system time: the tide file is named after the
-        // month and then indexed by today's date, so a clock that is a few
-        // days off returns no tide at all rather than a wrong one.
-        const date = vesselNow();
-        const year = date.getFullYear();
-        const month = (date.getMonth() + 1).toString().padStart(2, '0');
-        // Relative: Signal K serves the app under /ocearo-ui/, not at the root
-        const filePath = `./tides/larochelle/${month}_${year}.json`;
-
-        const response = await fetch(filePath);
-        if (!response.ok) {
-            console.warn('TideContext: No local tide data found');
-            return;
-        }
-
-        const tideData = await response.json();
-        const today = date.toISOString().split('T')[0];
-        if (!tideData[today]) return;
-
-        const now = vesselNow();
-        const currentTimeInMinutes = now.getHours() * 60 + now.getMinutes();
-
-        let lastTide = null;
-        let nextTide = null;
-
-        const sortedTides = tideData[today].map(([type, time, height, coef]) => {
-            const [hours, minutes] = time.split(':').map(Number);
-            return {
-                type,
-                height: parseFloat(height),
-                time,
-                timeInMinutes: hours * 60 + minutes,
-                coef
-            };
-        }).sort((a, b) => a.timeInMinutes - b.timeInMinutes);
-
-        for (const tide of sortedTides) {
-            if (tide.timeInMinutes <= currentTimeInMinutes) {
-                lastTide = tide;
-            } else {
-                nextTide = tide;
-                break;
-            }
-        }
-
-        if (!lastTide || !nextTide) {
-            console.warn('TideContext: Cannot determine tide trend from local data');
-            return;
-        }
-
-        const isRising = lastTide.type === 'tide.low' && nextTide.type === 'tide.high';
-
-        let closestHighTide, closestLowTide;
-        if (isRising) {
-            closestHighTide = nextTide.type === 'tide.high' ? nextTide : null;
-            closestLowTide = lastTide.type === 'tide.low' ? lastTide : null;
-        } else {
-            closestHighTide = lastTide.type === 'tide.high' ? lastTide : null;
-            closestLowTide = nextTide.type === 'tide.low' ? nextTide : null;
-        }
-
-        if (closestHighTide && closestLowTide) {
-            const nowTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-            const currentTideHeight = tideHeightBetweenTurns(
-                closestHighTide.height,
-                closestLowTide.height,
-                nowTime,
-                closestHighTide.time,
-                closestLowTide.time
-            );
-
-            updateSignalKData({
-                'environment.tide.heightNow': currentTideHeight,
-                'environment.tide.heightHigh': closestHighTide.height,
-                'environment.tide.heightLow': closestLowTide.height,
-                'environment.tide.timeLow': closestLowTide.time,
-                'environment.tide.timeHigh': closestHighTide.time,
-                'environment.tide.coeffNow': closestHighTide.coef
-            });
-        } else {
-            console.warn('TideContext: Tide data for today is incomplete');
-        }
+        const months = await Promise.all(tableMonths(now).map((month) => loadMonth(month).catch(() => ({}))));
+        tide = tideFromTables(Object.assign({}, ...months), now);
     } catch (error) {
-        console.warn('TideContext: Failed to fetch local tide data:', error.message);
+        console.warn('TideContext: Failed to read the local tide tables:', error.message);
     }
+    updateSignalKData(Object.fromEntries(TIDE_PATHS.map((path) => [path, tide?.[path.split('.').pop()] ?? null])));
 };
 
 export const TideContextProvider = ({ children }) => {

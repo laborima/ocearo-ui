@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} on väistettävä sinua",
     "standOnFrom_restricted": "{{name}} on väistettävä sinua",
     "youGiveWay": "Sinun on väistettävä",
+    "sailWindUnknown": "{{name}}: purjeilla, tuulen suunta tuntematon. Väistä",
     "unknownVessel": "{{name}}: tyyppi tuntematon, voi olla etuoikeutettu. Väistä",
     "restrictedVisibility": "Rajoitettu näkyvyys: kenelläkään ei ole etuoikeutta, väistä alusta {{name}}"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Siirrä ankkuri",
     "undo": "Peru siirto",
-    "noBearing": "Keulasuunta tuntematon: anna suuntima"
+    "noBearing": "Keulasuunta tuntematon: anna suuntima",
+    "notArmed": "Ei ankkurihälytystä: palvelimella ei ole ankkurin sijaintia"
   },
   "phone": {
     "apparent": "Näenn.",

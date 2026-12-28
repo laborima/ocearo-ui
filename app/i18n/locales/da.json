@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} skal vige for dig",
     "standOnFrom_restricted": "{{name}} skal vige for dig",
     "youGiveWay": "Du har vigepligt",
+    "sailWindUnknown": "{{name}}: for sejl, vindretning ukendt. Hold af vejen",
     "unknownVessel": "{{name}}: ukendt type, kan have forret. Hold af vejen",
     "restrictedVisibility": "Nedsat sigtbarhed: ingen har forret, hold af vejen for {{name}}"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Flyt ankeret",
     "undo": "Fortryd flytning",
-    "noBearing": "Ukendt kurs: angiv pejling"
+    "noBearing": "Ukendt kurs: angiv pejling",
+    "notArmed": "Ingen ankeralarm: serveren har ingen ankerposition"
   },
   "phone": {
     "apparent": "Tils.",

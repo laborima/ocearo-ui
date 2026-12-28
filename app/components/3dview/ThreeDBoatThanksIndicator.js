@@ -47,17 +47,19 @@ const TANK_TYPES = {
     }
 };
 
+/** Whole percentage within 0-100, null when unknown */
+const toPercentage = (level) => (Number.isFinite(level) ? Math.round(Math.max(0, Math.min(100, level))) : null);
 
 /**
  * Tank indicator component styled as a battery
- * @param {number} level - The tank level percentage (0-100)
+ * @param {number|null} level - The tank level percentage (0-100), null without a sensor
  * @param {string} type - The tank type key from TANK_TYPES
  */
 const TankIndicator = ({ level, type }) => {
     const { t } = useTranslation();
-    const percentage = Math.max(0, Math.min(100, level));
+    const percentage = toPercentage(level);
     const { labelKey, icon, color } = TANK_TYPES[type];
-    const isDanger = percentage <= TANK_CONFIG.DANGER_THRESHOLD;
+    const isDanger = percentage !== null && percentage <= TANK_CONFIG.DANGER_THRESHOLD;
     const textColor = color.replace('bg-', 'text-');
     
     return (
@@ -66,11 +68,11 @@ const TankIndicator = ({ level, type }) => {
             <div className="relative w-14 h-[8px] rounded-full bg-hud-elevated/60 overflow-hidden">
                 <div
                     className={`absolute left-0 top-0 h-full rounded-full ${isDanger ? 'bg-oRed' : color} transition-all duration-1000 ease-out`}
-                    style={{ width: `${percentage}%` }}
+                    style={{ width: `${percentage ?? 0}%` }}
                 />
             </div>
             <span className={`text-caption font-semibold tabular-nums min-w-[28px] text-right ${isDanger ? 'text-oRed animate-soft-pulse' : 'text-hud-main'}`}>
-                {percentage}%
+                {percentage ?? '--'}%
             </span>
         </div>
     );
@@ -78,18 +80,18 @@ const TankIndicator = ({ level, type }) => {
 
 const BatteryIndicator = ({ batteryLevel, batteryNumber, voltage }) => {
     const { t } = useTranslation();
-    const percentage = Math.max(0, Math.min(100, batteryLevel));
+    const percentage = toPercentage(batteryLevel);
     const isCharging = isBatteryCharging(voltage);
-    const isDanger = percentage <= BATTERY_CONFIG.DANGER_THRESHOLD;
+    const isDanger = percentage !== null && percentage <= BATTERY_CONFIG.DANGER_THRESHOLD;
     const barColor = isDanger ? 'bg-oRed' : isCharging ? 'bg-oGreen' : 'bg-oBlue';
 
     return (
-        <div className="flex items-center space-x-2" title={`${percentage}% — ${voltage?.toFixed(1)}V${isCharging ? ' ' + t('common.charging') : ''}`}>
+        <div className="flex items-center space-x-2" title={`${percentage ?? '--'}% — ${voltage?.toFixed(1) ?? '--'}V${isCharging ? ' ' + t('common.charging') : ''}`}>
             <FontAwesomeIcon icon={faBolt} className={`text-xs ${isCharging ? 'text-oYellow animate-pulse' : 'text-oGreen opacity-60'}`} />
             <div className="relative w-14 h-[8px] rounded-full bg-hud-elevated/60 overflow-hidden">
                 <div
                     className={`absolute left-0 top-0 h-full rounded-full ${barColor} transition-all duration-1000 ease-out ${isCharging ? 'shadow-[0_0_6px_var(--color-oGreen)]' : ''}`}
-                    style={{ width: `${percentage}%` }}
+                    style={{ width: `${percentage ?? 0}%` }}
                 />
             </div>
         </div>
@@ -119,8 +121,8 @@ const ThreeDBoatTankIndicator = () => {
         const battery1SoC = skValues['electrical.batteries.1.capacity.stateOfCharge'];
         const battery1Voltage = skValues['electrical.batteries.1.voltage'];
         const battery1EstimatedSoC = battery1SoC == null
-            ? estimateStateOfCharge(battery1Voltage)
-            : battery1SoC;
+            ? (battery1Voltage == null ? null : estimateStateOfCharge(battery1Voltage))
+            : battery1SoC * 100;
 
         return [
             {
@@ -128,7 +130,7 @@ const ThreeDBoatTankIndicator = () => {
                 number: 1,
                 voltage: battery1Voltage
             }
-        ].filter(battery => battery.level != null && !Number.isNaN(battery.level));
+        ];
     }, [skValues]);
 
     // Fetch tank data from subscribed values
@@ -138,9 +140,9 @@ const ThreeDBoatTankIndicator = () => {
         const blackWaterLevel = skValues['tanks.blackWater.0.currentLevel'];
         
         return {
-            FRESH_WATER: freshWaterLevel != null ? freshWaterLevel * 100 : 0,
-            FUEL: fuelLevel != null ? fuelLevel * 100 : 0,
-            BLACK_WATER: blackWaterLevel != null ? blackWaterLevel * 100 : 0
+            FRESH_WATER: freshWaterLevel != null ? freshWaterLevel * 100 : null,
+            FUEL: fuelLevel != null ? fuelLevel * 100 : null,
+            BLACK_WATER: blackWaterLevel != null ? blackWaterLevel * 100 : null
         };
     }, [skValues]);
 

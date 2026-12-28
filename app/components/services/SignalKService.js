@@ -144,7 +144,7 @@ class SignalKService {
         const baseUrl = this.getBaseUrl();
         const url = `${baseUrl}${path}`;
         const headers = { 'Content-Type': 'application/json' };
-        const credentialsOption = configService.get('useAuthentication') ? 'include' : 'omit';
+        const credentialsOption = configService.get('useAuthentication') ? 'include' : 'same-origin';
 
         // A request on flaky boat Wi-Fi must not hang a control forever
         const { timeoutMs = API_TIMEOUT_MS, ...fetchOptions } = options;
@@ -318,13 +318,14 @@ class SignalKService {
             // Try to access the weather API endpoint
             const response = await sessionFetch(`${this.getBaseUrl()}/signalk/v2/api/weather`);
 
-            this.weatherApiAvailable = response.ok;
-            return this.weatherApiAvailable;
+            // Refused for lack of a session: asked again next time
+            this.weatherApiAvailable = response.status === 401 || response.status === 403 ? null : response.ok;
+            return response.ok;
         } catch (error) {
             if (error.name !== 'TypeError' || (error.message !== 'Failed to fetch' && !error.message.includes('NetworkError'))) {
                 console.warn('SignalKService: Weather API check failed:', error.message);
             }
-            this.weatherApiAvailable = false;
+            this.weatherApiAvailable = null;
             return false;
         }
     }
@@ -341,10 +342,10 @@ class SignalKService {
      * Get hourly weather forecast for a specific position
      * @param {number} latitude - Latitude
      * @param {number} longitude - Longitude
-     * @param {number} count - Number of forecast periods (default 48 for 2 days)
+     * @param {number} count - Number of forecast periods (default 96: today and the 3 days after)
      * @returns {Promise<Object>} Weather forecast data
      */
-    async getWeatherForecast(latitude, longitude, count = 48) {
+    async getWeatherForecast(latitude, longitude, count = 96) {
         if (this.weatherApiAvailable === false) {
             throw new Error('Weather API is not available');
         }
@@ -1008,7 +1009,10 @@ class SignalKService {
     async getAutopilotDevices() {
         try {
             const data = await this.apiCall('/signalk/v2/api/vessels/self/autopilots');
-            return Object.keys(data || {});
+            // The default pilot first
+            return Object.entries(data || {})
+                .sort(([, a], [, b]) => Number(!!b?.isDefault) - Number(!!a?.isDefault))
+                .map(([id]) => id);
         } catch (error) {
             if (error.status === 404 || error.status === 501) return [];
             throw error;

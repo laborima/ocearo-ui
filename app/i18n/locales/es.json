@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} debe apartarse de usted",
     "standOnFrom_restricted": "{{name}} debe apartarse de usted",
     "youGiveWay": "Debe ceder el paso",
+    "sailWindUnknown": "{{name}}: a vela, dirección del viento desconocida. Manténgase apartado",
     "unknownVessel": "{{name}}: tipo desconocido, puede tener preferencia. Manténgase apartado",
     "restrictedVisibility": "Visibilidad reducida: nadie tiene preferencia, apártese de {{name}}"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Mover el ancla",
     "undo": "Deshacer el cambio",
-    "noBearing": "Rumbo desconocido: indique la demora"
+    "noBearing": "Rumbo desconocido: indique la demora",
+    "notArmed": "Sin alarma de fondeo: el servidor no tiene la posición del ancla"
   },
   "phone": {
     "apparent": "Apar.",

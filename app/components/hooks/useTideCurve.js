@@ -83,10 +83,13 @@ const useTideCurve = () => {
 
   // Generate tide curve data points
   const chartData = useMemo(() => {
-    const safeHigh = high || 4.2;
-    const safeLow = low || 0.8;
-    const safeHighDate = highDate || (() => { const d = vesselNow(); d.setHours(14, 0, 0, 0); return d; })();
-    const safeLowDate = lowDate || (() => { const d = vesselNow(); d.setHours(8, 0, 0, 0); return d; })();
+    const sampleTime = (hours) => { const d = vesselNow(); d.setHours(hours, 0, 0, 0); return d; };
+    // An invented tide is for the demo only
+    const safeHigh = high ?? (debugMode ? 4.2 : null);
+    const safeLow = low ?? (debugMode ? 0.8 : null);
+    const safeHighDate = highDate || (debugMode ? sampleTime(14) : null);
+    const safeLowDate = lowDate || (debugMode ? sampleTime(8) : null);
+    if (safeHigh === null || safeLow === null || !safeHighDate || !safeLowDate) return [];
 
     const data = [];
     const now = vesselNow();
@@ -105,7 +108,7 @@ const useTideCurve = () => {
       });
     }
     return data;
-  }, [high, low, highDate, lowDate]);
+  }, [high, low, highDate, lowDate, debugMode]);
 
   // Read on the tide now, so it cannot disagree with the curve
   const slope = () => {
@@ -121,8 +124,9 @@ const useTideCurve = () => {
 
 /** Height of the tide now, metres: measured, else read on the curve; null without either */
 export const tideNow = ({ hasData, level, chartData }) => {
-  if (!hasData || chartData.length < 2) return null;
+  if (!hasData) return null;
   if (Number.isFinite(level)) return level;
+  if (chartData.length < 2) return null;
   const start = chartData[0].ms;
   const end = chartData[chartData.length - 1].ms;
   const pos = Math.min(1, Math.max(0, (vesselNow().getTime() - start) / (end - start))) * (chartData.length - 1);

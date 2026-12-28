@@ -852,6 +852,7 @@
     "standOnFrom_fishing": "{{name}} musi ci ustąpić",
     "standOnFrom_restricted": "{{name}} musi ci ustąpić",
     "youGiveWay": "Musisz ustąpić",
+    "sailWindUnknown": "{{name}}: pod żaglami, kierunek wiatru nieznany. Ustąp z drogi",
     "unknownVessel": "{{name}}: typ nieznany, może mieć pierwszeństwo. Ustąp",
     "restrictedVisibility": "Ograniczona widzialność: nikt nie ma pierwszeństwa, ustąp {{name}}"
   },
@@ -1026,7 +1027,8 @@
     "auto": "Auto",
     "apply": "Przesuń kotwicę",
     "undo": "Cofnij przesunięcie",
-    "noBearing": "Kurs nieznany: podaj namiar"
+    "noBearing": "Kurs nieznany: podaj namiar",
+    "notArmed": "Brak alarmu kotwicznego: serwer nie zna pozycji kotwicy"
   },
   "phone": {
     "apparent": "Pozor.",
