@@ -1454,6 +1454,6 @@
   },
   "externalPage": {
     "unreachable": "Page not reachable",
-    "explain": "{{site}} does not answer: this page needs its own server or the internet. It opens by itself once it answers."
+    "explain": "{{site}} does not answer: this page needs the internet. It opens by itself once the network is back."
   }
 }

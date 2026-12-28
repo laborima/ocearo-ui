@@ -1050,6 +1050,6 @@
   },
   "externalPage": {
     "unreachable": "Pagina niet bereikbaar",
-    "explain": "{{site}} antwoordt niet: deze pagina heeft internet of haar server nodig. Ze opent vanzelf zodra er antwoord is."
+    "explain": "{{site}} antwoordt niet: deze pagina heeft internet nodig. Ze opent vanzelf zodra het netwerk terug is."
   }
 }

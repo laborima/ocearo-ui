@@ -1050,6 +1050,6 @@
   },
   "externalPage": {
     "unreachable": "Strona niedostępna",
-    "explain": "{{site}} nie odpowiada: ta strona wymaga internetu lub swojego serwera. Otworzy się sama, gdy odpowie."
+    "explain": "{{site}} nie odpowiada: ta strona wymaga internetu. Otworzy się sama po powrocie sieci."
   }
 }

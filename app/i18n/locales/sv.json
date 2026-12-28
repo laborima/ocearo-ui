@@ -1050,6 +1050,6 @@
   },
   "externalPage": {
     "unreachable": "Sidan kan inte nås",
-    "explain": "{{site}} svarar inte: sidan behöver internet eller sin server. Den öppnas av sig själv när den svarar."
+    "explain": "{{site}} svarar inte: sidan behöver internet. Den öppnas av sig själv när nätverket är tillbaka."
   }
 }

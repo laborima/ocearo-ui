@@ -11,7 +11,7 @@ These plugins are optional: without them, or with an older server, everything wo
 
 ### Changed
 
-- **Without internet**, the weather page and the other outside pages say so and open by themselves once the network is back, instead of the error page of the browser.
+- **Without internet**, the weather page and the other pages from the internet say so and open by themselves once the network is back, instead of the error page of the browser.
 - **Alarm messages** are shown in full.
 
 ### Security
