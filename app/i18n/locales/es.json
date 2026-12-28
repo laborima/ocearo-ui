@@ -1047,5 +1047,9 @@
     "title": "Esta vista se ha detenido",
     "explain": "Las alarmas siguen funcionando. Se vuelve a intentar automáticamente.",
     "reload": "Recargar la pantalla"
+  },
+  "externalPage": {
+    "unreachable": "Página no accesible",
+    "explain": "{{site}} no responde: esta página necesita internet o su servidor. Se abrirá sola en cuanto responda."
   }
 }

@@ -1047,5 +1047,9 @@
     "title": "Tämä näkymä pysähtyi",
     "explain": "Hälytykset toimivat edelleen. Uusi yritys tehdään automaattisesti.",
     "reload": "Lataa näyttö uudelleen"
+  },
+  "externalPage": {
+    "unreachable": "Sivua ei tavoiteta",
+    "explain": "{{site}} ei vastaa: sivu tarvitsee internetin tai palvelimensa. Se avautuu itsestään, kun yhteys toimii."
   }
 }

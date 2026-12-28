@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.2.3] - 2026-12-28
 
 ### Added
 
@@ -11,12 +11,17 @@ These plugins are optional: without them, or with an older server, everything wo
 
 ### Changed
 
+- **Without internet**, the weather page and the other outside pages say so and open by themselves once the network is back, instead of the error page of the browser.
 - **Alarm messages** are shown in full.
+
+### Security
+
+- **Libraries** at their latest versions, with no known vulnerability.
 
 ### Fixed
 
 - **Alarms during the replay of a voyage** are shown and heard; a person overboard, a distress beacon or an emergency ends the replay. The collision watch is paused meanwhile, and the replay bar says so.
-- **The display sounds the alarms that ocearo-core does not say**: voice set not to speak them, voice out of order, or a watch that no longer works. Needs the next ocearo-core; with an older one, as before.
+- **The display sounds the alarms that ocearo-core does not say**: voice set not to speak them, voice out of order, or a watch that no longer works. Needs ocearo-core 1.4.2; with an older one, as before.
 - **A stopped vessel that sends no course** is taken into account for the collision alert and for the course to steer.
 - **A failure of the 3D view or of an app** no longer takes the whole display down: the alarms go on and the view is tried again by itself.
 - **The server or the GPS position lost** is shown, with a sound, after ten seconds. Alongside, the lost server is shown without a sound.
@@ -33,7 +38,7 @@ These plugins are optional: without them, or with an older server, everything wo
 - **Harbour view**: right advice when backing into a berth.
 - **Battery gauge at the top** showed a charged battery as empty; a missing sensor is no longer shown as zero.
 - **Second engine** no longer shows the temperatures of the first one.
-- **Logbook**: an entry edited replaces the original (needs the next ocearo-core), and one written without a GPS position no longer gets that of La Rochelle.
+- **Logbook**: an entry edited replaces the original (needs ocearo-core 1.4.2), and one written without a GPS position no longer gets that of La Rochelle.
 - **Refuelling form** no longer cleared while typing with the engine running.
 - **Heel and trim**, shapes of the preferred-channel marks, low fuel rates, battery charge graph and the wind override of the debug view.
 

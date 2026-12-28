@@ -1047,5 +1047,9 @@
     "title": "Esta vista parou",
     "explain": "Os alarmes continuam a funcionar. Uma nova tentativa é feita automaticamente.",
     "reload": "Recarregar o ecrã"
+  },
+  "externalPage": {
+    "unreachable": "Página inacessível",
+    "explain": "{{site}} não responde: esta página precisa da internet ou do seu servidor. Abre sozinha assim que responder."
   }
 }

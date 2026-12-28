@@ -1047,5 +1047,9 @@
     "title": "Ten widok przestał działać",
     "explain": "Alarmy nadal działają. Kolejna próba nastąpi automatycznie.",
     "reload": "Przeładuj ekran"
+  },
+  "externalPage": {
+    "unreachable": "Strona niedostępna",
+    "explain": "{{site}} nie odpowiada: ta strona wymaga internetu lub swojego serwera. Otworzy się sama, gdy odpowie."
   }
 }

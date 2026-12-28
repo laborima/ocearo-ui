@@ -1047,5 +1047,9 @@
     "title": "Denne visning er stoppet",
     "explain": "Alarmerne virker stadig. Der prøves igen automatisk.",
     "reload": "Genindlæs skærmen"
+  },
+  "externalPage": {
+    "unreachable": "Siden kan ikke nås",
+    "explain": "{{site}} svarer ikke: siden kræver internet eller sin server. Den åbner af sig selv, når der er svar."
   }
 }

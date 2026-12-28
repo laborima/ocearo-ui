@@ -1047,5 +1047,9 @@
     "title": "Den här vyn har stannat",
     "explain": "Larmen fungerar fortfarande. Ett nytt försök görs automatiskt.",
     "reload": "Ladda om skärmen"
+  },
+  "externalPage": {
+    "unreachable": "Sidan kan inte nås",
+    "explain": "{{site}} svarar inte: sidan behöver internet eller sin server. Den öppnas av sig själv när den svarar."
   }
 }

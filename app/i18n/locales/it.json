@@ -1047,5 +1047,9 @@
     "title": "Questa vista si è fermata",
     "explain": "Gli allarmi funzionano ancora. Un nuovo tentativo parte da solo.",
     "reload": "Ricarica lo schermo"
+  },
+  "externalPage": {
+    "unreachable": "Pagina non raggiungibile",
+    "explain": "{{site}} non risponde: questa pagina richiede internet o il suo server. Si aprirà da sola appena risponde."
   }
 }

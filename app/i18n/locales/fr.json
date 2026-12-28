@@ -1451,5 +1451,9 @@
     "title": "Cette vue s'est arrêtée",
     "explain": "Les alarmes fonctionnent toujours. Un nouvel essai se fait tout seul.",
     "reload": "Recharger l'écran"
+  },
+  "externalPage": {
+    "unreachable": "Page inaccessible",
+    "explain": "{{site}} ne répond pas : cette page a besoin d'internet ou de son serveur. Elle s'ouvrira toute seule dès qu'il répondra."
   }
 }
