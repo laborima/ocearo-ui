@@ -1,7 +1,8 @@
 #!/bin/bash
 
-# Set the year for which to download data
-YEAR=2026
+# Year to download: ./download_data.sh [YEAR], the current year by default.
+# The site allows private use only: keep the tables out of any public repository.
+YEAR=${1:-$(date +%Y)}
 
 # Base URL with placeholders for month and year
 BASE_URL="https://www.portlarochelle.com/marees/?d=MONTHYEAR"
@@ -40,6 +41,8 @@ for MONTH in {1..12}; do
 python3 <<EOF
 import os
 import json
+import re
+import sys
 from bs4 import BeautifulSoup
 from datetime import datetime
 
@@ -120,6 +123,13 @@ for row in rows:
                     time_soir_pm = time_soir_pm.split("Hauteur")[0].strip()
                     tides.append(["tide.high", time_soir_pm, height_soir_pm, coef_soir])
 
+
+            # The site has published a time in place of a height: drop such a row
+            # rather than store a height of 12 m
+            for tide in list(tides):
+                if not re.fullmatch(r"\\d{1,2}:\\d{2}", tide[1]) or not re.fullmatch(r"-?\\d(\\.\\d+)?m", tide[2]):
+                    print(f"WARNING {full_date}: dropped {tide}", file=sys.stderr)
+                    tides.remove(tide)
 
             # Add data for the day if tides were found
             if tides:

@@ -1238,6 +1238,15 @@ class SignalKService {
             return null;
         }
     }
+
+    /**
+     * Get the week of tides of the tides plugin, one entry per day.
+     * @returns {Promise<Object|null>} Resource collection, null in the demo
+     */
+    async getTideResource() {
+        if (this.isDemoSignalK()) return null;
+        return this.apiCall('/signalk/v2/api/resources/tides');
+    }
 }
 
 // Singleton instance
