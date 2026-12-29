@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei';
 import useTheme from '../../../theme/useTheme';
 import configService from '../../../settings/ConfigService';
 import { useSignalKPath } from '../../../hooks/useSignalK';
+import RacerBoat from '../racer/RacerBoat';
 import SailPlan, { boomAngleWithTraveller } from '../racer/SailPlan';
 import DeckTrim, { jibCarSheave, mainCarSheave, trimLayout } from '../racer/DeckTrim';
 import { chooseSails } from '../racer/rig';
@@ -172,11 +173,14 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
 const BomeaBoat = (props) => {
     const b = props.boat?.bomea;
     const [url, setUrl] = useState(null);
+    const [missing, setMissing] = useState(false);
     useEffect(() => {
         let alive = true, made = null;
-        if (b?.url) fetchModelFile(b.url, b.version).then((u) => { made = u; if (alive) setUrl(u); });
+        if (b?.url) fetchModelFile(b.url, b.version).then((u) => { made = u; if (alive) { setUrl(u); setMissing(!u); } });
         return () => { alive = false; if (made) URL.revokeObjectURL(made); };
     }, [b?.url, b?.version]);
+    // Neither kept in this browser nor reachable at sea: a boat all the same
+    if (missing) return <RacerBoat {...props} />;
     if (!url) return null;
     return <BomeaHull {...props} url={url} />;
 };

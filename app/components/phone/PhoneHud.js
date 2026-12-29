@@ -9,7 +9,7 @@ import { useSignalKPaths } from '../hooks/useSignalK';
 import useMediaQuery from '../hooks/useMediaQuery';
 import useCourseAdvice from '../hooks/useCourseAdvice';
 import useTideCurve, { tideNow } from '../hooks/useTideCurve';
-import { convertDepthUnit, convertDistanceUnit, getDepthUnitLabel, getDistanceUnitLabel } from '../utils/UnitConversions';
+import { convertDepthUnit, convertDistanceUnit, getDepthUnitLabel, formatTideHeight, getTideUnitLabel, getDistanceUnitLabel } from '../utils/UnitConversions';
 import { canFullscreen, isInstalled, toggleFullscreen, useFullscreen } from '../utils/fullscreen';
 import MobButton from '../mob/MobButton';
 import ThreeDBoatSpeedIndicator from '../3dview/ThreeDBoatSpeedIndicator';
@@ -77,7 +77,7 @@ const TideChip = ({ onClick }) => {
     const curve = useTideCurve();
     const level = tideNow(curve);
     if (level === null) return null;
-    return <Chip label={t('hud.tide')} value={`${level.toFixed(1)} m ${curve.isRising ? '▲' : '▼'}`} onClick={onClick} />;
+    return <Chip label={t('hud.tide')} value={`${formatTideHeight(level)} ${getTideUnitLabel()} ${curve.isRising ? '▲' : '▼'}`} onClick={onClick} />;
 };
 
 /** The advice in one line; a collision to avoid has its own banner (PhoneCollision) */

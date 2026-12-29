@@ -247,6 +247,22 @@ export const getDepthUnitLabel = () => {
 };
 
 /**
+ * Height of the tide in the unit of the depths: feet too for those who read
+ * their depths in fathoms, as in the tide tables.
+ * @param {number} metres
+ * @param {number} [digits] - decimals, 1 by default
+ * @returns {string} e.g. "3.6", "--" without a height
+ */
+export const formatTideHeight = (metres, digits = 1) => {
+    metres = toFinite(metres);
+    if (metres === null) return '--';
+    return (getTideUnitLabel() === 'ft' ? metres * 3.28084 : metres).toFixed(digits);
+};
+
+/** @returns {string} "m" or "ft" */
+export const getTideUnitLabel = () => (getDepthUnitLabel() === 'm' ? 'm' : 'ft');
+
+/**
  * Convert temperature from Kelvin to the user-configured unit.
  * @param {number} kelvin - Temperature in Kelvin (SI)
  * @returns {number|null} Converted temperature, or null if input is invalid

@@ -3,7 +3,7 @@
 ### Added
 
 - **The display says when it cannot sound the alarms**: "Touch the screen to hear the alarms", as soon as it opens instead of at the first alarm. A screen started with the sound allowed (kiosk) no longer needs a touch after a restart.
-- **Display trials in a real browser** (`npm run test:display`): AIS vessels without a name or minutes late, every page in French and German with incomplete data. They and the alarm trials must pass before a release is published.
+- **Display trials in a real browser** (`npm run test:display`): AIS vessels without a name or minutes late, every page in French and German with incomplete data; crews from La Rochelle, the United States, Canada, the Baltic and Fiji, each with its boat (Bomea included), tide, units and screen; three screens on one boat. They and the alarm trials must pass before a release is published.
 - **Alarm trials in a real browser** (`npm run test:alarms`): person overboard, collision, dragging anchor, distress beacon, server and position lost.
 
 ### Changed
@@ -23,6 +23,9 @@
 - **An AIS vessel heard again after ten minutes of silence** keeps her name, type and size: she came back as "unknown", with the default 3D model.
 - **AIS vessels no longer cross the screen at full speed** to catch up when their positions come minutes apart, as from an internet feed, nor go back and forth between two AIS sources.
 - **The 3D view no longer empties** while one of its elements (label, vessel, ghost boat) is loading.
+- **Tide in feet** for those who read their depths in feet or fathoms: it stayed in metres.
+- **Lateral buoys of the Americas, Japan, South Korea and the Philippines** (IALA region B) are green to port and red to starboard when only their AIS signal, or a chart without their colours, describes them: they had the colours of Europe.
+- **A Bomea boat whose 3D model is neither kept in the browser nor reachable** is replaced by the default boat: there was no boat at all.
 - **Error messages of ocearo-core** are translated.
 - **Autopilot modes of Signal K v2**: "windApparent" is translated, with its icon and the wind angle.
 - **Boats that only know their magnetic course** had no collision alert on the display.

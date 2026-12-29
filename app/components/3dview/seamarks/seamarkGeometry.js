@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buoyageAt, lateralColours } from './buoyage';
 
 const PAINT = {
     red: '#c8102e',
@@ -29,18 +30,10 @@ const CARDINAL = {
     west: { colours: ['yellow', 'black', 'yellow'], topmark: '2 cones point together' },
 };
 
-/** Lateral colour of a side in the buoyage region (IALA A by default) */
-const lateralColour = (category, system) => {
-    const port = system === 'iala-b' ? 'green' : 'red';
-    const starboard = system === 'iala-b' ? 'red' : 'green';
-    if (category.startsWith('preferred_channel_port')) return [starboard, port, starboard];
-    if (category.startsWith('preferred_channel_starboard')) return [port, starboard, port];
-    return [category === 'starboard' ? starboard : port];
-};
-
 /** The look of a mark with every gap filled from the IALA rules */
 export const markStyle = (mark) => {
-    const { kind, category, system } = mark;
+    const { kind, category } = mark;
+    const system = mark.system || buoyageAt(mark.lat, mark.lon);
     let colours = mark.colours;
     let pattern = mark.pattern || 'horizontal';
     let topmark = mark.topmark?.shape || '';
@@ -56,7 +49,7 @@ export const markStyle = (mark) => {
     } else if (kind === 'lateral') {
         // Preferred channel to port: the mark itself is a starboard one
         const port = category !== 'starboard' && !category.startsWith('preferred_channel_port');
-        if (!colours.length) colours = lateralColour(category, system);
+        if (!colours.length) colours = lateralColours(category, system);
         if (!topmark) topmark = port ? 'cylinder' : 'cone, point up';
         if (!topColours.length) topColours = [colours[0]];
         shape = shape || (port ? 'can' : 'conical');

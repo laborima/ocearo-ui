@@ -261,7 +261,8 @@ const SailBoat3D = ({ showSail = false, onUpdateInfoPanel, sailTrimData = null, 
     return (
         <group 
             {...props} 
-            ref={boatRef} 
+            ref={boatRef}
+            name="own-boat"
             dispose={null}
             onClick={handleInfoPanelToggle}
         >
