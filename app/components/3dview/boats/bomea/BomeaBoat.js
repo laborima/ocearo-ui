@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import useTheme from '../../../theme/useTheme';
 import configService from '../../../settings/ConfigService';
 import { useSignalKPath } from '../../../hooks/useSignalK';
 import RacerBoat from '../racer/RacerBoat';
@@ -10,6 +9,7 @@ import DeckTrim, { jibCarSheave, mainCarSheave, trimLayout } from '../racer/Deck
 import { chooseSails } from '../racer/rig';
 import { fetchModelFile } from '../../../services/BomeaService';
 import { batchMeshes } from '../../batch';
+import { role, topsides } from './hullPaint';
 
 /**
  * A boat imported from Bomea (Settings, Vessel, Find on Bomea): its glTF,
@@ -24,14 +24,7 @@ import { batchMeshes } from '../../batch';
  * turns with the helm.
  */
 
-const ROLE = /#([a-z]+)/i;
 const SAILS = /^(main|mainsail|genoa|jib|gennaker|spinnaker|sails?|lazybag)$/i;
-const role = (o) => (ROLE.exec(o.name || '')?.[1] || '').toLowerCase();
-/** Parts painted in the hull's colour: 'hull', or 'deck' for the deck and the cabin */
-const paint = (o) => {
-    const roles = [role(o.parent || o), role(o)];
-    return roles.includes('hull') ? 'hull' : roles.some((r) => r === 'deck' || r === 'cabin') ? 'deck' : '';
-};
 /** Matte like the other boats */
 const matte = (_, material) => {
     const m = material.clone();
@@ -101,7 +94,6 @@ const deckOf = (m) => ({
 
 const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) => {
     const { scene: gltf } = useGLTF(url);
-    const { scene } = useTheme();
     const rudderAngle = useSignalKPath('steering.rudderAngle', 0) || 0;
 
     // A copy per mount (the cached scene may be shown twice, e.g. a ghost boat)
@@ -111,6 +103,7 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
             if (SAILS.test(role(o))) o.visible = false;
         });
         const m = measureRig(root, boat?.bomea?.rig || {});
+        const hull = topsides(root);
         // Boom and rudder move: each one hangs from a pivot at its gooseneck / stock
         const pivot = (r, at) => {
             if (!at) return null;
@@ -127,7 +120,7 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
         const g = m.rig.gooseneck;
         const moving = [pivot('boom', new THREE.Vector3(-g[2], g[1], g[0])), pivot('rudder', m.rudderPivot)];
         // Hundreds of parts, a draw call each: fixed ones together, those of the boom and of the rudder on their pivots
-        const look = { finish: matte, tag: paint };
+        const look = { finish: matte, tag: (o) => (hull.meshes.has(o) ? 'hull' : '') };
         const fixed = batchMeshes(root, { ...look, apart: moving.filter(Boolean) });
         const batches = [fixed];
         const [boomPivot, rudderPivot] = moving.map((from) => {
@@ -138,19 +131,17 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
             batches.push(batch);
             return batch.group;
         });
-        return { root: fixed.group, m, boomPivot, rudderPivot, dispose: () => batches.forEach((batch) => batch.dispose()) };
+        return { root: fixed.group, m, ownColor: hull.color, boomPivot, rudderPivot, dispose: () => batches.forEach((batch) => batch.dispose()) };
     }, [gltf, boat]);
     useEffect(() => () => parts.dispose(), [parts]);
 
-    // The user's hull colour, or the theme's own-boat colour, on the hull and the deck
+    // The topsides in the user's colour, or in orange while we must keep clear; else as Bomea drew them
+    const painted = alert || configService.get('primaryColor') ? hullColor : null;
     useEffect(() => {
         parts.root.traverse((o) => {
-            const { tag } = o.userData;
-            if (!o.isMesh || !tag) return;
-            const color = alert && tag === 'hull' ? scene.giveWay || '#ffa64d' : hullColor || scene.ownHull;
-            [o.material].flat().forEach((m) => m.color.set(color));
+            if (o.isMesh && o.userData.tag) [o.material].flat().forEach((m) => m.color.set(painted || parts.ownColor));
         });
-    }, [parts, hullColor, alert, scene]);
+    }, [parts, painted]);
 
     const layout = useMemo(() => trimLayout(parts.m.rig, deckOf(parts.m)), [parts]);
     const awa = windData?.awa ?? 0.6;

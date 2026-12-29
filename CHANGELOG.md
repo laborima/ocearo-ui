@@ -27,6 +27,7 @@
 - **The 3D view no longer empties** while one of its elements (label, vessel, ghost boat) is loading.
 - **Tide in feet** for those who read their depths in feet or fathoms: it stayed in metres.
 - **Lateral buoys of the Americas, Japan, South Korea and the Philippines** (IALA region B) are green to port and red to starboard when only their AIS signal, or a chart without their colours, describes them: they had the colours of Europe.
+- **Hull of the Bomea boats**: it takes the colour chosen in the settings, and turns orange while you must give way. Deck, stripes and bottom keep their own colours.
 - **A Bomea boat whose 3D model is neither kept in the browser nor reachable** is replaced by the default boat: there was no boat at all.
 - **Error messages of ocearo-core** are translated.
 - **Autopilot modes of Signal K v2**: "windApparent" is translated, with its icon and the wind angle.
