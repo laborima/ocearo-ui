@@ -57,10 +57,9 @@ const AnchorPanel = () => {
     }, [refresh]);
 
     useEffect(() => {
-        setNotArmed(false);
         if (armed) return undefined;
         const id = setTimeout(() => setNotArmed(true), NOT_ARMED_DELAY_MS);
-        return () => clearTimeout(id);
+        return () => { clearTimeout(id); setNotArmed(false); };
     }, [armed]);
 
     // Ask the server where the anchor would go, so that what is drawn is what

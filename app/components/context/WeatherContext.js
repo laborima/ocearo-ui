@@ -53,9 +53,9 @@ export const WeatherContextProvider = ({ children }) => {
     // readers are fine with a 2 s cadence.
     const [sensorValues, setSensorValues] = useState(liveSensorValues);
     const latestSensorsRef = useRef(liveSensorValues);
-    latestSensorsRef.current = liveSensorValues;
     const sensorTimerRef = useRef(null);
     useEffect(() => {
+        latestSensorsRef.current = liveSensorValues;
         if (sensorTimerRef.current) return;
         sensorTimerRef.current = setTimeout(() => {
             sensorTimerRef.current = null;
@@ -75,7 +75,7 @@ export const WeatherContextProvider = ({ children }) => {
     const fetchTimeoutRef = useRef(null);
     const refreshIntervalRef = useRef(null);
     const positionRef = useRef(position);
-    positionRef.current = position;
+    useEffect(() => { positionRef.current = position; }, [position]);
     const hasFetchedRef = useRef(false);
     const hasPosition = Number.isFinite(position?.latitude) && Number.isFinite(position?.longitude);
 

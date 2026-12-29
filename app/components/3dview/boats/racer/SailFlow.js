@@ -186,7 +186,7 @@ const SailFlow = ({ awa, speed, main, fore, trimKey }) => {
         g.setAttribute('aAir', new THREE.BufferAttribute(air, 4));
         g.setAttribute('aSide', new THREE.BufferAttribute(side, 2));
         g.setIndex(index);
-        material.uniforms.uMix.value = 0; // eslint-disable-line react-hooks/immutability
+        material.uniforms.uMix.value = 0;
         if (mesh.current) mesh.current.geometry = g;
         shown.current = g;
         last?.dispose();
@@ -196,7 +196,6 @@ const SailFlow = ({ awa, speed, main, fore, trimKey }) => {
     useFrame(({ camera, size }, delta) => {
         const u = material.uniforms;
         const dt = Math.min(delta, 0.1);
-        /* eslint-disable react-hooks/immutability */
         u.uTime.value += dt;
         u.uPace.value = 9 * PACE;
         u.uMix.value = Math.min(1, u.uMix.value + dt / MORPH_S);
@@ -204,7 +203,6 @@ const SailFlow = ({ awa, speed, main, fore, trimKey }) => {
         const near = 1 - THREE.MathUtils.smoothstep(camera.position.length(), FADE[0], FADE[1]);
         const goal = near * THREE.MathUtils.smoothstep(speed, CALM, CALM * 3) * 0.75;
         u.uOpacity.value += (goal - u.uOpacity.value) * (1 - Math.exp(-dt * 4));
-        /* eslint-enable react-hooks/immutability */
         if (mesh.current) mesh.current.visible = u.uOpacity.value > 0.01;
     });
 

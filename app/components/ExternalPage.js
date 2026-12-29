@@ -23,7 +23,6 @@ const ExternalPage = ({ src }) => {
     const onBoard = isBoardHost(hostname) || hostname === window.location.hostname;
 
     useEffect(() => {
-        setUnreachable(false);
         if (onBoard) return undefined;
         let cancelled = false;
         let timer;
@@ -34,7 +33,7 @@ const ExternalPage = ({ src }) => {
             if (!answered) timer = setTimeout(check, RETRY_MS);
         };
         check();
-        return () => { cancelled = true; clearTimeout(timer); };
+        return () => { cancelled = true; clearTimeout(timer); setUnreachable(false); };
     }, [site, onBoard]);
 
     if (unreachable) {

@@ -12,6 +12,8 @@ const config = [
         // batch of strict "React Compiler" rules that flag many pre-existing
         // patterns across the codebase. Keep them as warnings so the lint stays
         // informative without blocking, rather than rewriting the whole app.
+        // The files eslint-config-next loads the plugin for (not .cjs)
+        files: ['**/*.{js,jsx,mjs,ts,tsx,mts,cts}'],
         rules: {
             'react-hooks/refs': 'warn',
             'react-hooks/static-components': 'warn',
@@ -21,6 +23,12 @@ const config = [
             'react-hooks/set-state-in-render': 'warn',
             'react-hooks/exhaustive-deps': 'warn',
         },
+    },
+    {
+        // React Three Fiber animates by mutating materials, uniforms and
+        // buffers; allocating new ones on each frame would choke a Raspberry Pi
+        files: ['app/components/3dview/**'],
+        rules: { 'react-hooks/immutability': 'off' },
     },
 ];
 

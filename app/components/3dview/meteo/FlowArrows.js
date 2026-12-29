@@ -125,12 +125,12 @@ const FlowArrows = ({ items, width, travel = 0, pace = 0, opacity = 0.9, fadeNea
             a.aLenSpeed.array.set([it.len, it.speed], i * 2);
         }
         ['aBase', 'aDir', 'aColor', 'aLenSpeed'].forEach((k) => { a[k].needsUpdate = true; });
-        geometry.instanceCount = n; // eslint-disable-line react-hooks/immutability
+        geometry.instanceCount = n;
     }, [geometry, items]);
 
     useEffect(() => {
         const u = material.uniforms;
-        u.uWidth.value = width; // eslint-disable-line react-hooks/immutability
+        u.uWidth.value = width;
         u.uTravel.value = travel;
         u.uPace.value = pace;
         u.uOpacity.value = opacity;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { convertTemperatureUnit, getTemperatureUnitLabel } from '../utils/UnitConversions';
 import { useSignalKPaths } from '../hooks/useSignalK';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -80,7 +80,6 @@ const TemperatureDisplay = ({ mode, value, icon }) => {
 
 const BottomTemperatureWidget = () => {
   const { t } = useTranslation();
-  const [availableModes, setAvailableModes] = useState([]);
   const [displayMode, setDisplayMode] = useState(null);
 
   // Subscribe to all relevant temperature paths
@@ -96,18 +95,14 @@ const BottomTemperatureWidget = () => {
     }, {});
   }, [signalkValues]);
 
-  // Update available modes when data changes
-  useEffect(() => {
-    const modes = Object.entries(temperatureData)
-      .filter(([_, value]) => value !== null)
-      .map(([key]) => key);
+  const availableModes = useMemo(() => Object.entries(temperatureData)
+    .filter(([_, value]) => value !== null)
+    .map(([key]) => key), [temperatureData]);
 
-    setAvailableModes(modes);
-    
-    if (modes.length > 0 && !modes.includes(displayMode)) {
-      setDisplayMode(modes[0]);
-    }
-  }, [temperatureData, displayMode]);
+  // The value shown is kept until its sensor falls silent
+  if (availableModes.length > 0 && !availableModes.includes(displayMode)) {
+    setDisplayMode(availableModes[0]);
+  }
 
   const toggleDisplayMode = useCallback(() => {
     if (availableModes.length <= 1) return;

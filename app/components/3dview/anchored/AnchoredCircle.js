@@ -90,6 +90,22 @@ const project = (pos, ref) => {
 };
 
 /**
+ * The local track of the swing with the boat's position added, once it moved
+ * enough; the same object when there is nothing to add.
+ */
+const withPosition = (track, anchor, position) => {
+    if (position?.latitude == null || position?.longitude == null) return track;
+    const key = anchor ? `${anchor.latitude.toFixed(5)},${anchor.longitude.toFixed(5)}` : null;
+    const points = track.anchor === key ? track.points : [];
+    const last = points[points.length - 1];
+    if (last) {
+        const [dx, dz] = project(position, last);
+        if (Math.hypot(dx, dz) < LOCAL_STEP_M) return track;
+    }
+    return { anchor: key, points: [...points, { latitude: position.latitude, longitude: position.longitude }].slice(-LOCAL_MAX_POINTS) };
+};
+
+/**
  * Anchorage overlay for the anchored 3D view.
  *
  * Draws the alarm circle centred on the real anchor drop point and the swing
@@ -174,21 +190,9 @@ const AnchoredCircle = () => {
     );
 
     // Record our own swing locally, restarted whenever the anchor moves
-    useEffect(() => {
-        if (skPosition?.latitude == null || skPosition?.longitude == null) return;
-        const key = anchorPosition ? `${anchorPosition.latitude.toFixed(5)},${anchorPosition.longitude.toFixed(5)}` : null;
-        setLocalTrack((prev) => {
-            const points = prev.anchor === key ? prev.points : [];
-            const last = points[points.length - 1];
-            if (last) {
-                const [dx, dz] = project(skPosition, last);
-                if (Math.hypot(dx, dz) < LOCAL_STEP_M) return prev.anchor === key ? prev : { anchor: key, points };
-            }
-            const next = { anchor: key, points: [...points, { latitude: skPosition.latitude, longitude: skPosition.longitude }].slice(-LOCAL_MAX_POINTS) };
-            saveLocalTrack(next);
-            return next;
-        });
-    }, [skPosition, anchorPosition]);
+    const swing = withPosition(localTrack, anchorPosition, skPosition);
+    if (swing !== localTrack) setLocalTrack(swing);
+    useEffect(() => { saveLocalTrack(localTrack); }, [localTrack]);
 
     const radiusKnown = Number.isFinite(skMaxRadius) && skMaxRadius > 0;
     const radius = (radiusKnown ? skMaxRadius : DEFAULT_RADIUS_M) / M_PER_UNIT;

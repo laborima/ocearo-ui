@@ -152,13 +152,16 @@ export const OcearoContextProvider = ({ children }) => {
     const signalkDataRef = useRef({});
 
     /**
-     * Subscribe to a specific SignalK path
+     * Subscribe to a specific SignalK path. The callback gets the value already
+     * known at once (it may have come since the subscriber rendered), then
+     * every change.
      */
     const subscribe = useCallback((path, callback) => {
         if (!subscribersRef.current[path]) {
             subscribersRef.current[path] = new Set();
         }
         subscribersRef.current[path].add(callback);
+        if (path in signalkDataRef.current) callback(signalkDataRef.current[path]);
     }, []);
 
     /**
@@ -178,10 +181,14 @@ export const OcearoContextProvider = ({ children }) => {
 
     /**
      * Subscribe to every path starting with `prefix`; the callback receives
-     * (path, value). Meant for a handful of listeners, not per-frame data.
+     * (path, value), for the values already known at once. Meant for a handful
+     * of listeners, not per-frame data.
      */
     const subscribePrefix = useCallback((prefix, callback) => {
         prefixSubscribersRef.current.set(callback, prefix);
+        for (const [path, value] of Object.entries(signalkDataRef.current)) {
+            if (path.startsWith(prefix)) callback(path, value);
+        }
     }, []);
 
     const unsubscribePrefix = useCallback((callback) => {
@@ -773,7 +780,7 @@ export const OcearoContextProvider = ({ children }) => {
                     clearInterval(staleCheckIntervalRef.current);
                 }
             };
-        }, []); // Empty dependency array means this runs once on mount
+        }, [updateSignalKData]); // Stable: the connection is made once, on mount
 
 
         // Wind override of the debug view, whatever the view on screen

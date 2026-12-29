@@ -154,7 +154,7 @@ const NightSky = () => {
             size.setX(i, pointSize(magnitude));
             alpha.setX(i, pointAlpha(magnitude) * horizonFade(altitude));
         });
-        pos.needsUpdate = true; // eslint-disable-line react-hooks/immutability
+        pos.needsUpdate = true;
         size.needsUpdate = true;
         alpha.needsUpdate = true;
         geometry.computeBoundingSphere();
@@ -163,9 +163,9 @@ const NightSky = () => {
 
     useEffect(() => {
         material.uniforms.uColor.value.set(scene.light);
-        material.uniforms.uOpacity.value = opacity; // eslint-disable-line react-hooks/immutability
+        material.uniforms.uOpacity.value = opacity;
         moonMaterial.uniforms.uColor.value.set(scene.light);
-        moonMaterial.uniforms.uOpacity.value = moonOpacity; // eslint-disable-line react-hooks/immutability
+        moonMaterial.uniforms.uOpacity.value = moonOpacity;
     }, [material, moonMaterial, scene.light, opacity, moonOpacity]);
 
     useEffect(() => () => {

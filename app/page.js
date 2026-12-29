@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { useDrag } from '@use-gesture/react';
 import { OcearoContextProvider } from './components/context/OcearoContext';
@@ -56,13 +56,24 @@ const isLargeScreen = () => {
 const SPLIT_MIN_WIDTH = 768;
 const isNarrowScreen = () => typeof window !== 'undefined' && window.innerWidth < SPLIT_MIN_WIDTH;
 
+// The saved layout, else the one that suits the screen
+const initialViewMode = () => {
+    const saved = configService.get('viewMode');
+    if (Object.values(VIEW_MODES).includes(saved)) return saved;
+    return isLargeScreen() ? VIEW_MODES.SPLIT : VIEW_MODES.BOAT;
+};
+
+const never = () => () => {};
+
 export default function Home() {
-    // Use refs for values that don't need to trigger re-renders
-    const initialRenderComplete = useRef(false);
+    // False during the prerender and the hydration, which know neither the
+    // screen nor the saved preferences
+    const onClient = useSyncExternalStore(never, () => true, () => false);
     const nodeRef = useRef(null);
     
     // State management
     const [storedViewMode, setCurrentViewMode] = useState(null);
+    if (onClient && storedViewMode === null) setCurrentViewMode(initialViewMode());
     // Phones: a split layout (saved on a bigger screen) shows the boat instead
     const [narrow, setNarrow] = useState(false);
     useEffect(() => {
@@ -91,17 +102,7 @@ export default function Home() {
         }
     }, []);
 
-    // Set initial view mode from the saved preference, falling back to screen size
     useEffect(() => {
-        // Set view mode only on client-side to avoid hydration issues
-        const savedViewMode = configService.get('viewMode');
-        setCurrentViewMode(
-            Object.values(VIEW_MODES).includes(savedViewMode)
-                ? savedViewMode
-                : (isLargeScreen() ? VIEW_MODES.SPLIT : VIEW_MODES.BOAT)
-        );
-        initialRenderComplete.current = true;
-
         // Use debounced resize handler to improve performance
         let resizeTimer;
         const handleResize = () => {
@@ -259,7 +260,7 @@ export default function Home() {
     }, [currentViewMode]);
 
     // Handle client-side rendering
-    if (!initialRenderComplete.current) {
+    if (!onClient) {
         // Return a skeleton layout that matches your app's structure
         return (
             <div className="h-[100dvh] bg-hud-bg flex items-center justify-center">

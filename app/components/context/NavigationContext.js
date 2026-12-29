@@ -22,14 +22,36 @@ const COURSE_REFRESH_INTERVAL = 5000;
  */
 const RESOURCES_REFRESH_INTERVAL = 5 * 60 * 1000;
 
+/** What `request` answers, or `fallback`: a missing resource does not hide the others */
+const orElse = (request, fallback, what) => request.catch((error) => {
+    if (error.name !== 'NetworkError') console.error(`NavigationContext: Failed to fetch ${what}:`, error);
+    return fallback;
+});
+
+const readResources = async () => {
+    const [routes, waypoints, charts] = await Promise.all([
+        orElse(signalKService.getRoutes(), {}, 'routes'),
+        orElse(signalKService.getWaypoints(), {}, 'waypoints'),
+        orElse(signalKService.getCharts(), {}, 'charts'),
+    ]);
+    return { routes: routes || {}, waypoints: waypoints || {}, charts: charts || {} };
+};
+
+const readCourse = async () => {
+    const course = await signalKService.getCourse().catch(() => null);
+    // Without a destination the server answers 400 "No active destination!"
+    const hasDestination = Boolean(course?.nextPoint || course?.activeRoute);
+    const calculations = hasDestination ? await signalKService.getCourseCalculations().catch(() => null) : null;
+    return { course, calculations };
+};
+
 export const NavigationContextProvider = ({ children }) => {
     
     // Resources state
     const [routes, setRoutes] = useState({});
     const [waypoints, setWaypoints] = useState({});
     const [charts, setCharts] = useState({});
-    const [isLoadingResources, setIsLoadingResources] = useState(false);
-    const [resourcesError, setResourcesError] = useState(null);
+    const [isLoadingResources, setIsLoadingResources] = useState(true);
     
     // Course state
     const [activeCourse, setActiveCourse] = useState(null);
@@ -45,47 +67,20 @@ export const NavigationContextProvider = ({ children }) => {
     // RESOURCES FETCHING
     // ==========================================
 
+    const showResources = useCallback((resources) => {
+        setRoutes(resources.routes);
+        setWaypoints(resources.waypoints);
+        setCharts(resources.charts);
+        setIsLoadingResources(false);
+    }, []);
+
     /**
      * Fetch all navigation resources (routes, waypoints, charts)
      */
     const fetchResources = useCallback(async () => {
         setIsLoadingResources(true);
-        setResourcesError(null);
-
-        try {
-            const [routesData, waypointsData, chartsData] = await Promise.all([
-                signalKService.getRoutes().catch(error => {
-                    if (error.name !== 'NetworkError') {
-                        console.error('NavigationContext: Failed to fetch routes:', error);
-                    }
-                    return {};
-                }),
-                signalKService.getWaypoints().catch(error => {
-                    if (error.name !== 'NetworkError') {
-                        console.error('NavigationContext: Failed to fetch waypoints:', error);
-                    }
-                    return {};
-                }),
-                signalKService.getCharts().catch(error => {
-                    if (error.name !== 'NetworkError') {
-                        console.error('NavigationContext: Failed to fetch charts:', error);
-                    }
-                    return {};
-                })
-            ]);
-
-            setRoutes(routesData || {});
-            setWaypoints(waypointsData || {});
-            setCharts(chartsData || {});
-        } catch (error) {
-            if (error.name !== 'NetworkError') {
-                console.error('NavigationContext: Failed to fetch resources:', error);
-                setResourcesError(error.message);
-            }
-        } finally {
-            setIsLoadingResources(false);
-        }
-    }, []);
+        showResources(await readResources());
+    }, [showResources]);
 
     /**
      * Fetch only routes
@@ -122,22 +117,10 @@ export const NavigationContextProvider = ({ children }) => {
     /**
      * Fetch current course and calculations
      */
-    const fetchCourse = useCallback(async () => {
-        try {
-            const courseData = await signalKService.getCourse().catch(() => null);
-            // Without a destination the server answers 400 "No active destination!"
-            const hasDestination = Boolean(courseData?.nextPoint || courseData?.activeRoute);
-            const calcData = hasDestination
-                ? await signalKService.getCourseCalculations().catch(() => null)
-                : null;
-
-            setActiveCourse(courseData);
-            setCourseCalculations(calcData);
-        } catch (error) {
-            console.error('NavigationContext: Failed to fetch course:', error);
-            setCourseError(error.message);
-        }
-    }, []);
+    const fetchCourse = useCallback(() => readCourse().then(({ course, calculations }) => {
+        setActiveCourse(course);
+        setCourseCalculations(calculations);
+    }), []);
 
     /**
      * Set destination to a waypoint
@@ -414,7 +397,7 @@ export const NavigationContextProvider = ({ children }) => {
 
     useEffect(() => {
         // Initial fetch
-        fetchResources();
+        readResources().then(showResources);
         fetchCourse();
 
         // Set up periodic refresh for course calculations
@@ -435,7 +418,7 @@ export const NavigationContextProvider = ({ children }) => {
                 clearInterval(resourcesIntervalRef.current);
             }
         };
-    }, [fetchResources, fetchCourse]);
+    }, [fetchResources, fetchCourse, showResources]);
 
     // Memoized: consumers re-render only when navigation data actually changes
     const contextValue = useMemo(() => ({
@@ -444,7 +427,6 @@ export const NavigationContextProvider = ({ children }) => {
         waypoints,
         charts,
         isLoadingResources,
-        resourcesError,
         
         // Course state
         activeCourse,
@@ -482,7 +464,7 @@ export const NavigationContextProvider = ({ children }) => {
         hasActiveDestination,
         getDestinationInfo
     }), [
-        routes, waypoints, charts, isLoadingResources, resourcesError, activeCourse, courseCalculations, isLoadingCourse, courseError, fetchResources, fetchRoutes, fetchWaypoints, fetchCourse, navigateToWaypoint, navigateToPosition, activateRoute, clearCourse, goToNextWaypoint, goToPreviousWaypoint, createWaypoint, deleteWaypoint, createRoute, deleteRoute, getRouteCoordinates, getWaypointPosition, getRoutesList, getWaypointsList, hasActiveDestination, getDestinationInfo,
+        routes, waypoints, charts, isLoadingResources, activeCourse, courseCalculations, isLoadingCourse, courseError, fetchResources, fetchRoutes, fetchWaypoints, fetchCourse, navigateToWaypoint, navigateToPosition, activateRoute, clearCourse, goToNextWaypoint, goToPreviousWaypoint, createWaypoint, deleteWaypoint, createRoute, deleteRoute, getRouteCoordinates, getWaypointPosition, getRoutesList, getWaypointsList, hasActiveDestination, getDestinationInfo,
     ]);
 
     return (

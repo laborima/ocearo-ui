@@ -49,6 +49,32 @@ const optionList = (options, singular, plural) => {
     return Array.isArray(list) ? list.map(item => (typeof item === 'string' ? item : item?.value ?? item?.name)).filter(Boolean) : null;
 };
 
+const PROVIDER_MISSING = 'autopilot.providerMissing';
+
+/**
+ * What the server says of its pilots: the devices, the one to show (the first
+ * when `selected` is not there) and its data; or why there is none.
+ */
+const readAutopilot = async (selected) => {
+    const answer = {};
+    try {
+        // An empty device list means no v2 provider (or none registered)
+        // A server that cannot be asked is not a server without provider
+        let failure = PROVIDER_MISSING;
+        answer.devices = await signalKService.getAutopilotDevices().catch((err) => {
+            failure = err.status === 401 || err.status === 403 ? 'autopilot.accessDenied' : 'autopilot.serverUnreachable';
+            return [];
+        });
+        if (answer.devices.length === 0) return { ...answer, noProvider: failure };
+        answer.device = answer.devices.includes(selected) ? selected : answer.devices[0];
+        answer.data = await signalKService.getAutopilotData(answer.device);
+    } catch (err) {
+        console.error('AutopilotView: Failed to fetch autopilot data:', err);
+        answer.error = err.message;
+    }
+    return answer;
+};
+
 export default function AutopilotView() {
     const { t } = useTranslation();
     const debugMode = configService.get('debugMode');
@@ -80,7 +106,7 @@ export default function AutopilotView() {
     const secondaryTextClass = 'text-hud-secondary';
     const mutedTextClass = 'text-hud-muted';
 
-    const [autopilotData, setAutopilotData] = useState(null);
+    const [pilotData, setPilotData] = useState(null);
     const [devices, setDevices] = useState([]);
     // '_default' is the Signal K v2 autopilot API's reserved id for the primary pilot.
     const [selectedDevice, setSelectedDevice] = useState('_default');
@@ -91,82 +117,49 @@ export default function AutopilotView() {
     const [controllerConfig, setControllerConfig] = useState(null);
     const [controllerConnected, setControllerConnected] = useState(false);
 
-    // Why nothing can be commanded from here (translation key), null when it can
-    const [readOnly, setReadOnly] = useState(null);
+    // Why no pilot can be commanded from here (translation key), null when one can
+    const [noProvider, setNoProvider] = useState(null);
 
-    // Keep a ref to skValues so the polling callback doesn't depend on it
-    const skValuesRef = React.useRef(skValues);
-    skValuesRef.current = skValues;
+    // Read-only fallback on the v1 data paths. A pilot on the NMEA2000 bus
+    // publishes `state` even with no v2 provider, so the view can still *show*
+    // something — but nothing is controllable. Say so instead of silently
+    // rendering an inert panel: this is exactly the "it doesn't work" case.
+    const publishedState = skValues['steering.autopilot.state'];
+    const autopilotData = noProvider ? {
+        state: publishedState ?? (debugMode ? 'standby' : 'off-line'),
+        mode: skValues['steering.autopilot.mode'] ?? (debugMode ? 'compass' : null),
+        target: (skValues['steering.autopilot.target.headingTrue'] || skValues['steering.autopilot.target.windAngleApparent'])
+            ?? (debugMode ? 1.57 : null),
+        engaged: skValues['steering.autopilot.engaged'] ?? false
+    } : pilotData;
+    const readOnly = debugMode ? null
+        : noProvider === PROVIDER_MISSING && publishedState ? 'autopilot.providerMissingButDetected' : noProvider;
 
     /**
      * Fetch autopilot data from SignalK
      */
-    const fetchAutopilotData = useCallback(async () => {
-        try {
-            // An empty device list means no v2 provider (or none registered)
-            // A server that cannot be asked is not a server without provider
-            let failure = null;
-            const deviceList = await signalKService.getAutopilotDevices().catch((err) => {
-                failure = err.status === 401 || err.status === 403 ? 'autopilot.accessDenied' : 'autopilot.serverUnreachable';
-                return [];
-            });
-            const available = deviceList.length > 0;
-            setDevices(deviceList);
-
-            if (!available) {
-                // Read-only fallback on the v1 data paths (via ref to avoid dep loop).
-                // A pilot on the NMEA2000 bus publishes `state` even with no v2
-                // provider, so the view can still *show* something — but nothing
-                // is controllable. Say so instead of silently rendering an inert
-                // panel: this is exactly the "it doesn't work" case.
-                const vals = skValuesRef.current;
-                const state = vals['steering.autopilot.state'];
-                const mode = vals['steering.autopilot.mode'];
-                const target = vals['steering.autopilot.target.headingTrue'] ||
-                              vals['steering.autopilot.target.windAngleApparent'];
-
-                setError(null);
-                setReadOnly(debugMode ? null : failure ?? (state ? 'autopilot.providerMissingButDetected' : 'autopilot.providerMissing'));
-
-                setAutopilotData({
-                    state: state ?? (debugMode ? 'standby' : 'off-line'),
-                    mode: mode ?? (debugMode ? 'compass' : null),
-                    target: target ?? (debugMode ? 1.57 : null),
-                    engaged: vals['steering.autopilot.engaged'] ?? false
-                });
-                return;
-            }
-
-            const device = deviceList.includes(selectedDevice)
-                ? selectedDevice
-                : deviceList[0];
-            if (device !== selectedDevice) setSelectedDevice(device);
-
-            const data = await signalKService.getAutopilotData(device);
-            setAutopilotData(data);
-            setReadOnly(null);
-            setError(null);
-        } catch (err) {
-            console.error('AutopilotView: Failed to fetch autopilot data:', err);
-            setError(err.message);
-        } finally {
-            setIsLoading(false);
+    const fetchAutopilotData = useCallback(() => readAutopilot(selectedDevice).then((answer) => {
+        if (answer.devices) setDevices(answer.devices);
+        // Only a device that is gone: another may have been picked meanwhile
+        if (answer.device && answer.device !== selectedDevice) setSelectedDevice(answer.device);
+        if (!answer.error) {
+            if (!answer.noProvider) setPilotData(answer.data);
+            setNoProvider(answer.noProvider ?? null);
         }
-    }, [selectedDevice, debugMode, t]);
+        setError(answer.error ?? null);
+        setIsLoading(false);
+    }), [selectedDevice]);
 
     /**
      * Fetch controller configuration from OcearoCore
      */
-    const fetchControllerConfig = useCallback(async () => {
-        try {
-            const config = await makeOcearoCoreApiCall('/api/controller/config');
-            setControllerConfig(config);
-            setControllerConnected(config?.connected || false);
-        } catch (err) {
-            console.warn('AutopilotView: Could not fetch controller config:', err.message);
-            setControllerConfig(null);
-        }
-    }, []);
+    const fetchControllerConfig = useCallback(() => makeOcearoCoreApiCall('/api/controller/config').then((config) => {
+        setControllerConfig(config);
+        setControllerConnected(config?.connected || false);
+    }, (err) => {
+        console.warn('AutopilotView: Could not fetch controller config:', err.message);
+        setControllerConfig(null);
+    }), []);
 
     // Initial fetch and periodic refresh
     useEffect(() => {

@@ -96,8 +96,6 @@ const BatteryMonitor = () => {
   }, [batteryValues, selectedBattery]);
 
   // Performance monitoring refs
-  const prevTimeRef = useRef(performance.now());
-  const framesRef = useRef(0);
   const rendererRef = useRef(null);
   // Latest battery data kept in a ref so the stats loop doesn't restart on every SignalK tick
   const batteryDataRef = useRef(null);
@@ -156,23 +154,25 @@ const BatteryMonitor = () => {
   }, []);
 
   // Keep the latest battery snapshot available to the stats loop without restarting it
-  batteryDataRef.current = currentBatteryData;
+  useEffect(() => { batteryDataRef.current = currentBatteryData; }, [currentBatteryData]);
 
   // Update performance stats and battery history every second.
   // Frames are counted via requestAnimationFrame (real FPS); the 1s interval samples them.
   useEffect(() => {
     let rafId, intervalId;
+    let frames = 0;
+    let prevTime = performance.now();
 
     const countFrame = () => {
-      framesRef.current++;
+      frames++;
       rafId = requestAnimationFrame(countFrame);
     };
     rafId = requestAnimationFrame(countFrame);
 
     intervalId = setInterval(() => {
       const time = performance.now();
-      const elapsed = time - prevTimeRef.current;
-      const fps = elapsed > 0 ? (framesRef.current * 1000) / elapsed : 0;
+      const elapsed = time - prevTime;
+      const fps = elapsed > 0 ? (frames * 1000) / elapsed : 0;
       const avgFrameTime = fps > 0 ? 1000 / fps : 0;
       const timeStr = new Date().toLocaleTimeString();
 
@@ -198,8 +198,8 @@ const BatteryMonitor = () => {
         ...batteryDataRef.current, time: timeStr
       }]);
 
-      prevTimeRef.current = time;
-      framesRef.current = 0;
+      prevTime = time;
+      frames = 0;
     }, 1000);
 
     return () => {

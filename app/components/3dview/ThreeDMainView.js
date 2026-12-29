@@ -110,7 +110,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
         configService.set('aisLengthScalingFactor', scale);
         setSceneScale(scale);
     };
-    const [showAttitudeIndicator, setShowAttitudeIndicator] = useState(true);
+    const [showAttitudeIndicator] = useState(() => configService.get('showAttitudeIndicator') !== false);
     // 'minimal' (FSD-like: speed + four values per mode) or 'classic' gauges
     const [hudStyle] = useState(() => configService.get('hudStyle') || 'minimal');
     const classic = hudStyle === 'classic';
@@ -124,12 +124,6 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
     const globe = useGlobeActive();
     const globeLayers = useGlobeLayers();
     const showAdvice = !globe && !states.anchorWatch && !states.parkingMode && !states.moored && !replaying;
-
-    // Get configuration directly using the configService
-    useEffect(() => {
-        const config = configService.getAll();
-        setShowAttitudeIndicator(config.showAttitudeIndicator !== false);
-    }, []);
 
     // The 3D chart and the sea are light by day only (the dark and night themes
     // draw them dark): flip the HUD overlay text to the light-theme palette then

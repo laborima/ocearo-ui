@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useOcearoContext } from '../context/OcearoContext';
 
 /**
@@ -12,37 +12,14 @@ import { useOcearoContext } from '../context/OcearoContext';
  */
 export const useSignalKPath = (path, defaultValue = null) => {
   const { getSignalKValue, subscribe, unsubscribe } = useOcearoContext();
-  const [value, setValue] = useState(() => getSignalKValue(path) ?? defaultValue);
-  const defaultValueRef = useRef(defaultValue);
-  const lastKnownRef = useRef(value);
-  defaultValueRef.current = defaultValue;
-
-  const updateValue = useCallback((newValue) => {
-    const resolved = newValue ?? defaultValueRef.current;
-    lastKnownRef.current = resolved;
-    setValue(resolved);
-  }, []);
+  const [value, setValue] = useState(() => getSignalKValue(path));
 
   useEffect(() => {
-    if (subscribe) {
-      subscribe(path, updateValue);
-    }
+    subscribe(path, setValue);
+    return () => unsubscribe(path, setValue);
+  }, [path, subscribe, unsubscribe]);
 
-    // Initial sync — only update if we get a real value, otherwise keep last known
-    const current = getSignalKValue(path);
-    if (current != null) {
-      lastKnownRef.current = current;
-      setValue(current);
-    }
-
-    return () => {
-      if (unsubscribe) {
-        unsubscribe(path, updateValue);
-      }
-    };
-  }, [path, subscribe, unsubscribe, getSignalKValue, updateValue]);
-
-  return value;
+  return value ?? defaultValue;
 };
 
 /**
@@ -54,15 +31,14 @@ export const useSignalKPath = (path, defaultValue = null) => {
  * @returns {{current: any}} Ref holding the latest value (null until known)
  */
 export const useSignalKRef = (path) => {
-  const { getSignalKValue, subscribe, unsubscribe } = useOcearoContext();
+  const { subscribe, unsubscribe } = useOcearoContext();
   const ref = useRef(null);
 
   useEffect(() => {
     const update = (value) => { ref.current = value ?? null; };
-    update(getSignalKValue(path));
-    subscribe?.(path, update);
-    return () => unsubscribe?.(path, update);
-  }, [path, subscribe, unsubscribe, getSignalKValue]);
+    subscribe(path, update);
+    return () => unsubscribe(path, update);
+  }, [path, subscribe, unsubscribe]);
 
   return ref;
 };
@@ -79,60 +55,19 @@ export const useSignalKPaths = (paths) => {
   // Stabilize paths array by content — prevents infinite re-render loops
   // when callers pass a new array reference with the same paths each render
   const pathsKey = JSON.stringify(paths);
-  const stablePaths = useRef(paths);
-  if (JSON.stringify(stablePaths.current) !== pathsKey) {
-    stablePaths.current = paths;
-  }
+  const stablePaths = useMemo(() => JSON.parse(pathsKey), [pathsKey]);
 
-  const [values, setValues] = useState(() => {
-    const initial = {};
-    stablePaths.current.forEach(path => {
-      initial[path] = getSignalKValue(path);
-    });
-    return initial;
-  });
+  const [values, setValues] = useState(() => (
+    Object.fromEntries(stablePaths.map(path => [path, getSignalKValue(path)]))
+  ));
 
   useEffect(() => {
-    const currentPaths = stablePaths.current;
-    // Create one stable callback per path
-    const callbacks = {};
-    currentPaths.forEach(path => {
-      callbacks[path] = (val) => {
-        setValues(prev => {
-          if (prev[path] === val) return prev;
-          return { ...prev, [path]: val };
-        });
-      };
-    });
-
-    if (subscribe) {
-      currentPaths.forEach(path => subscribe(path, callbacks[path]));
-    }
-
-    // Initial sync
-    const initial = {};
-    let changed = false;
-    currentPaths.forEach(path => {
-      const current = getSignalKValue(path);
-      if (current != null) {
-        initial[path] = current;
-        changed = true;
-      }
-    });
-    if (changed) {
-      setValues(prev => ({ ...prev, ...initial }));
-    }
-
-    return () => {
-      if (unsubscribe) {
-        currentPaths.forEach(path => {
-          if (callbacks[path]) {
-            unsubscribe(path, callbacks[path]);
-          }
-        });
-      }
-    };
-  }, [pathsKey, subscribe, unsubscribe, getSignalKValue]);
+    const callbacks = stablePaths.map(path => [path, (val) => {
+      setValues(prev => (prev[path] === val ? prev : { ...prev, [path]: val }));
+    }]);
+    callbacks.forEach(([path, callback]) => subscribe(path, callback));
+    return () => callbacks.forEach(([path, callback]) => unsubscribe(path, callback));
+  }, [stablePaths, subscribe, unsubscribe]);
 
   return values;
 };
@@ -153,10 +88,8 @@ export const useSignalKPrefix = (prefix) => {
       setValues(prev => (prev[path] === value ? prev : { ...prev, [path]: value }));
     };
     subscribePrefix(prefix, callback);
-    // Catch anything that arrived between render and subscription
-    setValues(getSignalKValuesByPrefix(prefix));
     return () => unsubscribePrefix(callback);
-  }, [prefix, subscribePrefix, unsubscribePrefix, getSignalKValuesByPrefix]);
+  }, [prefix, subscribePrefix, unsubscribePrefix]);
 
   return values;
 };
