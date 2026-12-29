@@ -73,6 +73,8 @@ export const openBrowser = async (command, { kiosk }) => {
         await page('Page.enable');
         await page('Runtime.enable');
         if (size) await page('Emulation.setDeviceMetricsOverride', { deviceScaleFactor: 1, mobile: false, ...size });
+        // The display knows a telephone by its name and its screen (utils/phone.js)
+        if (size?.mobile) await page('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36' });
         await page('Page.addScriptToEvaluateOnNewDocument', { source: LISTEN });
         if (config) {
             await page('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('ocearoConfig', ${JSON.stringify(JSON.stringify(config))}); localStorage.setItem('ocearo-language', ${JSON.stringify(config.language ?? 'en')})` });

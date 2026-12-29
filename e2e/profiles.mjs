@@ -62,7 +62,7 @@ const CREWS = [
     {
         name: 'Fiji, on a phone, vessels across the 180th meridian',
         at: [-17.5, 179.9995], tide: { low: 0.3, high: 1.6, now: 1 }, size: PHONE,
-        config: { language: 'en' }, sees: [/\b1\.0+ ?m\b/],
+        config: { language: 'en' }, sees: [/\b1\.0 ?m ▲/], phone: true,
     },
 ];
 
@@ -135,6 +135,8 @@ describe('crews', { skip, timeout: 170000, concurrency: process.env.CI ? 1 : 3 }
             }
             assert.ok(own > (crew.own ?? 50), `our own boat is not drawn (${own} triangles)`);
             for (const part of crew.parts ?? []) assert.ok(parts.includes(part), `no ${part} in ${parts}`);
+            // The layout of a telephone, not that of a small window
+            assert.equal(await screen.run(`!!document.querySelector('button[title][aria-label][aria-expanded]')`), !!crew.phone);
             if (crew.never) assert.doesNotMatch(await screen.text(), crew.never);
             assert.deepEqual(await brokenTexts(screen, crew.config.language), []);
             assert.deepEqual(screen.crashes(), []);
