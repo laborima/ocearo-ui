@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect, useCallback } from 'react';
+import React, { useRef, useMemo, useEffect, useCallback, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Line from '../Line';
 import * as THREE from 'three'; // Import THREE for Color
@@ -183,10 +183,10 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
 
     // One stable ref callback per vessel, so a list update doesn't detach and
     // re-attach boats that are still displayed
-    const refCallbacks = useRef({});
+    const [refCallbacks] = useState(() => ({}));
     const getBoatRef = useCallback((mmsi) => {
-        if (!refCallbacks.current[mmsi]) {
-            refCallbacks.current[mmsi] = (el) => {
+        if (!refCallbacks[mmsi]) {
+            refCallbacks[mmsi] = (el) => {
                 if (el) {
                     // First placement: snap to the live pose instead of sliding in from the origin
                     const live = targetsRef.current[mmsi];
@@ -197,12 +197,12 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
                 } else {
                     delete boatRefs.current[mmsi];
                     delete meshCache.current[mmsi];
-                    delete refCallbacks.current[mmsi];
+                    delete refCallbacks[mmsi];
                 }
             };
         }
-        return refCallbacks.current[mmsi];
-    }, [targetsRef]);
+        return refCallbacks[mmsi];
+    }, [targetsRef, refCallbacks]);
 
     // Render only the closest N vessels (list is already sorted by distance)
     const boats = useMemo(() => vesselIds.filter((v) => !isDistressBeacon(v)).slice(0, MAX_RENDERED_VESSELS).map((vessel, i) => (

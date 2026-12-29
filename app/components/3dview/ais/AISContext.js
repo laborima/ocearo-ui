@@ -6,7 +6,8 @@ import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPath } from '../../hooks/useSignalK';
 import { createReportClock, isSilent } from './reportTime';
 import { isDistressBeacon } from '../../utils/Colregs';
-import { closestApproach, collisionRisk, getCollisionThresholds } from '../../utils/Collision';
+import { collisionRisk, getCollisionThresholds } from '../../utils/Collision';
+import { closestApproach, courseOf } from '../../utils/collision.cjs';
 
 const AISContext = createContext(null);
 
@@ -124,6 +125,7 @@ const createTarget = (mmsi) => ({
     sog: null,
     cog: null,
     cogMagnetic: null,
+    course: null,           // true course to judge her on, see courseOf
     heading: null,
     headingMagnetic: null,
     length: null,
@@ -192,8 +194,10 @@ export const AISProvider = ({ children }) => {
     const myPosition = useSignalKPath('navigation.position');
     const mySog = useSignalKPath('navigation.speedOverGround');
     const myCog = useSignalKPath('navigation.courseOverGroundTrue');
+    const myCogMagnetic = useSignalKPath('navigation.courseOverGroundMagnetic');
     const myHeading = useSignalKPath('navigation.headingTrue');
-    const ownMotionRef = useRef({ sog: null, cog: null });
+    const variation = useSignalKPath('navigation.magneticVariation');
+    const ownMotionRef = useRef({ sog: null, cog: null, variation: null });
     // Own motion as seen by the 3D layer: velocity (m/s east, north), time of
     // the own position fix the scene positions are relative to, and the scale
     const motionRef = useRef({ vx: 0, vy: 0, fixAt: 0, scale: 0.7 });
@@ -241,13 +245,17 @@ export const AISProvider = ({ children }) => {
             target.distanceMeters <= MAX_3D_DISTANCE_METERS;
 
         const motion = ownMotionRef.current;
+        target.course = courseOf({
+            sog: target.sog, cogTrue: target.cog, cogMagnetic: target.cogMagnetic,
+            variation: motion.variation, heading: target.heading,
+        });
         const approach = closestApproach({
             rx: x,
             ry: y,
             ownSog: motion.sog,
             ownCog: motion.cog,
             targetSog: target.sog,
-            targetCog: target.cog ?? target.cogMagnetic,
+            targetCog: target.course,
         });
         target.cpaMeters = approach ? approach.cpa : null;
         target.tcpaSeconds = approach ? approach.tcpa : null;
@@ -280,9 +288,8 @@ export const AISProvider = ({ children }) => {
     // stale, not just the targets that happen to report next.
     useEffect(() => {
         myPositionRef.current = myPosition;
-        // A stopped boat's COG is noise: fall back to the heading
-        ownMotionRef.current = { sog: mySog, cog: myCog ?? myHeading };
-        const ownCourse = myCog ?? myHeading;
+        const ownCourse = courseOf({ sog: mySog, cogTrue: myCog, cogMagnetic: myCogMagnetic, variation, heading: myHeading });
+        ownMotionRef.current = { sog: mySog, cog: ownCourse, variation };
         motionRef.current = {
             vx: Number.isFinite(mySog) && Number.isFinite(ownCourse) ? mySog * Math.sin(ownCourse) : 0,
             vy: Number.isFinite(mySog) && Number.isFinite(ownCourse) ? mySog * Math.cos(ownCourse) : 0,
@@ -292,7 +299,7 @@ export const AISProvider = ({ children }) => {
         Object.values(targetsRef.current).forEach(updateSpatial);
         Object.values(atonsRef.current).forEach(updateAtonSpatial);
         dirtyRef.current = true;
-    }, [myPosition, mySog, myCog, myHeading, updateSpatial, updateAtonSpatial]);
+    }, [myPosition, mySog, myCog, myCogMagnetic, variation, myHeading, updateSpatial, updateAtonSpatial]);
 
     // Throttled publication + stale target cleanup
     useEffect(() => {
@@ -548,7 +555,7 @@ const MAX_DEAD_RECKONING_S = 180;
  * @returns {{x: number, z: number}} scene position (north-up layer)
  */
 export const predictScenePosition = (target, motion, now) => {
-    const course = target.cog ?? target.cogMagnetic ?? target.heading;
+    const { course } = target;
     const sog = Number.isFinite(target.sog) ? target.sog : 0;
     const tdt = Math.min(MAX_DEAD_RECKONING_S, Math.max(0, (now - (target.positionAt || now)) / 1000));
     const odt = Math.min(MAX_DEAD_RECKONING_S, Math.max(0, (now - motion.fixAt) / 1000));
