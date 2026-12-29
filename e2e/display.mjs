@@ -101,7 +101,8 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         });
         const send = () => {
             boat.vessel('227000001', { name: 'CARGO', position: at(1500), speedOverGround: 5, courseOverGroundTrue: Math.PI, headingTrue: Math.PI });
-            boat.vessel('227000002', { name: 'BELLE ILE', position: at(1800, -1300), speedOverGround: 0 });
+            // Clear of our course, and of the panels: a label under one of them hides
+            boat.vessel('227000002', { name: 'BELLE ILE', position: at(2500, -1300), speedOverGround: 0 });
         };
         send();
         const sending = setInterval(send, 2000);

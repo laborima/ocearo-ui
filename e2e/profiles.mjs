@@ -52,7 +52,7 @@ const CREWS = [
     {
         name: 'the Baltic, in German, a Bomea boat, no tide at all',
         at: [54.45, 10.25], tide: null, bomea: 'model.glb',
-        config: { language: 'de' }, sees: [/\b12(\.0)? ?m\b/], parts: ['hull', 'keel', 'mast', 'rudder'],
+        config: { language: 'de' }, sees: [/\b12(\.0)? ?m\b/], model: { triangles: 60, length: 10, beam: 3.2 },
     },
     {
         name: 'a Bomea boat whose model cannot be downloaded: another boat is drawn instead',
@@ -66,20 +66,31 @@ const CREWS = [
     },
 ];
 
-/** Triangles of our own boat, and the parts named in her model */
+/**
+ * Triangles of our own boat, and of a Bomea model: hull, keel, rudder, mast and
+ * boom, 12 each, her own sail hidden; with the metres of her hull.
+ */
 const OWN_BOAT = `(async () => {
     const gl = window.__OCEARO_RENDERER;
     const render = gl.render.bind(gl);
     const scene = await new Promise((resolve) => { gl.render = (s, c) => { resolve(s); render(s, c); }; setTimeout(resolve, 3000); });
     gl.render = render;
-    const parts = new Set();
+    const model = { triangles: 0 };
     let own = 0;
-    scene.traverse((o) => { const role = /^part:?trial#(\\w+)/.exec(o.name); if (role) parts.add(role[1]); });
     scene.traverse((o) => {
         if (o.name !== 'own-boat') return;
+        o.traverse((m) => {
+            if (!m.isMesh || m.userData.tag === undefined) return;
+            model.triangles += m.geometry.index.count / 3;
+            if (m.userData.tag !== 'hull') return;
+            m.geometry.computeBoundingBox();
+            const { min, max } = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+            model.length = Math.round((max.z - min.z) / 0.07) / 10;
+            model.beam = Math.round((max.x - min.x) / 0.07) / 10;
+        });
         o.traverse((m) => { if (m.isMesh && m.geometry) own += (m.geometry.index?.count ?? m.geometry.attributes.position?.count ?? 0) / 3; });
     });
-    return { own, parts: [...parts] };
+    return { own, model };
 })()`;
 
 describe('crews', { skip, timeout: 170000, concurrency: process.env.CI ? 1 : 3 }, () => {
@@ -128,13 +139,13 @@ describe('crews', { skip, timeout: 170000, concurrency: process.env.CI ? 1 : 3 }
             assert.deepEqual([place('227000001'), place('227000002')].map((p) => p.map((v) => v + 0)), [[0, -10], [10, 0]]);
             for (const expected of crew.sees) await screen.sees(expected, 8000);
             // The model of the boat may still be loading
-            let { own, parts } = await screen.run(OWN_BOAT);
+            let { own, model } = await screen.run(OWN_BOAT);
             for (let i = 0; i < 20 && own <= (crew.own ?? 50); i += 1) {
                 await wait(500);
-                ({ own, parts } = await screen.run(OWN_BOAT));
+                ({ own, model } = await screen.run(OWN_BOAT));
             }
             assert.ok(own > (crew.own ?? 50), `our own boat is not drawn (${own} triangles)`);
-            for (const part of crew.parts ?? []) assert.ok(parts.includes(part), `no ${part} in ${parts}`);
+            if (crew.model) assert.deepEqual(model, crew.model);
             // The layout of a telephone, not that of a small window
             assert.equal(await screen.run(`!!document.querySelector('button[title][aria-label][aria-expanded]')`), !!crew.phone);
             if (crew.never) assert.doesNotMatch(await screen.text(), crew.never);
