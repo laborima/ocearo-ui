@@ -10,11 +10,12 @@
  * When a jib car is on the inactive (leeward) side it is fully greyed out.
  */
 import React, { useMemo } from 'react';
-import { Sphere, Text } from '@react-three/drei';
+import { Text } from '@react-three/drei';
 import { MathUtils } from 'three';
 import useWrites from '../useTextDetail';
 import useTheme from '../../theme/useTheme';
 import { useSignalKPath } from '../../hooks/useSignalK';
+import { Dots } from '../Baked';
 
 const SLIDER_RADIUS = 4.2;
 const ARC_SPAN_DEG = 30;
@@ -96,11 +97,7 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
                 opacity = 0.5;
             }
 
-            result.push(
-                <Sphere key={i} args={[size, 8, 8]} position={[x, 0, z]}>
-                    <meshBasicMaterial color={markerColor} transparent opacity={opacity} />
-                </Sphere>
-            );
+            result.push({ position: [x, 0, z], size, color: markerColor, opacity });
         }
         return result;
     }, [clamped, centerDeg, color, dim]);
@@ -111,7 +108,7 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
 
     return (
         <group>
-            {markers}
+            <Dots dots={markers} />
             {written && <Text
                 position={[labelX, -0.4, labelZ]}
                 color={color}
@@ -175,11 +172,7 @@ const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) =
                 }
             }
 
-            result.push(
-                <Sphere key={i} args={[size, 8, 8]} position={[x, 0, z]}>
-                    <meshBasicMaterial color={markerColor} transparent opacity={opacity} />
-                </Sphere>
-            );
+            result.push({ position: [x, 0, z], size, color: markerColor, opacity });
         }
         return result;
     }, [clamped, centerDeg, color, active, dim, disabled]);
@@ -190,7 +183,7 @@ const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) =
 
     return (
         <group>
-            {markers}
+            <Dots dots={markers} />
             {written && <Text
                 position={[labelX, -0.4, labelZ]}
                 color={active ? color : disabled}

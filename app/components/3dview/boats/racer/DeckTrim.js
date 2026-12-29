@@ -1,9 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
+import React from 'react';
 import * as THREE from 'three';
 import { RoundedBox } from '@react-three/drei';
 import useTheme from '../../../theme/useTheme';
 import { RIG } from './rig';
 import { deckHeightAt, deckEdgeAt } from './racerGeometry';
+import { part } from '../../batch';
+import { useBaked } from '../../Baked';
 
 const TRACK_RADIUS = 0.03;
 const TICK_EVERY = 0.25; // m between graduations
@@ -50,44 +52,40 @@ const yawAt = (path, f) => {
     return Math.atan2(b.x - a.x, b.z - a.z);
 };
 
-/** Track (a slim rail) laid on the deck along its path, following the camber */
-const useTrack = (path, lift) => {
-    const geometry = useMemo(() => {
-        const pts = Array.from({ length: 17 }, (_, i) => along(path, i / 16, lift));
-        return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, TRACK_RADIUS, 8, false);
-    }, [path, lift]);
-    useEffect(() => () => geometry.dispose(), [geometry]);
-    return geometry;
+/** Track (a slim rail) laid on the deck along its path, following the camber, with its end stops */
+const railParts = (path) => {
+    const points = Array.from({ length: 17 }, (_, i) => along(path, i / 16, TRACK_RADIUS));
+    const stop = new THREE.SphereGeometry(TRACK_RADIUS * 1.8, 12, 8);
+    return [
+        part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, TRACK_RADIUS, 8, false)),
+        ...[0, 1].map((f) => part(stop, { position: along(path, f, TRACK_RADIUS) })),
+    ];
 };
 
-const Track = ({ path, color, tickColor }) => {
-    const geometry = useTrack(path, TRACK_RADIUS);
-    const length = along(path, 0, 0).distanceTo(along(path, 1, 0));
-    const ticks = Math.floor(length / TICK_EVERY);
+/** Graduations across the rail, the middle one longer */
+const tickParts = (path) => {
+    const ticks = Math.floor(along(path, 0, 0).distanceTo(along(path, 1, 0)) / TICK_EVERY);
+    return Array.from({ length: ticks + 1 }, (_, i) => {
+        const f = ticks ? i / ticks : 0;
+        const mid = Math.abs(f - 0.5) < 1e-6;
+        return part(new THREE.BoxGeometry(mid ? 0.34 : 0.2, 0.012, 0.025), { position: along(path, f, 0.012), rotation: [0, yawAt(path, f), 0] });
+    });
+};
+
+/** The traveller and both jib tracks */
+const Tracks = ({ layout, color, tickColor }) => {
+    const paths = [layout.traveller, layout.jib[1], layout.jib[-1]];
+    const rails = useBaked(() => paths.flatMap(railParts), [layout]);
+    const ticks = useBaked(() => paths.flatMap(tickParts), [layout]);
     return (
-        <group>
-            <mesh geometry={geometry}>
+        <>
+            <mesh geometry={rails}>
                 <meshStandardMaterial color={color} roughness={0.35} metalness={0.6} />
             </mesh>
-            {/* End stops */}
-            {[0, 1].map(f => (
-                <mesh key={f} position={along(path, f, TRACK_RADIUS)}>
-                    <sphereGeometry args={[TRACK_RADIUS * 1.8, 12, 8]} />
-                    <meshStandardMaterial color={color} roughness={0.35} metalness={0.6} />
-                </mesh>
-            ))}
-            {/* Graduations across the rail, the middle one longer */}
-            {Array.from({ length: ticks + 1 }, (_, i) => {
-                const f = ticks ? i / ticks : 0;
-                const mid = Math.abs(f - 0.5) < 1e-6;
-                return (
-                    <mesh key={i} position={along(path, f, 0.012)} rotation={[0, yawAt(path, f), 0]}>
-                        <boxGeometry args={[mid ? 0.34 : 0.2, 0.012, 0.025]} />
-                        <meshBasicMaterial color={tickColor} />
-                    </mesh>
-                );
-            })}
-        </group>
+            <mesh geometry={ticks}>
+                <meshBasicMaterial color={tickColor} />
+            </mesh>
+        </>
     );
 };
 
@@ -119,7 +117,7 @@ const DeckTrim = ({ mainCar = 0.5, jibCar = 0.5, leeward = -1, layout = trimLayo
 
     return (
         <group>
-            <Track path={layout.traveller} color={scene.rigging} tickColor={scene.compass} />
+            <Tracks layout={layout} color={scene.rigging} tickColor={scene.compass} />
             <Car position={along(layout.traveller, mainCar ?? 0.5, TRACK_RADIUS)} yaw={Math.PI / 2}
                 size={[0.42, 0.13, 0.26]} color={accent} />
             {[1, -1].map((side) => {
@@ -127,11 +125,8 @@ const DeckTrim = ({ mainCar = 0.5, jibCar = 0.5, leeward = -1, layout = trimLayo
                 const active = side === leeward;
                 const f = jibCar ?? 0.5;
                 return (
-                    <group key={side}>
-                        <Track path={path} color={scene.rigging} tickColor={scene.compass} />
-                        <Car position={along(path, f, TRACK_RADIUS)} yaw={yawAt(path, f)}
-                            size={[0.2, 0.12, 0.4]} color={active ? accent : scene.markerDim} opacity={active ? 1 : 0.7} />
-                    </group>
+                    <Car key={side} position={along(path, f, TRACK_RADIUS)} yaw={yawAt(path, f)}
+                        size={[0.2, 0.12, 0.4]} color={active ? accent : scene.markerDim} opacity={active ? 1 : 0.7} />
                 );
             })}
         </group>

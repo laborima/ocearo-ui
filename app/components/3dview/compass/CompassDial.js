@@ -5,11 +5,12 @@
  * Designed for the Ocearo UI with touch-optimized interactions.
  */
 import React, { useMemo } from 'react';
-import { Ring, Sphere, Text } from '@react-three/drei';
+import { Ring, Text } from '@react-three/drei';
 import { DoubleSide, MathUtils } from 'three';
 import useTheme from '../../theme/useTheme';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import configService from '../../settings/ConfigService';
+import { Dots } from '../Baked';
 
 /**
  * StaticMarkers Component
@@ -25,8 +26,9 @@ import configService from '../../settings/ConfigService';
  * @param {number} markerColorRed - Color for red zone markers
  */
 const StaticMarkers = React.memo(({ radius, isOuter, markerColorPrimary, markerColorGreen, markerColorRed }) => {
-  const markers = useMemo(() => {
-    const markersArray = [];
+  const { labels, dots } = useMemo(() => {
+    const labels = [];
+    const dots = [];
     
     for (let deg = 0; deg < 360; deg += 10) {
       const angle = MathUtils.degToRad(deg - 90);
@@ -48,7 +50,7 @@ const StaticMarkers = React.memo(({ radius, isOuter, markerColorPrimary, markerC
         else if (deg === 270) label = "W";
         else label = deg.toString();
         
-        markersArray.push(
+        labels.push(
           <Text characters="NESW0123456789"
             key={`text-${deg}`}
             position={[x, 0.02, z]}
@@ -63,25 +65,13 @@ const StaticMarkers = React.memo(({ radius, isOuter, markerColorPrimary, markerC
           </Text>
         );
       } else {
-        markersArray.push(
-          <Sphere
-            key={`marker-${isOuter ? 'outer' : 'inner'}-${deg}`}
-            args={[markerSize / 2, 16, 16]}
-            position={[x, 0, z]}
-          >
-            <meshBasicMaterial 
-                color={currentMarkerColor} 
-                transparent={true} 
-                opacity={isMainMarker ? 0.8 : 0.4} 
-            />
-          </Sphere>
-        );
+        dots.push({ position: [x, 0, z], size: markerSize / 2, color: currentMarkerColor, opacity: isMainMarker ? 0.8 : 0.4 });
       }
     }
-    return markersArray;
+    return { labels, dots };
   }, [radius, isOuter, markerColorPrimary, markerColorGreen, markerColorRed]);
 
-  return <>{markers}</>;
+  return <>{labels}<Dots dots={dots} segments={16} /></>;
 });
 
 StaticMarkers.displayName = 'StaticMarkers';

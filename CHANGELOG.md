@@ -10,6 +10,7 @@
 ### Changed
 
 - **One collision calculation for the display and the voice** of ocearo-core: they give the same closest point and the same right of way.
+- **Lighter 3D view of our own boat**: the fixed parts of the boat, the compass and the trim marks are drawn together, with the same look. A detailed boat imported from Bomea gains the most.
 - **Lighter 3D view with many AIS vessels**: distant ones are drawn with a simpler model that looks the same from there.
 - **New name in the App Store**: "Ocearo – 3D sailing display".
 

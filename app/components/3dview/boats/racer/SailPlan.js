@@ -10,6 +10,8 @@ import { tensionToColor } from '../../sail/SailTrimUtils';
 import { RIG } from './rig';
 import { makeSailGeometry } from './sailGeometry';
 import SailFlow from './SailFlow';
+import { part } from '../../batch';
+import { useBaked } from '../../Baked';
 import { useOcearoContext } from '../../../context/OcearoContext';
 
 export { makeSailGeometry };
@@ -101,9 +103,17 @@ const telltalePoints = (origin, chord, normal, state, side) => {
         .toArray());
 };
 
+/** A polyline as separate segments, to draw several with one <Line segments> */
+const segmentsOf = (points) => points.slice(1).flatMap((p, i) => [points[i], p]);
+
 const SailMesh = ({ geometry, color, opacity, edge, stripe, accent, label, labelOutline }) => {
     const written = useWrites('sailDraft');
     useEffect(() => () => geometry.dispose(), [geometry]);
+    const stripes = geometry.userData.stripes ?? [];
+    const deepest = useBaked(() => {
+        const ball = new THREE.SphereGeometry(0.09, 10, 8);
+        return stripes.map((s) => part(ball, { position: s.deepest }));
+    }, [geometry]);
     const mid = geometry.userData.stripes?.[Math.floor((geometry.userData.stripes.length - 1) / 2)];
     return (
         <group>
@@ -112,16 +122,14 @@ const SailMesh = ({ geometry, color, opacity, edge, stripe, accent, label, label
             </mesh>
             <Line points={geometry.userData.outline} color={edge} lineWidth={1.5} transparent opacity={0.9} />
             {/* Draft stripes, the deepest point marked */}
-            {geometry.userData.stripes?.map(s => (
-                <group key={s.v}>
-                    <Line points={s.lee} color={stripe} lineWidth={2} />
-                    <Line points={s.windward} color={stripe} lineWidth={2} />
-                    <mesh position={s.deepest} renderOrder={4}>
-                        <sphereGeometry args={[0.09, 10, 8]} />
+            {stripes.length > 0 && (
+                <>
+                    <Line segments points={stripes.flatMap((s) => [...segmentsOf(s.lee), ...segmentsOf(s.windward)])} color={stripe} lineWidth={2} />
+                    <mesh geometry={deepest} renderOrder={4}>
                         <meshBasicMaterial color={accent} />
                     </mesh>
-                </group>
-            ))}
+                </>
+            )}
             {written && label && mid && (
                 <Billboard position={mid.deepest.clone().addScaledVector(mid.frame.normal, 0.5).toArray()}>
                     {/* Drawn over the sails so a sail in front never hides it */}
@@ -137,18 +145,20 @@ const SailMesh = ({ geometry, color, opacity, edge, stripe, accent, label, label
 };
 
 /** Telltales on a sail: pairs (windward / leeward faces) at each stripe */
-const Telltales = ({ geometry, at, states, colors }) => (
-    <group>
-        {geometry.userData.stripes.map((s, i) => {
-            const origin = s.point(at);
-            return [1, -1].map(side => (
-                <Line key={`${s.v}${side}`}
-                    points={telltalePoints(origin, s.frame.chord, s.frame.normal, states[i], side)}
-                    color={side > 0 ? colors.lee : colors.windward} lineWidth={5} />
-            ));
-        })}
-    </group>
-);
+const Telltales = ({ geometry, at, states, colors }) => {
+    const points = [];
+    const vertexColors = [];
+    geometry.userData.stripes.forEach((s, i) => {
+        const origin = s.point(at);
+        for (const side of [1, -1]) {
+            const ribbon = segmentsOf(telltalePoints(origin, s.frame.chord, s.frame.normal, states[i], side));
+            const color = new THREE.Color(side > 0 ? colors.lee : colors.windward);
+            points.push(...ribbon);
+            vertexColors.push(...ribbon.map(() => color));
+        }
+    });
+    return <Line segments points={points} vertexColors={vertexColors} lineWidth={5} />;
+};
 
 /**
  * Cruiser-racer sail plan, drawn to trim by: main (reefed by the wind) and
@@ -245,7 +255,7 @@ const SailPlan = ({ awa = 0.6, boomAngle, sails, trim, mainCarAt, jibCarAt, rig 
     // Load colours from the trim model, tinted red at night
     const loadColor = (x) => {
         const { r, g, b } = tensionToColor(x ?? 0.3);
-        return `#${tintForTheme(theme, new THREE.Color(r, g, b)).getHexString()}`;
+        return tintForTheme(theme, new THREE.Color(r, g, b));
     };
     const telltaleColors = {
         // Port face red, starboard face green, as on real telltales
@@ -265,6 +275,13 @@ const SailPlan = ({ awa = 0.6, boomAngle, sails, trim, mainCarAt, jibCarAt, rig 
         ...rig.backstay.ends.map(end => [rig.backstay.split, end]),
     ];
 
+    const lines = [
+        ...(geometry.jibClew && jibCarAt ? [{ from: geometry.jibClew.toArray(), to: jibCarAt, load: trim?.tensions?.jibSheet }] : []),
+        ...(backstay || []).map(([from, to]) => ({ from, to, load: trim?.tensions?.backstay })),
+        { from: vangFoot.toArray(), to: vangBoom.toArray(), load: trim?.tensions?.vang },
+        { from: sheetOnBoom.toArray(), to: traveller, load: trim?.tensions?.mainSheet },
+    ];
+
     return (
         <group>
             <SailMesh geometry={geometry.main} color={scene.sail} opacity={0.85} edge={scene.rigging} stripe={scene.compass} accent={accent} labelOutline={scene.background}
@@ -279,16 +296,9 @@ const SailPlan = ({ awa = 0.6, boomAngle, sails, trim, mainCarAt, jibCarAt, rig 
             )}
             {!isSpi && <Telltales geometry={geometry.fore} at={0.12} states={jibStates} colors={telltaleColors} />}
             <Telltales geometry={geometry.main} at={0.97} states={mainStates} colors={telltaleColors} />
-            {/* Jib sheet from the clew to its car: the sheeting angle */}
-            {geometry.jibClew && jibCarAt && (
-                <Line points={[geometry.jibClew.toArray(), jibCarAt]} color={loadColor(trim?.tensions?.jibSheet)} lineWidth={2.5} />
-            )}
-            {backstay && backstay.map((points, i) => (
-                <Line key={i} points={points} color={loadColor(trim?.tensions?.backstay)} lineWidth={2.5} />
-            ))}
-            {/* Vang and mainsheet, coloured by load */}
-            <Line points={[vangFoot.toArray(), vangBoom.toArray()]} color={loadColor(trim?.tensions?.vang)} lineWidth={2.5} />
-            <Line points={[sheetOnBoom.toArray(), traveller]} color={loadColor(trim?.tensions?.mainSheet)} lineWidth={2.5} />
+            {/* Jib sheet from the clew to its car (the sheeting angle), backstay, vang and mainsheet, coloured by load */}
+            <Line segments points={lines.flatMap(({ from, to }) => [from, to])} lineWidth={2.5}
+                vertexColors={lines.flatMap(({ load }) => { const color = loadColor(load); return [color, color]; })} />
         </group>
     );
 };

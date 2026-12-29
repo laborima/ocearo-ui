@@ -9,6 +9,7 @@ import SailPlan, { boomAngleWithTraveller } from '../racer/SailPlan';
 import DeckTrim, { jibCarSheave, mainCarSheave, trimLayout } from '../racer/DeckTrim';
 import { chooseSails } from '../racer/rig';
 import { fetchModelFile } from '../../../services/BomeaService';
+import { batchMeshes } from '../../batch';
 
 /**
  * A boat imported from Bomea (Settings, Vessel, Find on Bomea): its glTF,
@@ -26,6 +27,18 @@ import { fetchModelFile } from '../../../services/BomeaService';
 const ROLE = /#([a-z]+)/i;
 const SAILS = /^(main|mainsail|genoa|jib|gennaker|spinnaker|sails?|lazybag)$/i;
 const role = (o) => (ROLE.exec(o.name || '')?.[1] || '').toLowerCase();
+/** Parts painted in the hull's colour: 'hull', or 'deck' for the deck and the cabin */
+const paint = (o) => {
+    const roles = [role(o.parent || o), role(o)];
+    return roles.includes('hull') ? 'hull' : roles.some((r) => r === 'deck' || r === 'cabin') ? 'deck' : '';
+};
+/** Matte like the other boats */
+const matte = (_, material) => {
+    const m = material.clone();
+    if ('metalness' in m) m.metalness = Math.min(m.metalness, 0.1);
+    if ('roughness' in m) m.roughness = Math.max(m.roughness, 0.7);
+    return m;
+};
 
 /** Bomea frame → Ocearo frame (bow +X → -Z, starboard +Z → +X) */
 const toO = (v) => [v.z, v.y, -v.x];
@@ -96,7 +109,6 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
         const root = gltf.clone(true);
         root.traverse((o) => {
             if (SAILS.test(role(o))) o.visible = false;
-            if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
         });
         const m = measureRig(root, boat?.bomea?.rig || {});
         // Boom and rudder move: each one hangs from a pivot at its gooseneck / stock
@@ -113,26 +125,30 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
             return p;
         };
         const g = m.rig.gooseneck;
-        const boomPivot = pivot('boom', new THREE.Vector3(-g[2], g[1], g[0]));
-        const rudderPivot = pivot('rudder', m.rudderPivot);
-        return { root, m, boomPivot, rudderPivot };
+        const moving = [pivot('boom', new THREE.Vector3(-g[2], g[1], g[0])), pivot('rudder', m.rudderPivot)];
+        // Hundreds of parts, a draw call each: fixed ones together, those of the boom and of the rudder on their pivots
+        const look = { finish: matte, tag: paint };
+        const fixed = batchMeshes(root, { ...look, apart: moving.filter(Boolean) });
+        const batches = [fixed];
+        const [boomPivot, rudderPivot] = moving.map((from) => {
+            if (!from) return null;
+            const batch = batchMeshes(from, look);
+            batch.group.position.copy(from.position);
+            fixed.group.add(batch.group);
+            batches.push(batch);
+            return batch.group;
+        });
+        return { root: fixed.group, m, boomPivot, rudderPivot, dispose: () => batches.forEach((batch) => batch.dispose()) };
     }, [gltf, boat]);
+    useEffect(() => () => parts.dispose(), [parts]);
 
-    // Hull colour: the user's or the theme's own-boat colour on the hull and deck, matte like the other boats
+    // The user's hull colour, or the theme's own-boat colour, on the hull and the deck
     useEffect(() => {
-        const color = new THREE.Color(hullColor || scene.ownHull);
         parts.root.traverse((o) => {
-            if (!o.isMesh || !o.material) return;
-            const mats = Array.isArray(o.material) ? o.material : [o.material];
-            o.material = mats.map((mt) => {
-                const c = mt.clone();
-                if (/^(hull|deck|cabin)$/.test(role(o.parent || o)) || /^(hull|deck|cabin)$/.test(role(o))) c.color = color.clone();
-                if (alert && /^(hull)$/.test(role(o.parent || o))) c.color = new THREE.Color(scene.giveWay || '#ffa64d');
-                if ('metalness' in c) c.metalness = Math.min(c.metalness, 0.1);
-                if ('roughness' in c) c.roughness = Math.max(c.roughness, 0.7);
-                return c;
-            });
-            if (o.material.length === 1) o.material = o.material[0];
+            const { tag } = o.userData;
+            if (!o.isMesh || !tag) return;
+            const color = alert && tag === 'hull' ? scene.giveWay || '#ffa64d' : hullColor || scene.ownHull;
+            [o.material].flat().forEach((m) => m.color.set(color));
         });
     }, [parts, hullColor, alert, scene]);
 
