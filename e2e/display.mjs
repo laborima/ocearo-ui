@@ -9,6 +9,7 @@ import { existsSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { HERE, startBoat } from './boat.mjs';
 import { findBrowser, openBrowser } from './browser.mjs';
+import { brokenTexts, drawn, FLEET } from './reading.mjs';
 
 const command = findBrowser();
 // Never skipped before a release (CI): the trials then fail
@@ -34,33 +35,6 @@ const PILOT = {
 const at = (metres, aside = 0) => ({ latitude: HERE.latitude + metres / 111320, longitude: HERE.longitude + aside / 77190 });
 const LAYERS = { oceanMode: 'black', ais: true, showPolar: true, showSeamarks: true };
 
-/** The texts as written in the page, before the capitals of the style sheet */
-const TEXTS = `(() => {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const texts = [];
-    while (walker.nextNode()) {
-        const { parentElement: p, textContent: text } = walker.currentNode;
-        if (text.trim() && !/SCRIPT|STYLE|NOSCRIPT/.test(p.tagName) && p.checkVisibility()) texts.push(text.trim());
-    }
-    return texts;
-})()`;
-/** Every vessel drawn: { mmsi: [x, z] }, read from the 3D scene itself */
-const FLEET = `(async () => {
-    const gl = window.__OCEARO_RENDERER;
-    if (!gl) return null;
-    const render = gl.render.bind(gl);
-    const scene = await new Promise((resolve) => { gl.render = (s, c) => { resolve(s); render(s, c); }; setTimeout(resolve, 3000); });
-    gl.render = render;
-    const fleet = {};
-    scene?.traverse((o) => { if (o.userData.mmsi && o.visible) fleet[o.userData.mmsi.slice(-9)] = [o.position.x, o.position.z]; });
-    return fleet;
-})()`;
-
-// Never right on a screen: a code name, a missing value, a key without its text
-const BROKEN = [/\bunknown\b/i, /\bundefined\b/, /\bNaN\b/, /\[object/, /^[a-z]+[A-Z][a-zA-Z]*$/, /^[a-z]\w*(\.[a-z]\w*)+$/, /\{\{/];
-// English left in French or German ("wind" is German too)
-const ENGLISH = { fr: /\b(loading|the|wind|speed|heading|depth|with|from|not|your)\b/i, de: /\b(loading|the|speed|heading|depth|with|from|not|your)\b/i };
-
 describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
     let browser;
     before(async () => { browser = await openBrowser(command, { kiosk: true }); });
@@ -75,15 +49,6 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         t.after(screen.close);
         return { boat, screen };
     };
-    const drawn = async (screen, count) => {
-        for (let i = 0; i < 60; i += 1) {
-            const fleet = await screen.run(FLEET);
-            if (Object.keys(fleet ?? {}).length >= count) return fleet;
-            await wait(500);
-        }
-        throw new Error(`Not ${count} vessels in the 3D view:\n${await screen.text()}`);
-    };
-
     test('vessels that only send their position are drawn in 3D, under their MMSI', async (t) => {
         const { boat, screen } = await board(t);
         await screen.sees(/SOG/, 30000);
@@ -98,7 +63,7 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         await screen.sees(/227000001/);
         await screen.sees(/BELLE ILE/);
         // Our own boat and the sea are there with them
-        assert.ok(await screen.run('window.__OCEARO_RENDERER.info.render.triangles') > 20000, 'the 3D view is empty');
+        await screen.until('our boat and the sea in 3D', async () => await screen.run('window.__OCEARO_RENDERER.info.render.triangles') > 20000);
         assert.doesNotMatch(await screen.text(), /unknown/i);
     });
 
@@ -133,9 +98,7 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
             const { boat, screen: first } = await board(t, { language, viewMode: 'app', currentView: 'autopilot' });
             const problems = [];
             const check = async (screen, view) => {
-                for (const text of await screen.run(TEXTS)) {
-                    if (BROKEN.some((wrong) => wrong.test(text)) || ENGLISH[language].test(text)) problems.push(`${view}: ${text}`);
-                }
+                problems.push(...(await brokenTexts(screen, language)).map((text) => `${view}: ${text}`));
             };
             await wait(6000);
             await check(first, 'autopilot');

@@ -26,7 +26,7 @@ const frame = (text) => {
 
 export const startBoat = async () => {
     const sockets = new Set();
-    const state = { values: {}, vessels: {}, speaks: { alarms: false, collisions: false }, posts: [], mode: 'sailing' };
+    const state = { files: {}, values: {}, vessels: {}, speaks: { alarms: false, collisions: false }, posts: [], mode: 'sailing' };
 
     const delta = (context, values, at = Date.now()) => JSON.stringify({
         context, updates: [{ $source: 'trial', timestamp: new Date(at).toISOString(), values: Object.entries(values).map(([path, value]) => ({ path, value })) }],
@@ -39,6 +39,7 @@ export const startBoat = async () => {
         const json = (body, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
         if (req.method !== 'GET') {
             state.posts.push(pathname);
+            state.onPost?.(pathname);
             return json({ state: 'COMPLETED', statusCode: 200 });
         }
         if (pathname === '/signalk') {
@@ -52,6 +53,10 @@ export const startBoat = async () => {
         if (state.pilot && pathname === '/signalk/v2/api/vessels/self/autopilots') return json({ pilot: { provider: 'trial', isDefault: true } });
         if (state.pilot && pathname.startsWith('/signalk/v2/api/vessels/self/autopilots/')) return json(state.pilot);
         if (pathname === '/signalk/v2/features') return json({ apis: ['notifications', 'course'], plugins: [] });
+        if (state.files[pathname]) {
+            res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+            return res.end(state.files[pathname]);
+        }
         const file = normalize(pathname.replace(/^\/ocearo-ui/, '')).replace(/\/$/, '/index.html');
         try {
             const body = await readFile(join(OUT, file));

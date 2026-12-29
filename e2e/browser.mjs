@@ -44,9 +44,11 @@ export const openBrowser = async (command, { kiosk }) => {
     const socket = new WebSocket(address);
     await new Promise((resolve) => { socket.onopen = resolve; });
     const waiting = new Map();
+    const crashes = [];
     let last = 0;
     socket.onmessage = ({ data }) => {
-        const { id, result, error } = JSON.parse(data);
+        const { id, result, error, method, params, sessionId } = JSON.parse(data);
+        if (method === 'Runtime.exceptionThrown') crashes.push({ sessionId, text: params.exceptionDetails.exception?.description ?? params.exceptionDetails.text });
         if (!waiting.has(id)) return;
         const { resolve, reject } = waiting.get(id);
         waiting.delete(id);
@@ -61,13 +63,16 @@ export const openBrowser = async (command, { kiosk }) => {
     /**
      * A page of its own: no setting or answer left by another trial.
      * @param {Object} [config] - settings of the display (see ConfigService)
+     * @param {{width, height, mobile}} [size] - of the screen
      */
-    const open = async (url, config) => {
+    const open = async (url, config, size) => {
         const { browserContextId } = await call('Target.createBrowserContext');
         const { targetId } = await call('Target.createTarget', { url: 'about:blank', browserContextId });
         const { sessionId } = await call('Target.attachToTarget', { targetId, flatten: true });
         const page = (method, params) => call(method, params, sessionId);
         await page('Page.enable');
+        await page('Runtime.enable');
+        if (size) await page('Emulation.setDeviceMetricsOverride', { deviceScaleFactor: 1, mobile: false, ...size });
         await page('Page.addScriptToEvaluateOnNewDocument', { source: LISTEN });
         if (config) {
             await page('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('ocearoConfig', ${JSON.stringify(JSON.stringify(config))}); localStorage.setItem('ocearo-language', ${JSON.stringify(config.language ?? 'en')})` });
@@ -92,12 +97,20 @@ export const openBrowser = async (command, { kiosk }) => {
             text,
             sees: (expected, timeout) => until(expected, async () => expected.test(await text()), timeout),
             noLongerSees: (expected, timeout) => until(`the end of ${expected}`, async () => !expected.test(await text()), timeout),
+            /** Errors of the program nobody caught */
+            crashes: () => crashes.filter((crash) => crash.sessionId === sessionId).map(({ text: what }) => what),
             /** The notes played during the next `ms`, without repeats */
             hears: async (ms = 2500) => {
                 await run('window.__notes.length = 0');
                 await sleep(ms);
                 return [...new Set(await run('window.__notes'))].sort((a, b) => a - b);
             },
+            /** Waits for exactly these notes, whatever the pace of a busy computer */
+            sounds: async (notes, timeout = 12000) => {
+                await run('window.__notes.length = 0');
+                await until(`the notes ${notes}`, async () => String([...new Set(await run('window.__notes'))].sort((a, b) => a - b)) === String(notes), timeout);
+            },
+            until,
             /** A click of the mouse */
             tap: async (x, y) => {
                 for (const type of ['mousePressed', 'mouseReleased']) await page('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });

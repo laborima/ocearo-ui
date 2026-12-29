@@ -56,7 +56,7 @@ describe('alarm trials', { skip, timeout: 180000, concurrency: 3 }, () => {
         assert.deepEqual(await screen.hears(), []);
         raise(boat, 'mob', 'emergency', 'Person overboard', { position: HERE, createdAt: new Date().toISOString() });
         await screen.sees(/man overboard/i);
-        assert.deepEqual(await screen.hears(), SIREN);
+        await screen.sounds(SIREN);
         raise(boat, 'mob', 'normal', '');
         await screen.noLongerSees(/man overboard/i);
         assert.deepEqual(await screen.hears(), []);
@@ -69,14 +69,14 @@ describe('alarm trials', { skip, timeout: 180000, concurrency: 3 }, () => {
         await screen.noLongerSees(/Touch the screen/);
         raise(boat, 'mob', 'emergency', 'Person overboard');
         await screen.sees(/man overboard/i);
-        assert.deepEqual(await screen.hears(), SIREN);
+        await screen.sounds(SIREN);
     });
 
     test('a vessel on a collision course sounds, unless ocearo-core says it', async (t) => {
         const [here, spoken] = await Promise.all([board(t), board(t, { speaks: { alarms: true, collisions: true } })]);
         for (const { boat } of [here, spoken]) boat.vessel('227000001', ahead(1500));
         await here.screen.sees(/collision risk · cargo/i);
-        assert.deepEqual(await here.screen.hears(4500), BEEPS);
+        await here.screen.sounds(BEEPS);
         assert.deepEqual(await spoken.screen.hears(), []);
         // She turns away
         here.boat.vessel('227000001', { ...ahead(1500), courseOverGroundTrue: 0, speedOverGround: 8 });
@@ -89,7 +89,7 @@ describe('alarm trials', { skip, timeout: 180000, concurrency: 3 }, () => {
         const drag = (status) => raise(boat, 'navigation.anchor.drag', 'emergency', 'Anchor dragging: 60 m', { id, status: { canAcknowledge: true, canSilence: false, ...status } });
         drag({ acknowledged: false });
         await screen.sees(/Anchor dragging: 60 m/);
-        assert.deepEqual(await screen.hears(4500), BEEPS);
+        await screen.sounds(BEEPS);
         await screen.tapButton('Acknowledge');
         await screen.noLongerSees(/Anchor dragging/);
         assert.deepEqual(boat.state.posts.filter((path) => path.includes('/notifications/')), [`/signalk/v2/api/notifications/${id}/acknowledge`]);
@@ -104,7 +104,7 @@ describe('alarm trials', { skip, timeout: 180000, concurrency: 3 }, () => {
         boat.vessel('972000001', { name: 'MOB BEACON', position: { latitude: HERE.latitude + 1 / 60, longitude: HERE.longitude }, state: 'ais-sart' });
         await screen.sees(/distress beacon/i);
         await screen.sees(/\b1 nm/i);
-        assert.deepEqual(await screen.hears(), SIREN);
+        await screen.sounds(SIREN);
     });
 
     test('the server lost, then the position, are said; the display recovers by itself', async (t) => {
@@ -113,7 +113,7 @@ describe('alarm trials', { skip, timeout: 180000, concurrency: 3 }, () => {
         await screen.hears();
         await boat.cut();
         await screen.sees(/Link with the boat's server lost/, 20000);
-        assert.deepEqual(await screen.hears(4500), BEEPS);
+        await screen.sounds(BEEPS);
         await boat.back();
         await screen.noLongerSees(/server lost/, 30000);
         assert.deepEqual(await screen.hears(), []);
