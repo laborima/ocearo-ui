@@ -1,3 +1,15 @@
+## [Unreleased]
+
+### Added
+
+- **AIS vessels once zoomed out**: bigger marks, coloured by right of way, with their names. A tap on one opens her card, as in the boat view.
+- **Courses and collisions on the zoomed out map**: where every vessel and our boat will be in the next minutes (6 to 60, by the height of the view) and, for a collision course, the closest point.
+
+### Changed
+
+- **The zoomed out view only shows what was chosen**: the forecast wind follows the wind layer of the boat view, the rain and the recorded voyages are off until asked for, and the AIS vessels follow the AIS layer.
+- **Distant AIS vessels are drawn bigger** in the boat view, to be seen and tapped.
+
 ## [2.3.1] - 2026-12-29
 
 ### Fixed

@@ -69,6 +69,41 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         assert.doesNotMatch(await screen.text(), /unknown/i);
     });
 
+    test('zoomed out, the vessels stay to be seen and tapped, with nothing that was not chosen', async (t) => {
+        const { boat, screen } = await board(t);
+        await screen.sees(/SOG/, 30000);
+        // Six miles off, where her 3D model is not drawn, and coming at us
+        const send = () => {
+            boat.set({ 'navigation.speedOverGround': 3 });
+            boat.vessel('227000001', { name: 'CARGO', position: at(6000), speedOverGround: 6, courseOverGroundTrue: Math.PI, headingTrue: Math.PI, design: { type: 70, length: 120, beam: 20 } });
+        };
+        send();
+        const sending = setInterval(send, 2000);
+        t.after(() => clearInterval(sending));
+        const height = `parseFloat((document.body.innerText.match(/Height\\s+([\\d.,]+)/i)?.[1] ?? '0').replace(',', ''))`;
+        await screen.run(`(async () => {
+            const canvas = document.querySelector('canvas');
+            for (let i = 0; i < 200 && ${height} < 4; i++) {
+                canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true, clientX: 300, clientY: 300 }));
+                await new Promise((resolve) => setTimeout(resolve, 40));
+            }
+        })()`);
+        // Her name is over her mark, and the time ahead at the end of our course
+        const label = (text) => `[...document.querySelectorAll('.globe-label [data-rank]')].find((e) => e.textContent.includes('${text}') && e.getBoundingClientRect().width > 0)`;
+        await screen.until('her name on the map', () => screen.run(`!!${label('CARGO')}`));
+        assert.ok(await screen.run(`!!${label(' min')}`), 'the time ahead is written');
+        assert.doesNotMatch(await screen.text(), /Open-Meteo/, 'no forecast that was not asked for');
+        const tap = () => screen.run(`(() => {
+            const canvas = document.querySelector('canvas');
+            const box = ${label('CARGO')}.getBoundingClientRect();
+            const at = { bubbles: true, pointerId: 1, isPrimary: true, button: 0, clientX: box.x + box.width / 2, clientY: box.bottom + 26 };
+            canvas.dispatchEvent(new PointerEvent('pointerdown', { ...at, buttons: 1 }));
+            canvas.dispatchEvent(new PointerEvent('pointerup', at));
+        })()`);
+        await tap();
+        await screen.sees(/227000001/);
+    });
+
     test('a feed five minutes late neither sends the vessels across the screen nor back', async (t) => {
         const { boat, screen } = await board(t);
         await screen.sees(/SOG/, 30000);

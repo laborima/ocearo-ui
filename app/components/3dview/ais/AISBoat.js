@@ -91,12 +91,12 @@ const HIT_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
 const MIN_HIT_SIZE = 8; // scene units
 
 /** Name and speed over a vessel, the nearest ones first where they meet */
-const VesselLabel = ({ name, sog, rank }) => {
+export const VesselLabel = ({ name, sog, rank, color = null }) => {
     const ref = useRef(null);
     useHudClearance(ref);
     return (
         <div ref={ref} data-rank={rank} className="whitespace-nowrap px-1.5 py-px rounded-md text-caption tabular-nums"
-            style={{ color: '#fff', background: 'rgba(10, 16, 22, 0.66)' }}>
+            style={{ color: '#fff', background: color ? `color-mix(in srgb, ${color} 80%, transparent)` : 'rgba(10, 16, 22, 0.66)' }}>
             <span className="font-semibold">{name}</span>
             {sog > 0.2 && <span className="opacity-75"> {convertSpeedUnit(sog)} {getSpeedUnitLabel()}</span>}
         </div>

@@ -54,9 +54,12 @@ export const onGlobeRequest = (listener) => {
     return () => globeListeners.delete(listener);
 };
 
-/** What is drawn over the globe's maps, remembered on this display */
-const LAYERS_KEY = 'ocearoGlobeLayers';
-const DEFAULT_LAYERS = { wind: true, rain: true, voyages: true };
+/**
+ * What only the globe can draw over its maps, remembered on this display:
+ * nothing the crew has not asked for. The wind is the layer of the boat view.
+ */
+const LAYERS_KEY = 'ocearoGlobeExtras';
+const DEFAULT_LAYERS = { rain: false, voyages: false };
 let globeLayers = DEFAULT_LAYERS;
 let layersRead = false;
 export const getGlobeLayers = () => {

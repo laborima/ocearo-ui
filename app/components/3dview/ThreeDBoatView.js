@@ -95,7 +95,7 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
                 fogColor={states.oceanMode === 'water' ? scene.skyHorizon : undefined} />
 
             {/* Zoomed out: the chart, then the whole Earth */}
-            <GlobeLayer localRef={localRef} y={-3.2} far={far} />
+            <GlobeLayer localRef={localRef} y={-3.2} far={far} selection={selection} onSelect={onUpdateInfoPanel} />
 
             <group ref={localRef} position={[0, -3, 0]}>
                 {/* What loads a model or a font waits on its own (Suspense): a slow

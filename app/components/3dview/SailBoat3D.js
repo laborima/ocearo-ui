@@ -15,6 +15,7 @@ import RacerBoat from './boats/racer/RacerBoat';
 import CatamaranBoat from './boats/catamaran/CatamaranBoat';
 import { WindsurfRider, WingRider } from './boats/rider/RiderBoat';
 import BomeaBoat from './boats/bomea/BomeaBoat';
+import { getGlobeState } from './hud/viewStore';
 
 // Boats with their own component: generated in code, or an animated glTF
 // with its rider (windsurf, wing foil)
@@ -255,6 +256,8 @@ const SailBoat3D = ({ showSail = false, onUpdateInfoPanel, sailTrimData = null, 
 
     // Our boat's card is live (InfoPanel reads Signal K); a tap toggles it
     const handleInfoPanelToggle = () => {
+        // Hidden under the maps of the globe, she can still be hit
+        if (getGlobeState().active) return;
         onUpdateInfoPanel?.(prev => (prev?.kind === 'own' ? null : { kind: 'own' }));
     };
 

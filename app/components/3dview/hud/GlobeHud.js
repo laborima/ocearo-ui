@@ -1,9 +1,10 @@
 'use client';
-import React, { useSyncExternalStore } from 'react';
+import React, { useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCloudRain, faMinus, faPlus, faRoute, faWind } from '@fortawesome/free-solid-svg-icons';
 import { convertDistanceUnit, getDistanceUnitLabel } from '../../utils/UnitConversions';
+import { useOcearoContext } from '../../context/OcearoContext';
 import { ATTRIBUTION } from '../globe/globeSources';
 import { getGlobeForecast, getGlobeLayers, getGlobeState, requestGlobe, subscribeView, toggleGlobeLayer } from './viewStore';
 
@@ -30,18 +31,28 @@ export const GlobeZoom = () => {
 
 const LAYERS = [['wind', faWind], ['rain', faCloudRain], ['voyages', faRoute]];
 const serverLayers = {};
-export const useGlobeLayers = () => useSyncExternalStore(subscribeView, getGlobeLayers, () => serverLayers);
+/** What the crew has chosen to see over the maps; the wind is the same choice as in the boat view */
+export const useGlobeLayers = () => {
+    const extras = useSyncExternalStore(subscribeView, getGlobeLayers, () => serverLayers);
+    const wind = !!useOcearoContext().states.showWind;
+    return useMemo(() => ({ ...extras, wind }), [extras, wind]);
+};
+export const useToggleGlobeLayer = () => {
+    const { toggleState } = useOcearoContext();
+    return (key) => (key === 'wind' ? toggleState('showWind') : toggleGlobeLayer(key));
+};
 
 /** What is drawn over the maps: forecast wind and rain, recorded voyages */
 const GlobeLayers = () => {
     const { t } = useTranslation();
     const layers = useGlobeLayers();
+    const toggle = useToggleGlobeLayer();
     const forecast = useSyncExternalStore(subscribeView, getGlobeForecast, () => null);
     return (
         <>
             <div className="flex items-center gap-1" role="group">
                 {LAYERS.map(([key, icon]) => (
-                    <button key={key} type="button" aria-pressed={!!layers[key]} onClick={() => toggleGlobeLayer(key)}
+                    <button key={key} type="button" aria-pressed={!!layers[key]} onClick={() => toggle(key)}
                         className={`h-11 px-3 flex items-center gap-2 rounded-lg text-label font-medium ${layers[key] ? 'bg-hud-elevated text-hud-main' : 'text-hud-secondary hover:bg-hud-elevated/60'}`}>
                         <FontAwesomeIcon icon={icon} className={layers[key] ? 'text-oBlue' : ''} />
                         <span>{t(`globe.${key}`)}</span>
@@ -57,6 +68,7 @@ const GlobeLayers = () => {
 const GlobeHud = () => {
     const { t, i18n } = useTranslation();
     const { active, range, satellite } = useGlobe();
+    const layers = useGlobeLayers();
     if (!active) return null;
     const value = Number(convertDistanceUnit(range));
     // Three significant figures: the height of a view, not a measurement
@@ -69,7 +81,7 @@ const GlobeHud = () => {
                 <span className="text-caption text-hud-secondary">{getDistanceUnitLabel()}</span>
             </div>
             <GlobeLayers />
-            <div className="text-caption text-hud-muted">{satellite ? ATTRIBUTION.satellite : ATTRIBUTION.chart} · Open-Meteo</div>
+            <div className="text-caption text-hud-muted">{satellite ? ATTRIBUTION.satellite : ATTRIBUTION.chart}{(layers.wind || layers.rain) && ' · Open-Meteo'}</div>
         </div>
     );
 };

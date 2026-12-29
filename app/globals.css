@@ -86,8 +86,9 @@
     --hud-text-dim: rgba(235, 240, 245, 0.62);
   }
 
-  /* The labels of the boat scene are HTML over the canvas: gone with it */
-  [data-globe] div:has(> canvas) ~ div { display: none !important; }
+  /* The labels of the boat scene are HTML over the canvas: gone with it, but
+     for those of the maps */
+  [data-globe] div:has(> canvas) ~ div:not(.globe-label) { display: none !important; }
 
   /* Globe in the day theme: light text and dark panels over the Earth */
   [data-scene='space'] {
