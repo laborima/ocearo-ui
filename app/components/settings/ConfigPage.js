@@ -1,6 +1,7 @@
 import OfflineSection from './OfflineSection';
 import SignInForm from './SignInForm';
 import { SIGNED_OUT } from '../services/signalkSession';
+import BoatSection from '../boat/BoatSection';
 import BomeaSection from './BomeaSection';
 import Bomea from '../services/BomeaService';
 import React, { useState, useEffect } from 'react';
@@ -261,16 +262,18 @@ const ConfigPage = ({ onSave }) => {
                             )}
                         </section>
 
-                        {/* Vessel Settings */}
+                        <BoatSection />
+
+                        {/* The boat drawn in the 3D view */}
                         <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
-                                <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.vessel')}</h2>
+                                <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('boat.shown3d')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
                             </div>
 
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.activeProfile')}</label>
+                                    <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('boat.shown3dDesc')}</label>
                                     <select
                                         className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.selectedBoat || ''}

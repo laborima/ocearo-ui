@@ -192,7 +192,7 @@ Hardware: a Raspberry Pi 4 or 5 runs the server and a display comfortably; selec
 
 ## Configuration
 
-Everything is set in the app (**Settings**): Signal K server address and authentication, boat model, draft and polars, units, language, theme (manual or following the sun), 3D quality, AIS scale and collision thresholds (CPA, TCPA), and offline data. Settings are stored per display.
+Everything is set in the app (**Settings**): Signal K server address and authentication, My boat (dimensions, draft and polar), the boat drawn in 3D, units, language, theme (manual or following the sun), 3D quality, AIS scale and collision thresholds (CPA, TCPA), and offline data. Settings are stored per display; My boat is shared by all of them through Ocearo Core.
 
 To install the app on a tablet or phone as a full-screen app (PWA), serve Signal K over HTTPS on the boat's network: see [docs/ssl.md](docs/ssl.md).
 

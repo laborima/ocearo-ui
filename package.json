@@ -35,7 +35,7 @@
     "lint": "eslint .",
     "test": "node --test",
     "test:alarms": "next build && node --test e2e/alarms.mjs",
-    "test:display": "next build && node --test --test-concurrency=1 e2e/display.mjs e2e/profiles.mjs",
+    "test:display": "next build && node --test --test-concurrency=1 e2e/display.mjs e2e/profiles.mjs e2e/my-boat.mjs",
     "link": "ln -s $PWD/out $HOME/.signalk/node_modules/ocearo-ui"
   },
   "devDependencies": {

@@ -1,10 +1,10 @@
 'use client';
 import { useMemo } from 'react';
 import { useSignalKPaths } from './useSignalK';
-import { polarSpeedSi, optimalUpwind, optimalDownwind, bestVmcHeading, vmcForHeading, wrapPi } from '../utils/Polar';
+import { useBoat } from '../boat/boatStore';
+import { KN_PER_MS, polarSpeedSi, bestVmcHeading, vmcForHeading, wrapPi } from '../utils/Polar';
 import { coursePaths, courseValue } from '../utils/coursePaths';
 
-const KN_PER_MS = 1.943844;
 const DEG = 180 / Math.PI;
 
 const PATHS = [
@@ -24,7 +24,8 @@ const PATHS = [
  * Speed against the polar, and the angles the polar recommends.
  *
  * Prefers the server's own performance values (signalk-polar / derived-data)
- * and falls back to the bundled polar. All outputs in Signal K units (m/s,
+ * and falls back to the polar the crew gave for the boat; without either,
+ * nothing is worked out. All outputs in Signal K units (m/s,
  * rad) unless the name says otherwise.
  *
  * @returns {{
@@ -36,11 +37,13 @@ const PATHS = [
  *   targetTwa: number|null,    // optimal |TWA| for the current point of sail
  *   targetHeading: number|null,// heading that sails targetTwa on this tack
  *   upwind: boolean,
+ *   estimated: boolean,        // the polar is a calculation, not measured
  *   vmc: { bearing, best, current }|null  // velocity made good to the waypoint
  * }}
  */
 const usePolarPerformance = () => {
     const v = useSignalKPaths(PATHS);
+    const { boat, polar } = useBoat();
 
     return useMemo(() => {
         const boatSpeed = v['navigation.speedThroughWater'] ?? v['navigation.speedOverGround'] ?? null;
@@ -50,7 +53,7 @@ const usePolarPerformance = () => {
         let twd = v['environment.wind.directionTrue'] ?? null;
         if (twd === null && Number.isFinite(twa) && Number.isFinite(heading)) twd = wrapPi(heading + twa);
 
-        const polarSpeed = v['performance.polarSpeed'] ?? (Number.isFinite(tws) && Number.isFinite(twa) ? polarSpeedSi(tws, twa) : null);
+        const polarSpeed = v['performance.polarSpeed'] ?? (Number.isFinite(tws) && Number.isFinite(twa) ? polarSpeedSi(polar, tws, twa) : null);
         let ratio = v['performance.polarSpeedRatio'] ?? null;
         if (ratio === null && Number.isFinite(boatSpeed) && Number.isFinite(polarSpeed) && polarSpeed > 0.2) {
             ratio = boatSpeed / polarSpeed;
@@ -62,7 +65,7 @@ const usePolarPerformance = () => {
         let targetHeading = null;
         const upwind = Number.isFinite(twa) ? Math.abs(twa) < Math.PI / 2 : true;
         if (Number.isFinite(tws)) {
-            const opt = upwind ? optimalUpwind(tws * KN_PER_MS) : optimalDownwind(tws * KN_PER_MS);
+            const opt = upwind ? polar?.upwind(tws * KN_PER_MS) : polar?.downwind(tws * KN_PER_MS);
             if (opt) {
                 targetTwa = opt.twa / DEG;
                 if (Number.isFinite(twd) && Number.isFinite(twa)) {
@@ -75,13 +78,13 @@ const usePolarPerformance = () => {
         const bearing = courseValue(v, 'bearingTrue');
         let vmc = null;
         if (Number.isFinite(bearing) && Number.isFinite(twd) && Number.isFinite(tws)) {
-            const best = bestVmcHeading({ twd, tws, bearing });
-            const current = Number.isFinite(heading) ? vmcForHeading({ twd, tws, bearing, heading }) : null;
+            const best = bestVmcHeading(polar, { twd, tws, bearing });
+            const current = Number.isFinite(heading) ? vmcForHeading(polar, { twd, tws, bearing, heading }) : null;
             vmc = best ? { bearing, best, current } : null;
         }
 
-        return { ratio, polarSpeed, boatSpeed, deltaKn, heading, twd, tws, twa, targetTwa, targetHeading, upwind, vmc };
-    }, [v]);
+        return { ratio, polarSpeed, boatSpeed, deltaKn, heading, twd, tws, twa, targetTwa, targetHeading, upwind, vmc, estimated: !!boat?.polar?.estimated };
+    }, [v, boat, polar]);
 };
 
 export default usePolarPerformance;

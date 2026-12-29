@@ -17,6 +17,12 @@ const TYPES = {
 };
 export const HERE = { latitude: 46.1, longitude: -1.4 };
 
+/** The boat on board, known to ocearo-core; null in `state.boat`: nobody entered her, undefined: an older plugin */
+const BOAT = {
+    model: 'Trial 31', type: 'sail', length: 9.5, beam: 3.25, keel: 'fixed', draft: 1.9,
+    polar: { origin: 'file', name: 'trial.pol', estimated: false, vpp: { speeds: [6, 12, 20], angles: [40, 60, 90, 120, 150, 180], 40: [4, 5.6, 6], 60: [5.2, 6.7, 6.8], 90: [5.7, 7.2, 7.7], 120: [5.3, 7.4, 8.6], 150: [4.1, 6.6, 7.9], 180: [3.3, 5.6, 7.3] } },
+};
+
 /** One unmasked text frame (RFC 6455) */
 const frame = (text) => {
     const body = Buffer.from(text);
@@ -26,7 +32,7 @@ const frame = (text) => {
 
 export const startBoat = async () => {
     const sockets = new Set();
-    const state = { files: {}, values: {}, vessels: {}, speaks: { alarms: false, collisions: false }, posts: [], mode: 'sailing' };
+    const state = { files: {}, values: {}, vessels: {}, speaks: { alarms: false, collisions: false }, posts: [], mode: 'sailing', boat: BOAT };
 
     const delta = (context, values, at = Date.now()) => JSON.stringify({
         context, updates: [{ $source: 'trial', timestamp: new Date(at).toISOString(), values: Object.entries(values).map(([path, value]) => ({ path, value })) }],
@@ -37,6 +43,12 @@ export const startBoat = async () => {
     const answer = async (req, res) => {
         const { pathname } = new URL(req.url, 'http://boat');
         const json = (body, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
+        if (state.bomea && pathname.startsWith('/api/ocearo/')) return state.bomea(pathname, req, json);
+        if (pathname === '/plugins/ocearo-core/boat') {
+            if (state.boat === undefined) return json({ message: 'Not found' }, 404);
+            if (req.method === 'PUT') state.boat = JSON.parse(Buffer.concat(await req.toArray()).toString());
+            return json({ boat: state.boat });
+        }
         if (req.method !== 'GET') {
             state.posts.push(pathname);
             state.onPost?.(pathname);
