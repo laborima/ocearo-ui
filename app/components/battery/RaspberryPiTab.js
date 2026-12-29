@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMicrochip, faMemory, faHardDrive, faTemperatureHalf, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
@@ -66,21 +66,19 @@ const RaspberryPiTab = () => {
   const [metrics, setMetrics] = useState(null);
   const [error, setError] = useState(null);
 
-  const fetchMetrics = useCallback(async () => {
-    try {
-      const data = await makeOcearoCoreApiCall('/system/metrics?top=8');
+  useEffect(() => {
+    let cancelled = false;
+    const poll = () => makeOcearoCoreApiCall('/system/metrics?top=8').then((data) => {
+      if (cancelled) return;
       setMetrics(data);
       setError(null);
-    } catch (err) {
-      setError(err.message);
-    }
+    }, (err) => {
+      if (!cancelled) setError(err.message);
+    });
+    poll();
+    const id = setInterval(poll, POLL_MS);
+    return () => { cancelled = true; clearInterval(id); };
   }, []);
-
-  useEffect(() => {
-    fetchMetrics();
-    const id = setInterval(fetchMetrics, POLL_MS);
-    return () => clearInterval(id);
-  }, [fetchMetrics]);
 
   if (error && !metrics) {
     return (

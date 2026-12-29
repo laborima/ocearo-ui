@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useTideCurve, { formatTideTime } from '../../hooks/useTideCurve';
+import { formatTideHeight, getTideUnitLabel } from '../../utils/UnitConversions';
 import { vesselNow } from '../../utils/VesselClock';
 import GlassPanel from './GlassPanel';
 import Sparkline from './Sparkline';
@@ -44,8 +45,8 @@ const TidePanel = ({ compact = false }) => {
                     {next.time && <span className="text-caption text-hud-muted whitespace-nowrap">{next.label} <span className="font-semibold text-hud-main">{next.time}</span></span>}
                 </div>
                 <div className="flex items-baseline gap-1 min-w-0">
-                    <span className="text-value font-semibold leading-tight text-hud-main">{Number.isFinite(shown) ? shown.toFixed(1) : '--'}</span>
-                    <span className="text-caption text-hud-secondary mr-1">m</span>
+                    <span className="text-value font-semibold leading-tight text-hud-main">{formatTideHeight(shown)}</span>
+                    <span className="text-caption text-hud-secondary mr-1">{getTideUnitLabel()}</span>
                     {direction}
                 </div>
                 <Sparkline fluid values={chartData.map(p => p.height)} height={22} color={color} marker={marker} />
@@ -60,8 +61,8 @@ const TidePanel = ({ compact = false }) => {
             className="w-[19rem]"
         >
             <div className="flex items-baseline gap-2">
-                <span className="text-value font-semibold text-hud-main">{Number.isFinite(shown) ? shown.toFixed(1) : '--'}</span>
-                <span className="text-caption text-hud-secondary">m</span>
+                <span className="text-value font-semibold text-hud-main">{formatTideHeight(shown)}</span>
+                <span className="text-caption text-hud-secondary">{getTideUnitLabel()}</span>
                 <span className={`text-caption font-semibold uppercase tracking-widest ${isRising ? 'text-oGreen' : 'text-oBlue'}`}>
                     {isRising ? t('widgets.rising') : t('widgets.ebb')}
                 </span>
@@ -71,8 +72,8 @@ const TidePanel = ({ compact = false }) => {
                     color={isRising ? 'var(--color-oGreen)' : 'var(--color-oBlue)'} marker={marker} />
             </div>
             <div className="flex justify-between text-caption">
-                <span className="text-hud-muted">{t('widgets.high')} <span className="text-hud-main font-semibold">{formatTideTime(timeHigh) || '--:--'}</span> {Number.isFinite(high) ? `${high.toFixed(1)} m` : ''}</span>
-                <span className="text-hud-muted">{t('widgets.low')} <span className="text-hud-main font-semibold">{formatTideTime(timeLow) || '--:--'}</span> {Number.isFinite(low) ? `${low.toFixed(1)} m` : ''}</span>
+                <span className="text-hud-muted">{t('widgets.high')} <span className="text-hud-main font-semibold">{formatTideTime(timeHigh) || '--:--'}</span> {Number.isFinite(high) ? `${formatTideHeight(high)} ${getTideUnitLabel()}` : ''}</span>
+                <span className="text-hud-muted">{t('widgets.low')} <span className="text-hud-main font-semibold">{formatTideTime(timeLow) || '--:--'}</span> {Number.isFinite(low) ? `${formatTideHeight(low)} ${getTideUnitLabel()}` : ''}</span>
             </div>
         </GlassPanel>
     );

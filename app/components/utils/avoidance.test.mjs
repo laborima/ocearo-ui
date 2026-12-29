@@ -6,7 +6,7 @@ const DEG = Math.PI / 180;
 const thresholds = { cpaMeters: 926, tcpaSeconds: 1200 };
 // East / north offsets in metres; the scene has z to the south
 const vessel = (east, north, sog, cogDeg) => ({
-    distanceMeters: Math.hypot(east, north), sceneX: east, sceneZ: -north, sog, cog: cogDeg * DEG,
+    distanceMeters: Math.hypot(east, north), sceneX: east, sceneZ: -north, sog, course: cogDeg * DEG,
 });
 const own = { sog: 5, cog: 0, scale: 1, thresholds };
 
@@ -36,7 +36,7 @@ test('a stopped vessel without a course, or one we know little of, is not steere
     // She blocks the way out that is clear without her
     const crossing = vessel(-3000, 3000, 5, 90);
     const free = findAvoidance({ ...own, targets: [crossing], starboardOnly: true });
-    const at = (sog) => ({ ...vessel(3000 * Math.sin(free), 3000 * Math.cos(free), sog, 0), cog: null });
+    const at = (sog) => ({ ...vessel(3000 * Math.sin(free), 3000 * Math.cos(free), sog, 0), course: null });
     for (const sog of [0, 4, null]) {
         assert.notEqual(findAvoidance({ ...own, targets: [crossing, at(sog)], starboardOnly: true }), free);
     }

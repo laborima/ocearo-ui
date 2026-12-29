@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React, { useEffect, useRef, useState } from 'react';
 import { faAnchor, faShip, faMoon, faSun, faEye, faCircleHalfStroke, faWater, faParking, faSatellite, faCompass, faRulerCombined, faCube, faBorderAll, faWind, faLayerGroup, faLifeRing, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { THEME_MODES } from '../theme/themes';
+import TextDetailControl from './hud/TextDetailControl';
 import { useOcearoContext } from '../context/OcearoContext';
 import { useTranslation } from 'react-i18next';
 
@@ -25,7 +26,7 @@ const ToolbarButton = ({ onClick, icon, isActive, activeClass, label }) => (
  * The layers drawn over the base: a small opaque menu of switches, closed by a
  * tap elsewhere or Escape.
  */
-const LayersMenu = ({ layers, onToggle, label }) => {
+const LayersMenu = ({ layers, onToggle, label, textLabel }) => {
     const [open, setOpen] = useState(false);
     const box = useRef(null);
     useEffect(() => {
@@ -45,7 +46,7 @@ const LayersMenu = ({ layers, onToggle, label }) => {
                 // a left-anchored menu ran off the screen); on a phone on its
                 // side, rightwards in two columns, never taller than the view
                 <div role="menu" aria-label={label}
-                    className="bg-hud-menu absolute right-0 [@media(max-height:500px)]:right-auto [@media(max-height:500px)]:left-0 top-full mt-2 z-50 w-[13rem] [@media(max-height:500px)]:w-[26rem] max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-8rem)] overflow-y-auto p-2 rounded-2xl border border-hud shadow-2xl grid grid-cols-1 [@media(max-height:500px)]:grid-cols-2 gap-1">
+                    className="bg-hud-menu absolute right-0 [@media(max-height:500px)]:right-auto [@media(max-height:500px)]:left-0 top-full mt-2 z-50 w-[15rem] [@media(max-height:500px)]:w-[26rem] max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-8rem)] overflow-y-auto p-2 rounded-2xl border border-hud shadow-2xl grid grid-cols-1 [@media(max-height:500px)]:grid-cols-2 gap-1">
                     {layers.map((l) => (
                         <button key={l.key} role="menuitemcheckbox" aria-checked={l.on} onClick={() => onToggle(l.key)}
                             className={`flex items-center gap-3 px-3 py-2.5 [@media(max-height:500px)]:py-2 rounded-xl text-left text-label tesla-hover ${l.on ? 'text-hud-main' : 'text-hud-muted'}`}>
@@ -54,6 +55,10 @@ const LayersMenu = ({ layers, onToggle, label }) => {
                             <FontAwesomeIcon icon={faCheck} className={`w-3 ${l.on ? 'text-oBlue' : 'opacity-0'}`} />
                         </button>
                     ))}
+                    <div className="col-span-full pt-1.5 border-t border-hud">
+                        <div className="px-1 pb-1 text-caption text-hud-secondary">{textLabel}</div>
+                        <TextDetailControl />
+                    </div>
                 </div>
             )}
         </div>
@@ -141,7 +146,7 @@ const ThreeDBoatToolbar = () => {
                 label={oceanConfig.label}
             />
 
-            <LayersMenu layers={layers} onToggle={toggleLayer} label={t('toolbar.layers')} />
+            <LayersMenu layers={layers} onToggle={toggleLayer} label={t('toolbar.layers')} textLabel={t('textDetail.title')} />
         </div>
     );
 };

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect } from "react";
+import React, { useRef, useMemo, useEffect, useState } from "react";
 import { extend, useThree, useLoader, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Water } from "three/examples/jsm/objects/Water.js";
@@ -31,6 +31,28 @@ const RAIN_COUNT = 1200;
 const RAIN_BOX = 240;    // horizontal half-extent around the boat
 const RAIN_HEIGHT = 220; // drops fall from this height
 const _scratchCloudColor = new THREE.Color();
+
+/** Place and size of the clouds, scattered around the boat */
+const scatterClouds = () => Array.from({ length: CLOUD_COUNT }, (_, i) => {
+  const angle = (i / CLOUD_COUNT) * Math.PI * 2 + Math.random() * 0.6;
+  const radius = 500 + Math.random() * 1200;
+  return {
+    position: [Math.cos(angle) * radius, 260 + Math.random() * 180, Math.sin(angle) * radius],
+    scale: [420 + Math.random() * 380, 150 + Math.random() * 120, 1],
+  };
+});
+
+const createRain = () => {
+  const positions = new Float32Array(RAIN_COUNT * 3);
+  for (let i = 0; i < RAIN_COUNT; i++) {
+    positions[i * 3] = (Math.random() * 2 - 1) * RAIN_BOX;
+    positions[i * 3 + 1] = Math.random() * RAIN_HEIGHT;
+    positions[i * 3 + 2] = (Math.random() * 2 - 1) * RAIN_BOX;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  return geo;
+};
 
 /**
  * @param {boolean} [sky=true] - false when the clean SkyDome draws the sky
@@ -108,18 +130,7 @@ function Ocean3D({ lite = false, fogDensity = 0.00035, water: showWater = true, 
     return new THREE.CanvasTexture(c);
   }, []);
 
-  const cloudSprites = useMemo(() => {
-    const sprites = [];
-    for (let i = 0; i < CLOUD_COUNT; i++) {
-      const angle = (i / CLOUD_COUNT) * Math.PI * 2 + Math.random() * 0.6;
-      const radius = 500 + Math.random() * 1200;
-      sprites.push({
-        position: [Math.cos(angle) * radius, 260 + Math.random() * 180, Math.sin(angle) * radius],
-        scale: [420 + Math.random() * 380, 150 + Math.random() * 120, 1],
-      });
-    }
-    return sprites;
-  }, []);
+  const [cloudSprites] = useState(scatterClouds);
 
   const cloudMaterial = useMemo(() => new THREE.SpriteMaterial({
     map: cloudTexture,
@@ -129,17 +140,7 @@ function Ocean3D({ lite = false, fogDensity = 0.00035, water: showWater = true, 
     color: 0xffffff,
   }), [cloudTexture]);
 
-  const rainGeometry = useMemo(() => {
-    const positions = new Float32Array(RAIN_COUNT * 3);
-    for (let i = 0; i < RAIN_COUNT; i++) {
-      positions[i * 3] = (Math.random() * 2 - 1) * RAIN_BOX;
-      positions[i * 3 + 1] = Math.random() * RAIN_HEIGHT;
-      positions[i * 3 + 2] = (Math.random() * 2 - 1) * RAIN_BOX;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    return geo;
-  }, []);
+  const [rainGeometry] = useState(createRain);
 
   const rainMaterial = useMemo(() => new THREE.PointsMaterial({
     color: 0x9fc4d8,

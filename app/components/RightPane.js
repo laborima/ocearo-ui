@@ -63,6 +63,10 @@ const DEFAULT_POSITION = {
     longitude: -1.1522
 };
 
+// Where the boat is to within 5 km or so: enough for a weather map, and not
+// for the site to know which berth or anchorage
+const area = (degrees) => degrees.toFixed(1);
+
 // External URLs configuration
 const EXTERNAL_URLS = {
     navigation: (signalkUrl) => {
@@ -75,7 +79,7 @@ const EXTERNAL_URLS = {
     dashboard: (signalkUrl) => signalkUrl.replace(':3000', ':3001') + '/grafana',
     webcam1: () => 'https://pv.viewsurf.com/2080/Chatelaillon-Port?i=NzU4Mjp1bmRlZmluZWQ',
     webcam2: () => 'https://pv.viewsurf.com/1478/Chatelaillon-Plage?i=NTkyMDp1bmRlZmluZWQ',
-    weather: (_, position) => position && `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=kt&zoom=10&overlay=wind&product=ecmwf&level=surface&lat=${position.latitude}&lon=${position.longitude}&message=true`
+    weather: (_, position) => position && `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=kt&zoom=10&overlay=wind&product=ecmwf&level=surface&lat=${area(position.latitude)}&lon=${area(position.longitude)}&message=true`
 };
 
 const RightPane = ({ view }) => {
@@ -87,20 +91,11 @@ const RightPane = ({ view }) => {
     // Use subscription model for position updates
     const skPosition = useSignalKPath('navigation.position');
 
-    // Update internal position state only when significant change occurs
-    useEffect(() => {
-        if (!skPosition) return;
-
-        setMyPosition((prev) => {
-            if (!prev) return skPosition;
-
-            const hasSignificantChange =
-                Math.abs(prev.latitude - skPosition.latitude) > POSITION_CHANGE_THRESHOLD ||
-                Math.abs(prev.longitude - skPosition.longitude) > POSITION_CHANGE_THRESHOLD;
-
-            return hasSignificantChange ? skPosition : prev;
-        });
-    }, [skPosition]);
+    // Pages open at the position of the boat: only a real move opens them again
+    const located = Number.isFinite(skPosition?.latitude) && Number.isFinite(skPosition?.longitude);
+    const moved = located && (Math.abs(myPosition.latitude - skPosition.latitude) > POSITION_CHANGE_THRESHOLD
+        || Math.abs(myPosition.longitude - skPosition.longitude) > POSITION_CHANGE_THRESHOLD);
+    if (moved) setMyPosition(skPosition);
 
     // URL generation
     const iframeSrc = useMemo(() => {

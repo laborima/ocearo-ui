@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "ocearo-core ne répond pas. Vérifiez que le plugin est démarré.",
+    "timeout": "ocearo-core a mis trop de temps à répondre.",
+    "notEnabled": "ocearo-core n'est pas activé dans les réglages.",
+    "logbook": "Le livre de bord n'a pas pu être utilisé. Vérifiez le plugin ocearo-core.",
+    "unavailable": "Service indisponible pour le moment. Réessayez plus tard.",
+    "notFound": "Fonction introuvable ou non installée.",
+    "serverError": "Erreur du serveur. Consultez son journal."
+  },
   "common": {
     "loading": "Chargement...",
     "loading3DView": "Chargement de la vue 3D...",
@@ -74,6 +83,12 @@
     "layerCurrent": "Courants",
     "layerSeamarks": "Bouées et balises"
   },
+  "textDetail": {
+    "title": "Texte sur la vue",
+    "full": "Complet",
+    "essential": "Essentiel",
+    "minimal": "Minimal"
+  },
   "indicators": {
     "depth": "Profondeur",
     "tide": "Marée",
@@ -111,8 +126,8 @@
     "model": "Modèle",
     "capabilities": "Capacités",
     "advanced": "Avancé",
-    "debugMode": "Mode débogage",
-    "debugModeDesc": "Verbosité système",
+    "debugMode": "Mode démo",
+    "debugModeDesc": "Valeurs d'exemple sur tous les écrans : ne pas naviguer avec",
     "critical": "Critique",
     "factoryReset": "Réinitialisation usine",
     "factoryResetDesc": "Rétablir le stockage local par défaut",
@@ -331,6 +346,7 @@
       "compass": "compas",
       "wind": "vent",
       "truewind": "vent réel",
+      "windapparent": "vent apparent",
       "windtrue": "vent réel",
       "gps": "GPS",
       "route": "route",
@@ -1284,7 +1300,7 @@
       "spots": {
         "tabs": {
           "title": "Onglets",
-          "text": "Chronologie, entrées, flotte et voyages passés (à rejouer dans la vue 3D)."
+          "text": "Chronologie, entrées, analyse du bord et voyages passés (à rejouer dans la vue 3D)."
         },
         "add": {
           "title": "Nouvelle entrée",
@@ -1424,6 +1440,7 @@
     "navigateTo": "Aller à la balise",
     "silence": "Couper le son",
     "tapForSound": "Touchez pour le son",
+    "silentScreen": "Touchez l’écran pour entendre les alarmes",
     "collision": "Risque de collision",
     "lost": {
       "link": "Liaison avec le serveur du bateau perdue : les alarmes n'arrivent plus sur cet écran.",

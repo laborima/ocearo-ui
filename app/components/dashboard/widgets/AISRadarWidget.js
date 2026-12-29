@@ -10,6 +10,7 @@ import { faTowerBroadcast, faShip, faLocationDot } from '@fortawesome/free-solid
 import BaseWidget from './BaseWidget';
 import { useTranslation } from 'react-i18next';
 import { atonKind } from '../../3dview/seamarks/aisAton';
+import { buoyageAt, lateralColours } from '../../3dview/seamarks/buoyage';
 
 const RADAR_RANGES = [0.5, 1, 2, 5, 10, 20];
 const NM = 1852;
@@ -44,11 +45,11 @@ const placeLabels = (points, font, isHazard) => {
   });
 };
 
-// Colour of an aid to navigation on the scope, from its AIS type (IALA A)
+// Colour of an aid to navigation on the scope, from its AIS type and the buoyage region
 const ATON_COLOURS = { cardinal: '#f2c200', isolated_danger: '#e0483a', safe_water: '#f0f0f0', special_purpose: '#f2c200', station: '#8a9097' };
-const atonColour = (type) => {
-  const { kind, category = '' } = atonKind(type);
-  if (kind === 'lateral') return category.endsWith('starboard') ? '#1fae5b' : '#e0483a';
+const atonColour = ({ atonType, latitude, longitude }) => {
+  const { kind, category = '' } = atonKind(atonType);
+  if (kind === 'lateral') return lateralColours(category, buoyageAt(latitude, longitude))[0] === 'green' ? '#1fae5b' : '#e0483a';
   return ATON_COLOURS[kind] || ATON_COLOURS.station;
 };
 
@@ -143,7 +144,7 @@ const AISRadarWidget = React.memo(() => {
           distance: a.distanceMeters / 1852,
           bearing: (trueBearing - myHeading * 180 / Math.PI + 360) % 360,
           // Night vision: one red, the shape tells the rest
-          colour: themeId === 'night' ? scene.compass : atonColour(a.atonType),
+          colour: themeId === 'night' ? scene.compass : atonColour(a),
           virtual: a.virtual,
         };
       });

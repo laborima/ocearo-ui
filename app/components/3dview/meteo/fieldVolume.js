@@ -45,7 +45,7 @@ export const useFieldTexture = (field, hour, range = FIELD_RANGE) => {
                 data[k + 3] = 255;
             }
         }
-        texture.needsUpdate = true; // eslint-disable-line react-hooks/immutability
+        texture.needsUpdate = true;
     }, [texture, field, hour, range]);
     useEffect(() => () => texture.dispose(), [texture]);
     return texture;

@@ -127,7 +127,7 @@ const CurrentVolume = ({ geometry, drift }) => {
     useEffect(() => () => mapTexture.dispose(), [mapTexture]);
     useEffect(() => {
         const u = material.uniforms;
-        u.uMap.value = mapTexture; // eslint-disable-line react-hooks/immutability
+        u.uMap.value = mapTexture;
         u.uField.value = fieldTexture;
         u.uFieldHalf.value = field?.half ?? 1;
         u.uMax.value = top;

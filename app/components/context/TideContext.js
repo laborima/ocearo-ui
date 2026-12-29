@@ -35,6 +35,8 @@ const TIDE_PATHS = [
     'environment.tide.heightLow',
     'environment.tide.timeLow',
     'environment.tide.timeHigh',
+    // French tidal coefficient: published under either name, by plugin
+    'environment.tide.coefficient',
     'environment.tide.coeffNow'
 ];
 
@@ -89,13 +91,12 @@ export const TideContextProvider = ({ children }) => {
 
     const refreshIntervalRef = useRef(null);
     const fetchTimeoutRef = useRef(null);
-    const updateSignalKDataRef = useRef(updateSignalKData);
-    updateSignalKDataRef.current = updateSignalKData;
 
     // Changes only when the boat enters or leaves the waters of the tables
     const position = useSignalKPath('navigation.position');
     const [inLocalWaters, setInLocalWaters] = useState(false);
-    useEffect(() => { setInLocalWaters((previous) => localTidesApply(position, previous)); }, [position]);
+    const localTides = localTidesApply(position, inLocalWaters);
+    if (localTides !== inLocalWaters) setInLocalWaters(localTides);
     const localShownRef = useRef(false);
 
     /** Tide from the local tables, taken off the screen away from their port */
@@ -103,16 +104,16 @@ export const TideContextProvider = ({ children }) => {
         if (inLocalWaters) {
             setSource('local');
             localShownRef.current = true;
-            await fetchLocalTideData(updateSignalKDataRef.current);
+            await fetchLocalTideData(updateSignalKData);
         } else {
             setSource(null);
             if (localShownRef.current) {
-                updateSignalKDataRef.current(Object.fromEntries(TIDE_PATHS.map((path) => [path, null])));
+                updateSignalKData(Object.fromEntries(TIDE_PATHS.map((path) => [path, null])));
             }
             localShownRef.current = false;
         }
         setLastFetchTime(new Date());
-    }, [inLocalWaters]);
+    }, [inLocalWaters, updateSignalKData]);
 
     /**
      * Fetch tide data from SignalK REST API and inject into data store.
@@ -148,11 +149,14 @@ export const TideContextProvider = ({ children }) => {
                     if (tideApiData.timeHigh?.value !== undefined) {
                         updates['environment.tide.timeHigh'] = tideApiData.timeHigh.value;
                     }
+                    if (tideApiData.coefficient?.value !== undefined) {
+                        updates['environment.tide.coefficient'] = tideApiData.coefficient.value;
+                    }
                     if (tideApiData.coeffNow?.value !== undefined) {
                         updates['environment.tide.coeffNow'] = tideApiData.coeffNow.value;
                     }
                     if (Object.keys(updates).length > 0) {
-                        updateSignalKDataRef.current(updates);
+                        updateSignalKData(updates);
                     }
                 }
                 setLastFetchTime(new Date());
@@ -170,7 +174,7 @@ export const TideContextProvider = ({ children }) => {
         } finally {
             setIsLoading(false);
         }
-    }, [loadLocalTide]);
+    }, [loadLocalTide, updateSignalKData]);
 
     // The GPS reference can land after the first fetch: on a cold Pi the
     // websocket connect plus the first navigation.datetime delta easily exceeds
@@ -213,7 +217,7 @@ export const TideContextProvider = ({ children }) => {
         low: skValues['environment.tide.heightLow'],
         timeLow: skValues['environment.tide.timeLow'],
         timeHigh: skValues['environment.tide.timeHigh'],
-        coefficient: skValues['environment.tide.coeffNow']
+        coefficient: skValues['environment.tide.coefficient'] ?? skValues['environment.tide.coeffNow']
     }), [skValues]);
 
     const contextValue = useMemo(() => ({

@@ -146,7 +146,7 @@ const GltfBoatMeshes = ({ modelPath, selectedBoat, materialProperties, rudderRef
         };
 
         return meshComponents[selectedBoat.name] || meshComponents.Sailboat;
-    }, [selectedBoat.name, nodes, materials]);
+    }, [selectedBoat.name, nodes, materials, rudderRef]);
 
     return <BoatMeshes />;
 };
@@ -181,10 +181,11 @@ const SailBoat3D = ({ showSail = false, onUpdateInfoPanel, sailTrimData = null, 
 
     // Update selectedBoat when the configured boat changes.
     // Keyed on the boat name: `config` is a fresh copy on every render.
-    useEffect(() => {
-        const newSelectedBoat = configService.getSelectedBoat() || defaultBoat;
-        setSelectedBoat(newSelectedBoat);
-    }, [config.selectedBoat]);
+    const [boatName, setBoatName] = useState(config.selectedBoat);
+    if (config.selectedBoat !== boatName) {
+        setBoatName(config.selectedBoat);
+        setSelectedBoat(configService.getSelectedBoat() || defaultBoat);
+    }
     useEffect(() => {
         const on = () => setSelectedBoat(configService.getSelectedBoat() || defaultBoat);
         window.addEventListener('ocearo-boat-changed', on);
@@ -260,7 +261,8 @@ const SailBoat3D = ({ showSail = false, onUpdateInfoPanel, sailTrimData = null, 
     return (
         <group 
             {...props} 
-            ref={boatRef} 
+            ref={boatRef}
+            name="own-boat"
             dispose={null}
             onClick={handleInfoPanelToggle}
         >

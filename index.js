@@ -1,8 +1,8 @@
 module.exports = function(app) {
   return {
     id: 'signalk-plugin-ocearo-ui',
-    name: 'Ocearo UI: Ocean Robot Interface',
-    description: 'Sailing made smarter with the Ocean Robot UI',
+    name: 'Ocearo – 3D sailing display',
+    description: 'Your boat, the traffic, the sea and the weather in one 3D view',
 
     start: function(options) {
       app.debug('Starting Ocearo UI Plugin...');

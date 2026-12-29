@@ -3,6 +3,7 @@
  * Handles all interactions with the ocearo-core plugin
  */
 
+import i18n from '../../i18n/i18n';
 import configService from '../settings/ConfigService';
 import { sessionFetch } from '../services/session';
 
@@ -726,40 +727,40 @@ export const collectCurrentVesselData = (getSignalKValue) => {
 export const handleOcearoCoreError = (error, context = 'OcearoCore operation') => {
   if (error.name === 'NetworkError') {
     console.warn(`${context} failed: OcearoCore server unreachable.`, error.message);
-    return 'OcearoCore server unreachable. Please check if the service is running.';
+    return i18n.t('coreErrors.unreachable');
   }
   
   if (error.name === 'TimeoutError' || error.message.includes('timed out')) {
     console.warn(`${context} failed: OcearoCore request timed out.`);
-    return 'OcearoCore service is not responding (timeout)';
+    return i18n.t('coreErrors.timeout');
   }
 
     console.warn(`${context} failed:`, error.message);
   
   // Return user-friendly error messages
   if (error.message.includes('not enabled')) {
-    return 'OcearoCore is not enabled in the configuration';
+    return i18n.t('coreErrors.notEnabled');
   }
   
   // Check for logbook-specific errors
   if (error.message.includes('Logbook write failed') ||
       error.message.includes('Logbook manager not initialized')) {
-    return 'Logbook service error. Please check the ocearo-core plugin status.';
+    return i18n.t('coreErrors.logbook');
   }
   
   if (error.message.includes('503')) {
-    return 'Service temporarily unavailable. Please try again later.';
+    return i18n.t('coreErrors.unavailable');
   }
   
   if (error.message.includes('404')) {
-    return 'Feature not found or not installed';
+    return i18n.t('coreErrors.notFound');
   }
   
   if (error.message.includes('500')) {
-    return 'Internal server error. Check server logs for details.';
+    return i18n.t('coreErrors.serverError');
   }
   
-  return error.message || 'Unknown error occurred';
+  return error.message || i18n.t('coreErrors.serverError');
 };
 
 /**

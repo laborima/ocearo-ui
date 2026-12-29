@@ -4,6 +4,8 @@ import Line from '../../Line';
 import useTheme from '../../../theme/useTheme';
 import configService from '../../../settings/ConfigService';
 import { useSignalKPath } from '../../../hooks/useSignalK';
+import { part } from '../../batch';
+import { useBaked } from '../../Baked';
 import SailPlan, { boomAngleWithTraveller } from '../racer/SailPlan';
 import DeckTrim, { jibCarSheave, mainCarSheave, trimLayout } from '../racer/DeckTrim';
 import { chooseSails } from '../racer/rig';
@@ -11,6 +13,9 @@ import { CAT_RIG } from './rig';
 import { buildCatParts, catDeckEdgeAt, catDeckHeightAt, catOutline } from './catGeometry';
 
 const DARK = '#262c33';
+// The thin parts are seen from both sides
+const SOLID = ['hull', 'deck', 'roof', 'rig'];
+const THIN = ['glass', 'stripes'];
 
 /**
  * Procedural 14 m performance catamaran: same style, sail plan, telltales
@@ -23,23 +28,27 @@ const CatamaranBoat = ({ hullColor, alert = false, windData, trim, showSail = tr
     const layout = useMemo(() => trimLayout(CAT_RIG, { edgeAt: catDeckEdgeAt, heightAt: catDeckHeightAt }), []);
     const { scene } = useTheme();
 
-    const materials = useMemo(() => {
+    const colors = useMemo(() => {
         const hull = hullColor || scene.ownHull;
-        const colors = { hull, deck: alert ? new THREE.Color(hull).multiplyScalar(0.8).getStyle() : scene.ownDeck, roof: hull, glass: DARK, stripes: DARK, net: DARK, rig: scene.rigging, boom: scene.rigging };
-        const out = {};
-        for (const [part, color] of Object.entries(colors)) {
-            out[part] = new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
-        }
-        out.glass.side = THREE.DoubleSide;
-        out.stripes.side = THREE.DoubleSide;
-        out.net.side = THREE.DoubleSide;
-        out.net.transparent = true;
-        out.net.opacity = 0.75;
+        return { hull, deck: alert ? new THREE.Color(hull).multiplyScalar(0.8).getStyle() : scene.ownDeck, roof: hull, glass: DARK, stripes: DARK, rig: scene.rigging };
+    }, [scene, hullColor, alert]);
+    const bakedParts = (names) => names.map((name) => part(nodes[name].geometry, { color: colors[name] }));
+    const solid = useBaked(() => bakedParts(SOLID), [nodes, colors]);
+    const thin = useBaked(() => bakedParts(THIN), [nodes, colors]);
+
+    const materials = useMemo(() => {
+        const matte = (look) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...look });
+        const out = {
+            solid: matte({ vertexColors: true }),
+            thin: matte({ vertexColors: true, side: THREE.DoubleSide }),
+            net: matte({ color: DARK, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }),
+            boom: matte({ color: scene.rigging }),
+        };
         out.underwater = new THREE.MeshStandardMaterial({
             color: scene.vessel, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.45, depthWrite: false,
         });
         return out;
-    }, [scene, hullColor, alert]);
+    }, [scene]);
     useEffect(() => () => Object.values(materials).forEach(m => m.dispose()), [materials]);
 
     const awa = windData?.awa ?? 0.6;
@@ -57,9 +66,9 @@ const CatamaranBoat = ({ hullColor, alert = false, windData, trim, showSail = tr
 
     return (
         <group>
-            {['hull', 'deck', 'roof', 'glass', 'stripes', 'net', 'rig'].map(name => (
-                <mesh key={name} geometry={nodes[name].geometry} material={materials[name]} />
-            ))}
+            <mesh geometry={solid} material={materials.solid} />
+            <mesh geometry={thin} material={materials.thin} />
+            <mesh geometry={nodes.net.geometry} material={materials.net} />
             {outlines.map((points, i) => <Line key={i} points={points} color={scene.rigging} lineWidth={1.5} />)}
             <mesh geometry={nodes.boards.geometry} material={materials.underwater} renderOrder={1} />
             <group position={[gx, gy, gz]} rotation={[0, boomAngle, 0]}>

@@ -7,6 +7,7 @@ import useTheme from '../../theme/useTheme';
 import useLaylines from '../../hooks/useLaylines';
 import useOwnTrack from '../fsd/useOwnTrack';
 import useHudClearance from '../hud/useHudClearance';
+import useWrites from '../useTextDetail';
 import configService from '../../settings/ConfigService';
 import { convertDistanceUnit, getDistanceUnitLabel } from '../../utils/UnitConversions';
 import { tackingRoutes } from './tacking';
@@ -28,6 +29,7 @@ const degrees = (rad) => `${String(Math.round(rad * 180 / Math.PI + 720) % 360).
 const Label = ({ position, color, rank, children }) => {
     const ref = useRef(null);
     useHudClearance(ref);
+    if (!useWrites('laylines')) return null;
     return (
         <Html position={position} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
             <div ref={ref} data-rank={rank} className="ml-2 -translate-y-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-caption font-semibold tabular-nums"

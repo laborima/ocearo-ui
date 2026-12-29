@@ -8,11 +8,11 @@
 
 import { readCached, storeCached } from '../../utils/offlineCache';
 
-// Main Overpass instance, then a mirror when it is busy (it answers 504 or
+// Main Overpass instance, then the one of OpenStreetMap France when it is busy (it answers 504 or
 // 429 at peak times). Both send CORS headers.
 const ENDPOINTS = [
     'https://overpass-api.de/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass.openstreetmap.fr/api/interpreter',
 ];
 const CELL = 0.1;
 // After a failure, leave the servers alone for a while

@@ -34,6 +34,7 @@ import configService from '../settings/ConfigService';
 import useSailTrim from '../hooks/useSailTrim';
 import { updateSailTrim } from './sail/SailTrimUtils';
 import SailTrimSliders from './sail/SailTrimSliders';
+import i18n from '../../i18n/i18n';
 
 const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
     const { states } = useOcearoContext(); // Application state from context
@@ -67,7 +68,7 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
 
 
     return (
-        <Suspense fallback={<Html>Loading...</Html>}>
+        <Suspense fallback={<Html>{i18n.t('common.loading')}</Html>}>
             {/* PerspectiveCamera */}
             <PerspectiveCamera
                 makeDefault
@@ -97,6 +98,8 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
             <GlobeLayer localRef={localRef} y={-3.2} far={far} />
 
             <group ref={localRef} position={[0, -3, 0]}>
+                {/* What loads a model or a font waits on its own (Suspense): a slow
+                    label must not take the boat off the screen */}
                 {/* Sailboat — the map plane (-0.1) sits 0.2 above the water
                     plane (-0.3), so lift the hull by the same amount in map
                     modes or it floats visibly below the chart surface */}
@@ -112,7 +115,7 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
 
                 {/* Boat sailing at the polar speed: ahead of us = we are under the polar */}
                 {configService.get('showGhostBoat') !== false && (
-                    <GhostBoat scale={0.7} />
+                    <Suspense fallback={null}><GhostBoat scale={0.7} /></Suspense>
                 )}
 
                 {/* Base: the sea, the plain grid, or the 3D chart */}
@@ -164,17 +167,23 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
                 <MobMarker3D />
 
                 {/* Buoys and beacons (OpenSeaMap), on the water */}
-                {states.showSeamarks && <Seamarks3D waterLevel={-0.3} />}
+                {states.showSeamarks && <Suspense fallback={null}><Seamarks3D waterLevel={-0.3} /></Suspense>}
 
                 {/* Live AIS makes no sense around a replayed voyage */}
-                {states.ais && !replaying && <AISView onUpdateInfoPanel={onUpdateInfoPanel} selectedMmsi={selection?.kind === 'ais' ? selection.mmsi : null} />}
+                {states.ais && !replaying && (
+                    <Suspense fallback={null}>
+                        <AISView onUpdateInfoPanel={onUpdateInfoPanel} selectedMmsi={selection?.kind === 'ais' ? selection.mmsi : null} />
+                    </Suspense>
+                )}
 
                 {/* Compass */}
-                <ThreeDCompassView visible={isCompassLayerVisible} />
-                <PolarTargets3D />
+                <Suspense fallback={null}>
+                    <ThreeDCompassView visible={isCompassLayerVisible} />
+                    <PolarTargets3D />
+                </Suspense>
 
                 {/* Sail trim car indicators at compass level (also on deck for the racer) */}
-                {configService.get('showSailTrimSliders') !== false && <SailTrimSliders />}
+                {configService.get('showSailTrimSliders') !== false && <Suspense fallback={null}><SailTrimSliders /></Suspense>}
             </group>
 
             {/* Debug 3D axes */}

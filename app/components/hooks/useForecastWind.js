@@ -3,9 +3,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSignalKPath } from './useSignalK';
 import { fetchWindField, sampleWind } from '../3dview/meteo/windField';
 import signalKService from '../services/SignalKService';
+import useNow from './useNow';
 
 const R = 6371000;
 const REFRESH_MS = 30 * 60 * 1000;
+// The forecast is hourly: a minute is plenty
+const SAMPLE_MS = 60 * 1000;
 
 /**
  * Forecast true wind at the boat now, a stand-in while the anemometer gives
@@ -46,13 +49,12 @@ const useForecastWind = () => {
         return () => { cancelled = true; };
     }, [key, refresh]);
 
-    // Sampled again every ~10 minutes of forecast time at most (hourly data)
-    const tenMinutes = Math.floor(Date.now() / 600000);
+    const now = useNow(SAMPLE_MS);
     return useMemo(() => {
         if (!field || field.source !== 'open-meteo' || !Number.isFinite(lat)) return observed && observed.tws > 0 ? observed : null;
         const east = (lon - field.origin.lon) * Math.PI / 180 * R * Math.cos(field.origin.lat * Math.PI / 180);
         const north = (lat - field.origin.lat) * Math.PI / 180 * R;
-        const hour = Math.max(0, (Date.now() - field.start) / 3600000);
+        const hour = Math.max(0, (now - field.start) / 3600000);
         if (hour > field.hours) return null;
         const { u, v } = sampleWind(field, east, north, hour);
         const tws = Math.hypot(u, v);
@@ -60,7 +62,7 @@ const useForecastWind = () => {
         // (u, v) is where the wind blows to; it comes from the opposite side
         const twd = (Math.atan2(-u, -v) + 2 * Math.PI) % (2 * Math.PI);
         return { tws, twd };
-    }, [field, observed, lat, lon, tenMinutes]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [field, observed, lat, lon, now]);
 };
 
 export default useForecastWind;

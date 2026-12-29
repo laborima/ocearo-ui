@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "ocearo-core antwortet nicht. Prüfen Sie, ob das Plugin läuft.",
+    "timeout": "ocearo-core hat zu lange nicht geantwortet.",
+    "notEnabled": "ocearo-core ist in den Einstellungen nicht aktiviert.",
+    "logbook": "Das Logbuch konnte nicht verwendet werden. Prüfen Sie das Plugin ocearo-core.",
+    "unavailable": "Dienst derzeit nicht verfügbar. Versuchen Sie es später erneut.",
+    "notFound": "Funktion nicht gefunden oder nicht installiert.",
+    "serverError": "Serverfehler. Siehe Serverprotokoll."
+  },
   "common": {
     "loading": "Laden...",
     "loading3DView": "3D-Ansicht wird geladen...",
@@ -74,6 +83,12 @@
     "layerCurrent": "Strömung",
     "layerSeamarks": "Tonnen und Baken"
   },
+  "textDetail": {
+    "title": "Text in der Ansicht",
+    "full": "Alles",
+    "essential": "Wichtiges",
+    "minimal": "Minimal"
+  },
   "indicators": {
     "depth": "Tiefe",
     "tide": "Gezeiten",
@@ -111,8 +126,8 @@
     "model": "Modell",
     "capabilities": "Fähigkeiten",
     "advanced": "Erweitert",
-    "debugMode": "Debug-Modus",
-    "debugModeDesc": "Systemweite Ausführlichkeit",
+    "debugMode": "Demomodus",
+    "debugModeDesc": "Beispielwerte auf allen Seiten: nicht damit fahren",
     "critical": "Kritisch",
     "factoryReset": "Werkseinstellungen",
     "factoryResetDesc": "Lokalen Speicher auf Standard zurücksetzen",
@@ -321,6 +336,8 @@
     "failedToTack": "Wende fehlgeschlagen: {{message}}",
     "failedToGybe": "Halse fehlgeschlagen: {{message}}",
     "failedToSaveConfig": "Controller-Konfiguration konnte nicht gespeichert werden: {{message}}",
+    "serverUnreachable": "Der Signal K-Server antwortet nicht ({{url}}) — Adresse in den Einstellungen und Netzwerk prüfen. Diese Ansicht ist schreibgeschützt.",
+    "accessDenied": "Der Signal K-Server ({{url}}) verweigert den Zugriff auf den Autopiloten — Anmeldedaten in den Einstellungen prüfen. Diese Ansicht ist schreibgeschützt.",
     "providerMissing": "Kein Autopilot-Anbieter auf dem Signal K Server installiert — diese Ansicht ist schreibgeschützt.",
     "providerMissingButDetected": "Pilot am NMEA2000-Bus erkannt, aber kein Autopilot-Anbieter auf dem Signal K Server installiert — Bedienung deaktiviert.",
     "noDeviceRegistered": "Die Autopilot-API antwortet, aber kein Gerät ist registriert — Konfiguration des Anbieter-Plugins prüfen.",
@@ -329,6 +346,7 @@
       "compass": "Kompass",
       "wind": "Wind",
       "truewind": "wahrer Wind",
+      "windapparent": "scheinbarer Wind",
       "windtrue": "wahrer Wind",
       "gps": "GPS",
       "route": "Route",
@@ -547,7 +565,7 @@
     "cruiseTimeline": "Fahrtchronik",
     "aiAuto": "KI Auto",
     "manual": "Manuell",
-    "fleetIntelligence": "Flottenintelligenz",
+    "fleetIntelligence": "Törnanalyse",
     "aiPoweredAnalysis": "KI-gestützte Missionsanalyse und Betriebsoptimierung",
     "selectOperation": "Operation auswählen",
     "neuralProcessing": "Neuronale Verarbeitung läuft...",
@@ -812,6 +830,7 @@
   "laylines": {
     "tack": "Wende",
     "gybe": "Halse",
+    "forecastWind": "Windvorhersage",
     "port": "Backbordbug",
     "starboard": "Steuerbordbug"
   },
@@ -922,7 +941,9 @@
   },
   "manual": {
     "unavailable": "Die Handbücher können nicht geladen werden.",
-    "none": "Kein Handbuch installiert."
+    "none": "Kein Handbuch installiert.",
+    "openNewTab": "In neuem Tab öffnen",
+    "online": "Das Online-Handbuch, immer in der neuesten Version. Es öffnet sich in einem neuen Tab und braucht eine Internetverbindung."
   },
   "offline": {
     "title": "Offline-Daten",
@@ -949,12 +970,411 @@
     "chartDepth": "Karte {{depth}} m",
     "levelFromSounder": "Pegel vom Echolot"
   },
+  "guide": {
+    "tab": "Ocearo-Anleitung",
+    "previousSpot": "Zurück",
+    "nextSpot": "Weiter",
+    "start": {
+      "title": "Erste Schritte",
+      "intro": "Ocearo zeigt Ihr Boot, die See und den Verkehr live in 3D aus den Daten eines Signal K-Servers. Fünf Dinge, die Sie vor dem Ablegen wissen sollten.",
+      "steps": {
+        "connect": {
+          "title": "Mit Signal K verbinden",
+          "text": "Auf dem Signal K-Server des Bootes installiert, verbindet sich Ocearo von selbst. Wird es von anderswo geöffnet, geben Sie die Serveradresse unter System › Einstellungen ein (zum Beispiel 192.168.1.10:3000 oder zum Ausprobieren demo.signalk.org)."
+        },
+        "demo": {
+          "title": "Demomodus",
+          "text": "Ohne Server füllt der Demomodus (System › Einstellungen) die Anzeigen mit Beispielwerten. Schalten Sie ihn aus, sobald Sie mit echten Daten segeln: Die Beispielwerte würden sich mit Ihren vermischen."
+        },
+        "views": {
+          "title": "Bootsansicht, geteilte Ansicht, Vollansicht",
+          "text": "Das Apps-Menü wechselt zwischen der 3D-Ansicht allein, der 3D-Ansicht neben einer Seite (Dashboard, Karte, Logbuch…) und der Seite allein. Ihre Wahl bleibt beim nächsten Start erhalten."
+        },
+        "phone": {
+          "title": "Auf dem Smartphone",
+          "text": "Die 3D-Ansicht füllt den Bildschirm. Die Tasten geben Modus, MOB, Ebenen, Globus und das Apps-Menü, das alle Seiten und die Einstellungen enthält. Gezeit oder Vorhersage antippen, um sie zu öffnen. Auf dem iPhone Ocearo zum Home-Bildschirm hinzufügen, um Vollbild zu erhalten."
+        },
+        "settings": {
+          "title": "Nach Ihrem Geschmack",
+          "text": "In den Einstellungen: Ihr Bootsmodell und seine Polaren, Einheiten, Design (Tag, dunkel, rote Nacht oder automatisch nach Sonnenstand), HUD-Stil, AIS-Alarmabstände und die Links zu Ihren Karten- und Instrumenten-Apps."
+        }
+      }
+    },
+    "view": {
+      "title": "3D-Ansicht",
+      "intro": "Der Hauptbildschirm: Ihr Boot in 3D, die Werte, die Sie jetzt brauchen, und die See um Sie herum. Eine Zahl antippen, um zu sehen, was sie zeigt.",
+      "spots": {
+        "toolbar": {
+          "title": "Modi und Ebenen",
+          "text": "Segel-, Ankerwachen- und Hafenmodus, dann das Design, der Untergrund (Meer, Raster, 3D-Karte) und die Ebenen: AIS, Wind, Strömung, Laylines, Polare, Tonnen. Ein Punkt unter einer Taste bedeutet: eingeschaltet."
+        },
+        "speed": {
+          "title": "Geschwindigkeit",
+          "text": "Die große Zahl ist Ihre Geschwindigkeit. Antippen wechselt zwischen Fahrt über Grund (SOG), Geschwindigkeit zum Ziel (VMG), Fahrt durchs Wasser (STW) und dem Anteil der Polargeschwindigkeit."
+        },
+        "values": {
+          "title": "Werte des Modus",
+          "text": "Beim Segeln Steuerkurs, Wind, scheinbarer Winkel und Entfernung zum Wegpunkt; vor Anker Position, Schwojen und Alarmradius; im Hafen die Anlegewerte."
+        },
+        "legend": {
+          "title": "Legende",
+          "text": "Erklärt jede Farbe und jedes Band der Szene. Der letzte Abschnitt dieser Anleitung führt sie ebenfalls auf."
+        },
+        "sky": {
+          "title": "Sonne, UV, Zeit, Batterie",
+          "text": "Nächster Sonnenauf- oder -untergang, UV-Index, Bordzeit (GPS) und Bordbatterie. Batterie antippen, um zu den Tanks zu wechseln."
+        },
+        "sails": {
+          "title": "Segel und Trimm",
+          "text": "Die Segel folgen dem Windwinkel. Windfäden, Profiltiefe („Profiltiefe 11%“) und Holepunkte helfen beim Trimmen; Schoten und Achterstag wechseln mit der Last von Grün zu Rot."
+        },
+        "ais": {
+          "title": "AIS-Verkehr",
+          "text": "Schiffe und Boote im Umkreis von 5 km, an ihrem wirklichen Ort und mit ihrem Kurs. Eines antippen für Name, Entfernung, größte Annäherung (CPA, TCPA), Geschwindigkeit und Kurs."
+        },
+        "compass": {
+          "title": "Kompass und Wind",
+          "text": "Die Rose dreht sich mit dem Steuerkurs. Pfeile am Rand zeigen wahren und scheinbaren Wind mit ihren Geschwindigkeiten; die Marken zeigen die Laylines und den Kurs zum Wegpunkt."
+        },
+        "wake": {
+          "title": "Kielwasser",
+          "text": "Gefärbt nach dem erreichten Anteil der Polargeschwindigkeit: grün ab 95 %, gelb 80 bis 95 %, darunter rot."
+        },
+        "depth": {
+          "title": "Tiefe",
+          "text": "Tiefe jetzt und in den letzten 10 Minuten, rot bei Flachwasser, mit der Rate, mit der es flacher wird. Auf dem Smartphone eine Anzeige unten."
+        },
+        "tide": {
+          "title": "Gezeit",
+          "text": "Aktuelle Höhe, steigend oder fallend, Tageskurve, nächstes Hoch- und Niedrigwasser und der Koeffizient. Auf dem Smartphone eine Anzeige unten."
+        },
+        "bottom": {
+          "title": "System, Sprache, MOB",
+          "text": "System öffnet die Einstellungen. Sprache legt fest, was der Ocearo-Assistent sagen darf (alles, nur Sicherheit, Stille). Der rote Ring ist die Mann-über-Bord-Taste."
+        },
+        "readings": {
+          "title": "Messwerte",
+          "text": "Temperaturen, Druck, Feuchte und Luftqualität. Einen Wert antippen, um den nächsten zu sehen."
+        },
+        "shortcuts": {
+          "title": "Seiten",
+          "text": "Karte, Wetter, Apps-Menü, Dashboard und diese Hilfe. Auf dem Smartphone oder kleinen Tablet sind sie alle im Apps-Menü."
+        }
+      }
+    },
+    "route": {
+      "title": "Route und Leistung",
+      "intro": "Mit einem Wegpunkt und Ihren Polaren zeigt die Szene, wohin Sie fahren und wie schnell Sie dort sein könnten.",
+      "spots": {
+        "toggles": {
+          "title": "Polare und Laylines",
+          "text": "Die Taste Ebenen schaltet die Polare mit dem besten Kurs und die Laylines ein."
+        },
+        "waypoint": {
+          "title": "Entfernung zum Wegpunkt",
+          "text": "Aus der aktiven Route Ihres Kartenplotters oder von Signal K."
+        },
+        "route": {
+          "title": "Route",
+          "text": "Das blaue Pfeilband führt zum nächsten Wegpunkt."
+        },
+        "isochrones": {
+          "title": "Polare",
+          "text": "Wohin jeder Kurs Sie in 5, 10, 15 und 20 Minuten bringt, aus Ihrer Polare, dem Wind und der Strömung: rot die langsamsten, grün die schnellsten, schraffiert gegen den Wind. Die gelbe Linie ist der beste Kurs zum Wegpunkt."
+        },
+        "laylines": {
+          "title": "Laylines",
+          "text": "Die Schläge, die den Wegpunkt erreichen: rot auf Backbordbug, grün auf Steuerbordbug."
+        },
+        "wake": {
+          "title": "Leistung",
+          "text": "Die Farbe des Kielwassers zeigt, wie viel der Polargeschwindigkeit Sie erreichen."
+        }
+      }
+    },
+    "traffic": {
+      "title": "Verkehr und Ausweichregeln",
+      "intro": "Jedes AIS-Ziel ist danach gefärbt, was die Ausweichregeln verlangen, und Ocearo sagt Ihnen, wann Sie ausweichen müssen.",
+      "spots": {
+        "toggle": {
+          "title": "AIS",
+          "text": "Blendet den Verkehr ein oder aus (auch vor Anker und im Hafen)."
+        },
+        "banner": {
+          "title": "Sie müssen ausweichen",
+          "text": "Ihr Rumpf wird orange, und dieses Banner nennt das Fahrzeug und die Regel. Handeln Sie frühzeitig und deutlich."
+        },
+        "yields": {
+          "title": "Die anderen weichen aus",
+          "text": "Violett: Kollisionsgefahr, das andere Fahrzeug muss ausweichen; der Pfeil zeigt das von ihm erwartete Manöver. Halten Sie Kurs und Geschwindigkeit und beobachten Sie."
+        },
+        "tags": {
+          "title": "Beschriftungen",
+          "text": "Name oder Typ, wer ausweichen muss und die Regel (12, 13, 15, 18…)."
+        },
+        "danger": {
+          "title": "Wir weichen aus",
+          "text": "Rot: Kollisionsgefahr und Sie müssen handeln. Orange: nah, aber keine Gefahr. Weiß: keine Gefahr."
+        },
+        "advice": {
+          "title": "Hinweis",
+          "text": "Eine vorgeschlagene Kursänderung oder Fahrtverringerung, wenn keine Drehung alle Fahrzeuge freihält. Nur ein Hinweis: Sie bleiben der Schiffsführer."
+        }
+      }
+    },
+    "anchor": {
+      "title": "Ankerwache",
+      "intro": "Vor Anker zeichnet Ocearo den Schwojkreis und den Alarmradius um den Anker und zeigt die Spur des Bootes.",
+      "spots": {
+        "button": {
+          "title": "Ankermodus",
+          "text": "Schaltet zur Ankerwache. Ankerposition und Alarmradius kommen vom Server (ocearo-core oder das Ankeralarm-Plugin); ohne ihn bleibt der Kreis grau an der Stelle, an der Sie die Taste gedrückt haben, und kein Alarm überwacht ihn."
+        },
+        "position": {
+          "title": "Position und Zeit",
+          "text": "Für das Logbuch oder einen Funkspruch."
+        },
+        "values": {
+          "title": "Wind, Schwojen, Alarmradius",
+          "text": "Wahre Windgeschwindigkeit, Abstand zum Anker und der Radius, außerhalb dessen der Alarm ertönt."
+        },
+        "alarm": {
+          "title": "Alarmkreis",
+          "text": "Wird farbig, wenn das Boot hinaustreibt, weil der Anker slippt; der Ankeralarm des Servers ertönt und der Sprachassistent warnt Sie."
+        },
+        "swing": {
+          "title": "Schwojkreis",
+          "text": "Die Fläche, die Ihr Boot mit der gesteckten Kette oder Leine überstreicht."
+        },
+        "track": {
+          "title": "Spur",
+          "text": "Wo das Boot seit dem Ankern war: Eine sich ausbreitende Spur bedeutet, dass der Anker slippt."
+        },
+        "anchorPoint": {
+          "title": "Anker",
+          "text": "Die Ankerposition und die Ankerkette oder -leine vom Bug aus."
+        }
+      }
+    },
+    "parking": {
+      "title": "Hafen",
+      "intro": "Wie die Einparkansicht im Auto: Ihr voraussichtlicher Weg, der angepeilte Liegeplatz und eine Führung zum Anlegen.",
+      "spots": {
+        "button": {
+          "title": "Hafenmodus",
+          "text": "Eine Draufsicht nah am Boot, zum Manövrieren in der Marina."
+        },
+        "berth": {
+          "title": "Virtueller Liegeplatz",
+          "text": "Der angepeilte Liegeplatz, vor dem Boot gesetzt."
+        },
+        "path": {
+          "title": "Voraussichtlicher Weg",
+          "text": "Wohin das Boot mit der jetzigen Ruderlage und Geschwindigkeit fährt."
+        },
+        "wind": {
+          "title": "Wind",
+          "text": "Pfeile für wahren und scheinbaren Wind: was Sie vom Steg weg- oder zum Steg hindrückt."
+        },
+        "depth": {
+          "title": "Tiefe",
+          "text": "Rot bei Flachwasser."
+        },
+        "guidance": {
+          "title": "Führung",
+          "text": "Ausgerichtet, zu weit links oder rechts, Entfernung zur Einfahrt."
+        },
+        "types": {
+          "title": "Art des Liegeplatzes",
+          "text": "Bug voraus, Heck voraus, längsseits, Muringboje, oder den Liegeplatz voraus setzen."
+        }
+      }
+    },
+    "bathymetry": {
+      "title": "3D-Karte",
+      "intro": "Der Meeresgrund um Sie als Relief, nach Tiefe gefärbt, mit der Karte darüber: SHOM-Vermessungen in Frankreich, EMODnet in Europa, NOAA-Raster anderswo und NOAA-Seekarten in US-Gewässern.",
+      "spots": {
+        "button": {
+          "title": "Untergrund",
+          "text": "Diese Taste wechselt reihum den Untergrund der Szene: das Meer, ein einfaches Raster und die 3D-Karte."
+        },
+        "coast": {
+          "title": "Küste",
+          "text": "Das Land als Relief am Horizont."
+        },
+        "soundings": {
+          "title": "Lotungen",
+          "text": "Tiefen in Metern beim aktuellen Gezeitenstand, aus der feinsten Vermessung des Gebiets (SHOM in Frankreich, von ocearo-core heruntergeladen)."
+        },
+        "seabed": {
+          "title": "Meeresgrund",
+          "text": "Relief und Farbe nach Tiefe: je heller, desto flacher. Für Ihren Tiefgang zu flaches Wasser ist orange schraffiert."
+        },
+        "keel": {
+          "title": "Unter dem Kiel",
+          "text": "Die Linie bis zum Grund mit der Tiefe senkrecht unter dem Boot."
+        }
+      }
+    },
+    "weather": {
+      "title": "Wind und Strömung",
+      "intro": "Die 48-Stunden-Vorhersage für Wind (Open-Meteo, in Windy-Farben) und Strömung (Mercator, mit Gezeiten), über jedem Untergrund. Mit Internet heruntergeladen, an Bord gespeichert.",
+      "spots": {
+        "button": {
+          "title": "Ebenen",
+          "text": "Schaltet Wind, Strömung, AIS-Verkehr, Laylines, Polare und Tonnen ein, über jedem Untergrund."
+        },
+        "slider": {
+          "title": "Vorhersage",
+          "text": "Schieben Sie durch die nächsten 48 Stunden. Die Kurven zeigen Wind (grün) und Strömung (gelb) am Boot, daneben die Werte zur gewählten Stunde."
+        },
+        "wind": {
+          "title": "Der Wind",
+          "text": "Die Luft zieht mit dem Wind; Böen laufen als dichtere Schleier hindurch. Von weiter oben zeigen Pfeile die Geschwindigkeit in Knoten: roter Rand, nimmt innerhalb der Stunde zu; blau, flaut ab."
+        },
+        "current": {
+          "title": "Strömung",
+          "text": "Das Wasser ist nach der Strömung gefärbt, hell bei Stauwasser; die Pfeile zeigen Richtung und Geschwindigkeit und melden „Stauwasser“, wenn sie aufhört."
+        }
+      }
+    },
+    "mob": {
+      "title": "Mann über Bord",
+      "intro": "Ein Druck markiert die Position. Ocearo zeigt die geschätzte Abdrift der Person und den Weg zurück.",
+      "spots": {
+        "button": {
+          "title": "MOB-Taste",
+          "text": "Markiert die Position, löst den Alarm auf allen Bildschirmen aus und startet die Zeitmessung."
+        },
+        "alert": {
+          "title": "Alarm",
+          "text": "Verstrichene Zeit, Entfernung und Peilung zur Person. Quittieren stoppt den Ton; Zum MOB setzt die Person als Ziel, wenn der Server die Kurs-API anbietet."
+        },
+        "marker": {
+          "title": "Geschätzte Position",
+          "text": "Wo die Person jetzt sein dürfte, mit Zeit und Entfernung."
+        },
+        "drift": {
+          "title": "Abdrift",
+          "text": "Vom Ort des Sturzes aus, von Strömung und Wind mitgetragen."
+        },
+        "return": {
+          "title": "Weg zurück",
+          "text": "Die Route zur geschätzten Position."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "intro": "Neben der 3D-Ansicht: der Verkehr als Radar, das Wetter und der Kurs.",
+      "spots": {
+        "view": {
+          "title": "3D-Ansicht",
+          "text": "Bleibt in der geteilten Ansicht links live."
+        },
+        "radar": {
+          "title": "AIS-Radar",
+          "text": "Ziele um Sie herum, die nächsten zuerst, mit Namen."
+        },
+        "range": {
+          "title": "Reichweite",
+          "text": "Radarreichweite in Seemeilen."
+        },
+        "tactical": {
+          "title": "Nächste Fahrzeuge",
+          "text": "Entfernung und größte Annäherung (CPA) jedes Fahrzeugs."
+        },
+        "weather": {
+          "title": "Wetter",
+          "text": "Aktuelle Bedingungen und Windvorhersage."
+        },
+        "course": {
+          "title": "Kurs",
+          "text": "Entfernung und Peilung zum Wegpunkt, Kursablage und VMG."
+        }
+      }
+    },
+    "logbook": {
+      "title": "Logbuch",
+      "intro": "Das von ocearo-core auf dem Bordserver geführte Logbuch: automatische Einträge für Alarme und AIS-Begegnungen, Ihre eigenen Einträge und die Törns.",
+      "spots": {
+        "tabs": {
+          "title": "Reiter",
+          "text": "Zeitleiste, Einträge, Törnanalyse und vergangene Törns (einen davon in der 3D-Ansicht abspielen)."
+        },
+        "add": {
+          "title": "Neuer Eintrag",
+          "text": "Einen Eintrag von Hand hinzufügen oder den Assistenten einen aus den aktuellen Daten schreiben lassen."
+        },
+        "entries": {
+          "title": "Einträge",
+          "text": "Zeit, Kurs, Geschwindigkeit, Wetter, Druck, Tiefe, Position, Log, Motorstunden und die Notiz."
+        }
+      }
+    },
+    "legend": {
+      "title": "Legende",
+      "intro": "Was die Farben und Bänder der 3D-Ansicht bedeuten."
+    }
+  },
+  "infoPanel": {
+    "ownBoat": "Unser Boot",
+    "heading": "Steuerkurs",
+    "range": "Entfernung",
+    "callsign": "Rufzeichen",
+    "beam": "Breite",
+    "state": "Status",
+    "latitude": "Lat",
+    "longitude": "Lon",
+    "status": {
+      "giveWay": "Kollisionsgefahr",
+      "yields": "Es weicht aus",
+      "close": "Nah, keine Kollisionsgefahr"
+    },
+    "category": {
+      "power": "Maschinenfahrzeug",
+      "sail": "Segelfahrzeug",
+      "fishing": "Fischendes Fahrzeug",
+      "restricted": "Manövrierbehindert",
+      "distress": "Notsender (SART, MOB, EPIRB)",
+      "unknown": "Typ unbekannt"
+    },
+    "navState": {
+      "motoring": "Unter Motor",
+      "sailing": "Unter Segeln",
+      "fishing": "Fischt",
+      "anchored": "Vor Anker",
+      "moored": "Festgemacht",
+      "aground": "Auf Grund",
+      "notUnderCommand": "Manövrierunfähig",
+      "restrictedManouverability": "Manövrierbehindert",
+      "constrainedByDraft": "Tiefgangbehindert"
+    }
+  },
   "sky": {
     "moon": "Mond",
     "venus": "Venus",
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturn"
+  },
+  "sceneScale": {
+    "help": "Maßstab der Welt um das Boot: − rückt AIS-Ziele, Seezeichen und Meeresgrund näher; + zieht sie auseinander und vertieft den Meeresgrund. Doppelklick: 1:1.",
+    "closer": "Näher",
+    "wider": "Weiter"
+  },
+  "waypointPicker": {
+    "button": "Ziel setzen",
+    "hint": "Tippen Sie auf das Meer, um das Ziel zu setzen (Routenband und Laylines folgen).",
+    "set": "Ziel {{name}} in {{distance}} NM",
+    "failed": "Ziel nicht gesetzt: {{error}}",
+    "description": "Aus der 3D-Ansicht gesetzt",
+    "clear": "Ziel löschen",
+    "cleared": "Ziel gelöscht",
+    "clearFailed": "Ziel nicht gelöscht: {{error}}"
+  },
+  "viewButtons": {
+    "recenter": "Auf das Boot zentrieren"
   },
   "bomea": {
     "intro": "Bomea ist eine freie Enzyklopädie der Boote mit 3D-Modellen und ein Logbuch für Eigner. Zeigen Sie Ihr Bootsmodell in der 3D-Ansicht und bewahren Sie die an Bord aufgezeichneten Törns und Tankfüllungen im Logbuch Ihres Bootes auf.",
@@ -1020,6 +1440,7 @@
     "navigateTo": "Zum Sender",
     "silence": "Stumm",
     "tapForSound": "Für Ton antippen",
+    "silentScreen": "Bildschirm berühren, um Alarme zu hören",
     "collision": "Kollisionsgefahr",
     "lost": {
       "link": "Verbindung zum Bordserver verloren: Alarme erreichen diese Anzeige nicht mehr.",

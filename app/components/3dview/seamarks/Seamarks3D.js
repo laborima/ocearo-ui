@@ -4,6 +4,7 @@ import { Billboard, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPaths } from '../../hooks/useSignalK';
+import useWrites from '../useTextDetail';
 import configService from '../../settings/ConfigService';
 import useTheme from '../../theme/useTheme';
 import useOwnTrack, { getSessionOrigin } from '../fsd/useOwnTrack';
@@ -233,13 +234,14 @@ const Seamarks3D = ({ waterLevel = -0.3 }) => {
     });
 
     // Name, and whether the mark transmits on AIS (V-AIS: virtual mark)
-    const labels = useMemo(() => items
+    const namesWritten = useWrites('seamarkNames');
+    const labels = useMemo(() => (namesWritten ? items : [])
         .filter((it) => (it.m.name || it.m.ais) && it.m.d * scale <= LABEL_RANGE)
         .slice(0, MAX_LABELS)
         .map((it) => ({
             ...it,
             text: [it.m.name, it.m.ais && (it.m.virtual ? 'V-AIS' : 'AIS')].filter(Boolean).join(' · '),
-        })), [items, scale]);
+        })), [items, scale, namesWritten]);
 
     if (!enabled || !items.length) return null;
 

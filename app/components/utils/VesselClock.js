@@ -19,7 +19,7 @@
  * correct if that plugin is ever disabled.
  */
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useSignalKPath } from '../hooks/useSignalK';
 
 /**
@@ -30,6 +30,8 @@ let _offsetMs = 0;
 
 /** Whether a GPS reference has ever been applied. */
 let _corrected = false;
+
+const listeners = new Set();
 
 /**
  * Ignore sub-minute differences. The GPS delta arrives at ~1 Hz with its own
@@ -57,6 +59,7 @@ export const setVesselTimeReference = (datetime) => {
 
     _offsetMs = next;
     _corrected = significant;
+    listeners.forEach((listener) => listener());
     return true;
 };
 
@@ -78,6 +81,11 @@ export const getClockOffsetMs = () => _offsetMs;
  */
 export const isClockCorrected = () => _corrected;
 
+const subscribeClock = (listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+};
+
 /**
  * Subscribe to `navigation.datetime` and keep the module offset fresh.
  *
@@ -89,27 +97,13 @@ export const isClockCorrected = () => _corrected;
 export const useVesselClock = () => {
     const datetime = useSignalKPath('navigation.datetime');
 
-    // Publish to the singleton for the non-React consumers (tide file lookup).
     useEffect(() => {
         setVesselTimeReference(datetime);
     }, [datetime]);
 
-    // Derived here rather than read back from the singleton: the effect above
-    // runs after render, so reading module state would return the previous
-    // value on the render that first receives a reference.
-    const { offsetMs, corrected } = useMemo(() => {
-        const ref = datetime == null ? NaN : new Date(datetime).getTime();
-        const delta = Number.isFinite(ref) ? ref - Date.now() : 0;
-        const significant = Math.abs(delta) >= MIN_SIGNIFICANT_OFFSET_MS;
-        return { offsetMs: significant ? delta : 0, corrected: significant };
-    }, [datetime]);
+    const offsetMs = useSyncExternalStore(subscribeClock, getClockOffsetMs, () => 0);
 
-    // `now` must keep a stable identity: navigation.datetime ticks at 1 Hz, and
-    // a fresh function each tick would restart every interval that depends on
-    // it. The offset is read through a ref so the callback stays current.
-    const offsetRef = useRef(offsetMs);
-    offsetRef.current = offsetMs;
-    const now = useCallback(() => new Date(Date.now() + offsetRef.current), []);
-
-    return useMemo(() => ({ now, offsetMs, corrected }), [now, offsetMs, corrected]);
+    // `now` keeps a stable identity: navigation.datetime ticks at 1 Hz, and a
+    // fresh function each tick would restart every interval that depends on it
+    return useMemo(() => ({ now: vesselNow, offsetMs, corrected: offsetMs !== 0 }), [offsetMs]);
 };

@@ -10,10 +10,12 @@
  * When a jib car is on the inactive (leeward) side it is fully greyed out.
  */
 import React, { useMemo } from 'react';
-import { Sphere, Text } from '@react-three/drei';
+import { Text } from '@react-three/drei';
 import { MathUtils } from 'three';
+import useWrites from '../useTextDetail';
 import useTheme from '../../theme/useTheme';
 import { useSignalKPath } from '../../hooks/useSignalK';
+import { Dots } from '../Baked';
 
 const SLIDER_RADIUS = 4.2;
 const ARC_SPAN_DEG = 30;
@@ -62,6 +64,7 @@ function degToXZ(deg, radius) {
  * @param {string} props.color - Cursor color
  */
 const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
+    const written = useWrites('trimMarks');
     const clamped = Math.max(0, Math.min(1, value));
 
     const markers = useMemo(() => {
@@ -94,11 +97,7 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
                 opacity = 0.5;
             }
 
-            result.push(
-                <Sphere key={i} args={[size, 8, 8]} position={[x, 0, z]}>
-                    <meshBasicMaterial color={markerColor} transparent opacity={opacity} />
-                </Sphere>
-            );
+            result.push({ position: [x, 0, z], size, color: markerColor, opacity });
         }
         return result;
     }, [clamped, centerDeg, color, dim]);
@@ -109,8 +108,8 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
 
     return (
         <group>
-            {markers}
-            <Text
+            <Dots dots={markers} />
+            {written && <Text
                 position={[labelX, -0.4, labelZ]}
                 color={color}
                 fontSize={0.3}
@@ -120,7 +119,7 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
                 fillOpacity={0.9}
             >
                 {label}
-            </Text>
+            </Text>}
         </group>
     );
 };
@@ -140,6 +139,7 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
  * @param {boolean} props.active - Whether this side is in use
  */
 const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) => {
+    const written = useWrites('trimMarks');
     const clamped = Math.max(0, Math.min(1, value));
 
     const markers = useMemo(() => {
@@ -172,11 +172,7 @@ const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) =
                 }
             }
 
-            result.push(
-                <Sphere key={i} args={[size, 8, 8]} position={[x, 0, z]}>
-                    <meshBasicMaterial color={markerColor} transparent opacity={opacity} />
-                </Sphere>
-            );
+            result.push({ position: [x, 0, z], size, color: markerColor, opacity });
         }
         return result;
     }, [clamped, centerDeg, color, active, dim, disabled]);
@@ -187,8 +183,8 @@ const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) =
 
     return (
         <group>
-            {markers}
-            <Text
+            <Dots dots={markers} />
+            {written && <Text
                 position={[labelX, -0.4, labelZ]}
                 color={active ? color : disabled}
                 fontSize={0.3}
@@ -198,7 +194,7 @@ const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) =
                 fillOpacity={active ? 0.9 : 0.2}
             >
                 {label}
-            </Text>
+            </Text>}
         </group>
     );
 };

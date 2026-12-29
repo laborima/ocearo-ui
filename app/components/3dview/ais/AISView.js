@@ -1,11 +1,13 @@
-import React, { useRef, useMemo, useEffect, useCallback } from 'react';
+import React, { useRef, useMemo, useEffect, useCallback, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Line from '../Line';
 import * as THREE from 'three'; // Import THREE for Color
 
 import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPaths } from '../../hooks/useSignalK';
-import { useAIS, predictScenePosition } from './AISContext';
+import { useAIS } from './AISContext';
+import useWrites from '../useTextDetail';
+import { correctionShare, predictScenePosition } from './targetMotion';
 import useColregs from '../../hooks/useColregs';
 import AISBoat, { AIS_MATERIALS, aisTargetSceneLength } from './AISBoat';
 import useTheme from '../../theme/useTheme';
@@ -31,6 +33,11 @@ const MAX_LABELS = 10;
 // half a mile away was a few pixels. Never more than MAX_GROWTH times its size
 const MIN_APPARENT = 0.03;
 const MAX_GROWTH = 5;
+// Under this share of the distance to the camera (some 60 px on a 1000 px high
+// screen) a vessel is drawn with its light model. Back to the full one a little
+// above, so that it does not flicker between the two
+const LIGHT_BELOW = 0.07;
+const FULL_ABOVE = 0.085;
 // Exponential smoothing rate (1/s): ~95% of a position jump is absorbed in 0.75 s,
 // independent of the frame rate.
 const SMOOTHING_RATE = 4;
@@ -46,6 +53,15 @@ const collectMeshes = (obj) => {
     return meshes;
 };
 
+/** Draws a vessel with its light model (one mesh, no detail) or the full one */
+const setLight = (boat, light) => {
+    boat.traverse((o) => {
+        if (o.userData.detail) o.visible = !light;
+        else if (o.userData.light) o.geometry = light ? o.userData.light : o.userData.full;
+    });
+    boat.userData.isLight = light;
+};
+
 /**
  * Moves a boat towards its target pose. `alpha` = 1 snaps.
  */
@@ -54,7 +70,7 @@ const updateBoatTransform = (boat, data, alpha, motion, now) => {
     // correction when a new report lands
     const { x, z } = predictScenePosition(data, motion, now);
     _scratchVec.set(x, 0, z);
-    boat.position.lerp(_scratchVec, alpha);
+    boat.position.lerp(_scratchVec, correctionShare(boat.position.distanceTo(_scratchVec), alpha));
 
     // Shortest-path yaw interpolation
     _scratchEuler.set(0, -data.rotationAngleY, 0);
@@ -151,7 +167,8 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
             boat.visible = true;
             updateBoatTransform(boat, data, alpha, motion, now);
             const apparent = aisTargetSceneLength(data.length) / Math.max(1, boat.getWorldPosition(_scratchVec).distanceTo(camera.position));
-            boat.scale.setScalar(Math.min(MAX_GROWTH, Math.max(1, MIN_APPARENT / apparent)));
+            const growth = Math.min(MAX_GROWTH, Math.max(1, MIN_APPARENT / apparent));
+            boat.scale.setScalar(growth);
 
             // Colour by what the target means for us: red we must keep clear,
             // violet it must keep clear of us, orange near without risk,
@@ -167,7 +184,11 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
                 if (meshes.length === 0) continue;
                 meshCache.current[mmsi] = meshes;
                 boat.userData.look = undefined; // force material assignment
+                boat.userData.isLight = undefined;
             }
+
+            const light = apparent * growth < (boat.userData.isLight ? FULL_ABOVE : LIGHT_BELOW);
+            if (light !== boat.userData.isLight) setLight(boat, light);
 
             if (look !== boat.userData.look) {
                 const material = AIS_MATERIALS[look];
@@ -183,10 +204,10 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
 
     // One stable ref callback per vessel, so a list update doesn't detach and
     // re-attach boats that are still displayed
-    const refCallbacks = useRef({});
+    const [refCallbacks] = useState(() => ({}));
     const getBoatRef = useCallback((mmsi) => {
-        if (!refCallbacks.current[mmsi]) {
-            refCallbacks.current[mmsi] = (el) => {
+        if (!refCallbacks[mmsi]) {
+            refCallbacks[mmsi] = (el) => {
                 if (el) {
                     // First placement: snap to the live pose instead of sliding in from the origin
                     const live = targetsRef.current[mmsi];
@@ -197,13 +218,14 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
                 } else {
                     delete boatRefs.current[mmsi];
                     delete meshCache.current[mmsi];
-                    delete refCallbacks.current[mmsi];
+                    delete refCallbacks[mmsi];
                 }
             };
         }
-        return refCallbacks.current[mmsi];
-    }, [targetsRef]);
+        return refCallbacks[mmsi];
+    }, [targetsRef, refCallbacks]);
 
+    const namesWritten = useWrites('vesselNames');
     // Render only the closest N vessels (list is already sorted by distance)
     const boats = useMemo(() => vesselIds.filter((v) => !isDistressBeacon(v)).slice(0, MAX_RENDERED_VESSELS).map((vessel, i) => (
         <AISBoat
@@ -212,9 +234,9 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
             boatData={vessel}
             onClick={handleBoatClick}
             // A vessel on a collision course has its own tag (ColregMarkers)
-            label={i < MAX_LABELS && !['giveWay', 'yields'].includes(statuses[vessel.mmsi]) ? i : null}
+            label={namesWritten && i < MAX_LABELS && !['giveWay', 'yields'].includes(statuses[vessel.mmsi]) ? i : null}
         />
-    )), [vesselIds, handleBoatClick, getBoatRef, statuses]);
+    )), [vesselIds, handleBoatClick, getBoatRef, statuses, namesWritten]);
 
     // Model swaps (type/length update) remount the inner mesh: drop stale caches
     useEffect(() => { meshCache.current = {}; }, [vesselIds]);

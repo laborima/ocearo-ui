@@ -65,7 +65,7 @@ const ColregMarkers = () => {
 
     return encounters.slice(0, 5).map(({ target, role }) => {
         const targetGivesWay = role.ownRole === 'stand-on' || role.ownRole === 'both';
-        const course = target.cog ?? target.cogMagnetic ?? target.heading ?? 0;
+        const course = target.course ?? target.heading ?? 0;
         // Same colours as the targets: violet it keeps clear, red we keep clear
         const color = targetGivesWay ? scene.vesselYields : scene.vesselDanger;
         const turn = role.targetTurn || 1;

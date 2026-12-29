@@ -5,6 +5,7 @@ import { getForecastHour, setForecastHour, subscribeForecast, getSeries, subscri
 import { WINDY_SCALE } from './windField';
 import { cssGradient } from './colorMaps';
 import configService from '../../settings/ConfigService';
+import useNow from '../../hooks/useNow';
 import useForecastSailWind from '../../hooks/useForecastSailWind';
 import { chooseSails } from '../boats/racer/rig';
 import { DEFAULT_CURRENT_MAP } from './useCurrentField';
@@ -16,6 +17,8 @@ const DEG = 180 / Math.PI;
 // Boats drawn with a sail plan of their own (see SailPlan)
 const SAIL_PLAN = ['racer', 'catamaran', 'bomea'];
 export const MAX_HOURS = 47;
+// The time of the forecast hour is shown to the minute
+const CLOCK_MS = 30000;
 
 /** Polyline points of a series over 0..MAX_HOURS (x) and 0..1 (y, top at 0) */
 export const curve = (values, top) => values.slice(0, MAX_HOURS + 1)
@@ -52,7 +55,7 @@ const MeteoBar = ({ wind = true, current = false, compact = false }) => {
     // A curve needs a forecast: not the boat's own single value when offline
     const windSeries = wind && series.wind?.values.length > 1 ? series.wind : null;
     const currentSeries = current && series.current?.values.length > 1 ? series.current : null;
-    const at = new Date(Date.now() + hour * 3600000);
+    const at = new Date(useNow(CLOCK_MS) + hour * 3600000);
     // Windy's scale, or the colour map chosen for the wind (0 .. WIND_MAP_TOP)
     const windMap = configService.get('windColorMap') || 'windy';
     const windTop = windMap === 'windy' ? 25 : WIND_MAP_TOP;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { convertPressure } from '../context/OcearoContext';
 import { convertTemperatureUnit, getTemperatureUnitLabel } from '../utils/UnitConversions';
 import { useSignalKPaths } from '../hooks/useSignalK';
@@ -107,7 +107,6 @@ const EnvironmentalDisplay = ({ mode, value, icon }) => {
 };
 
 const BottomEnvironmentalWidget = () => {
-  const [availableModes, setAvailableModes] = useState([]);
   const [displayMode, setDisplayMode] = useState(null);
 
   // Subscribe to all relevant environmental paths
@@ -123,18 +122,14 @@ const BottomEnvironmentalWidget = () => {
     }, {});
   }, [signalkValues]);
 
-  // Update available modes when data changes
-  useEffect(() => {
-    const modes = Object.entries(environmentalData)
-      .filter(([_, value]) => value !== null)
-      .map(([key]) => key);
+  const availableModes = useMemo(() => Object.entries(environmentalData)
+    .filter(([_, value]) => value !== null)
+    .map(([key]) => key), [environmentalData]);
 
-    setAvailableModes(modes);
-    
-    if (modes.length > 0 && !modes.includes(displayMode)) {
-      setDisplayMode(modes[0]);
-    }
-  }, [environmentalData, displayMode]);
+  // The value shown is kept until its sensor falls silent
+  if (availableModes.length > 0 && !availableModes.includes(displayMode)) {
+    setDisplayMode(availableModes[0]);
+  }
 
   const toggleDisplayMode = useCallback(() => {
     if (availableModes.length <= 1) return;

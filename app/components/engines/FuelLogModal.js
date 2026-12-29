@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faGasPump, faClock, faEuroSign, faFlask, faTimes, faSave
@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
  * Captures liters, cost (optional), additive usage, and engine hours
  */
 const FuelLogModal = ({ 
-  isOpen, 
   onClose, 
   onSave, 
   currentEngineHours = null,
@@ -18,37 +17,18 @@ const FuelLogModal = ({
   loading = false 
 }) => {
   const { t } = useTranslation();
-  const [formData, setFormData] = useState({
+  // Filled in on opening only: the engine hours go on while the form is being
+  // filled in. Mounted while it is open, so each opening starts afresh.
+  const [formData, setFormData] = useState(() => ({
     liters: '',
     cost: '',
     additive: false,
-    engineHours: '',
-    hoursSinceLastRefill: ''
-  });
+    engineHours: currentEngineHours !== null ? Math.round(currentEngineHours * 10) / 10 : '',
+    hoursSinceLastRefill: currentEngineHours !== null && lastRefillEngineHours !== null
+      ? Math.round((currentEngineHours - lastRefillEngineHours) * 10) / 10
+      : ''
+  }));
   const [errors, setErrors] = useState({});
-
-  useEffect(() => {
-    if (isOpen) {
-      const engineHoursValue = currentEngineHours !== null 
-        ? Math.round(currentEngineHours * 10) / 10 
-        : '';
-      
-      let hoursSince = '';
-      if (currentEngineHours !== null && lastRefillEngineHours !== null) {
-        hoursSince = Math.round((currentEngineHours - lastRefillEngineHours) * 10) / 10;
-      }
-
-      setFormData({
-        liters: '',
-        cost: '',
-        additive: false,
-        engineHours: engineHoursValue,
-        hoursSinceLastRefill: hoursSince
-      });
-      setErrors({});
-    }
-    // On opening only: the engine hours go on while the form is being filled in
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const validateForm = () => {
     const newErrors = {};
@@ -111,8 +91,6 @@ const FuelLogModal = ({
       setErrors(prev => ({ ...prev, [field]: null }));
     }
   };
-
-  if (!isOpen) return null;
 
   return (
     <div 

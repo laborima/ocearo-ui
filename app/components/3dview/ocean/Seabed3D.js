@@ -448,7 +448,7 @@ const Soundings = ({ items, palette }) => {
         return { geometry: geo, material: mat };
     }, [items, palette]);
     useEffect(() => () => { geometry?.dispose(); material?.uniforms.uMap.value.dispose(); material?.dispose(); }, [geometry, material]);
-    useFrame(({ size }) => { if (material) material.uniforms.uClear.value = -1 + 2 * VALUES_WIDTH / size.width; }); // eslint-disable-line react-hooks/immutability
+    useFrame(({ size }) => { if (material) material.uniforms.uClear.value = -1 + 2 * VALUES_WIDTH / size.width; });
     if (!geometry) return null;
     return <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={3} />;
 };
@@ -702,7 +702,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     }), []);
     useEffect(() => {
         const u = material.uniforms;
-        u.uDanger.value = draft + SAFETY_MARGIN; // eslint-disable-line react-hooks/immutability
+        u.uDanger.value = draft + SAFETY_MARGIN;
         u.uGrid.value = palette.grid;
         u.uShallow.value.set(palette.shallow);
         u.uMid.value.set(palette.mid);
@@ -740,7 +740,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     useEffect(() => {
         const u = waterMaterial.uniforms;
         u.uColor.value.set(palette.water);
-        u.uOpacity.value = palette.waterOpacity; // eslint-disable-line react-hooks/immutability
+        u.uOpacity.value = palette.waterOpacity;
     }, [waterMaterial, palette]);
     useEffect(() => () => waterMaterial.dispose(), [waterMaterial]);
 
@@ -753,9 +753,9 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
         if (!built) return;
         drift.current.x = (built.at.east - p.east) * scale;
         drift.current.z = (p.north - built.at.north) * scale;
-        material.uniforms.uAround.value.set(...built.around); // eslint-disable-line react-hooks/immutability
+        material.uniforms.uAround.value.set(...built.around);
         ground.current?.position.set(drift.current.x, 0, drift.current.z);
-        material.uniforms.uTime.value = clock.elapsedTime % 3600; // eslint-disable-line react-hooks/immutability
+        material.uniforms.uTime.value = clock.elapsedTime % 3600;
     });
 
     if (!Number.isFinite(lat)) return null;

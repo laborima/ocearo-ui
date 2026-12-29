@@ -117,7 +117,6 @@ const MotorView = () => {
   const debugMode = configService.get('debugMode');
   const [selectedEngine, setSelectedEngine] = useState('0');
   const [activeTab, setActiveTab] = useState('engine'); // engine, transmission, electrical, fuel, warnings
-  const [availableEngines, setAvailableEngines] = useState([]);
   const [showAllNotifications, setShowAllNotifications] = useState(false);
   
   // Define all possible engine paths for subscription
@@ -165,7 +164,7 @@ const MotorView = () => {
   }, [skValues]);
 
   // Get available engines
-  const getAvailableEngines = useCallback(() => {
+  const availableEngines = useMemo(() => {
     const engines = [];
     for (let i = 0; i <= 1; i++) {
       let rpm = getSKValue(`propulsion.${i}.revolutions`);
@@ -189,10 +188,6 @@ const MotorView = () => {
     }
     return engines.length > 0 ? engines : [{ id: '0', name: t('motor.mainEngine'), hasData: false }];
   }, [getSKValue, debugMode, t]);
-
-  useEffect(() => {
-    setAvailableEngines(getAvailableEngines());
-  }, [getAvailableEngines]);
 
   // Helper function to get engine value with instance fallbacks
   const getEngineValue = useCallback((field) => {
@@ -309,9 +304,13 @@ const MotorView = () => {
   // Fuel log state
   const [showFuelLogModal, setShowFuelLogModal] = useState(false);
   const [fuelLogEntries, setFuelLogEntries] = useState([]);
-  const [fuelStats, setFuelStats] = useState(null);
   const [fuelLogLoading, setFuelLogLoading] = useState(false);
   const [fuelLogError, setFuelLogError] = useState(null);
+
+  const fuelStats = useMemo(
+    () => calculateFuelStats(fuelLogEntries, engineData.fuelCapacity),
+    [fuelLogEntries, engineData.fuelCapacity]
+  );
 
   // Live value, else last value seen (survives reboots), else last refill entry
   const currentEngineHours = useMemo(() => {
@@ -323,30 +322,27 @@ const MotorView = () => {
     return fuelStats?.lastRefill?.engineHours ?? null;
   }, [liveEngineHours, fuelStats]);
 
-  // Fetch fuel log entries on mount and when tab changes to fuel
+  // Fetch fuel log entries, each time the fuel tab is opened
   const loadFuelLogEntries = useCallback(async () => {
     setFuelLogLoading(true);
     setFuelLogError(null);
     try {
       const entries = await fetchFuelLogEntries();
       setFuelLogEntries(entries);
-      const stats = calculateFuelStats(entries, engineData.fuelCapacity);
-      setFuelStats(stats);
     } catch (error) {
       const errorMessage = handleOcearoCoreError(error, 'Fuel log fetch');
       setFuelLogError(errorMessage);
       setFuelLogEntries([]);
-      setFuelStats(null);
     } finally {
       setFuelLogLoading(false);
     }
-  }, [engineData.fuelCapacity]);
+  }, []);
 
-  useEffect(() => {
-    if (activeTab === 'fuel') {
-      loadFuelLogEntries();
-    }
-  }, [activeTab, loadFuelLogEntries]);
+  const selectTab = (id) => {
+    if (id === activeTab) return;
+    setActiveTab(id);
+    if (id === 'fuel') loadFuelLogEntries();
+  };
 
   // Handle fuel log save
   const handleFuelLogSave = useCallback(async (fuelData) => {
@@ -624,7 +620,7 @@ const MotorView = () => {
         ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
+            onClick={() => selectTab(tab.id)}
             className={`flex-1 py-3 px-3 whitespace-nowrap text-caption font-semibold uppercase flex items-center justify-center transition-all duration-500 ${
               activeTab === tab.id
                 ? 'text-oGreen border-b-2 border-oGreen bg-hud-bg'
@@ -643,7 +639,7 @@ const MotorView = () => {
       {/* Persistent alarm banner — visible whatever the active tab */}
       {activeIssues.length > 0 && activeTab !== 'warnings' && (
         <button
-          onClick={() => setActiveTab('warnings')}
+          onClick={() => selectTab('warnings')}
           className={`w-full text-left px-4 py-2 text-caption font-semibold uppercase tracking-widest flex items-center border-b ${
             hasAlarms
               ? 'bg-oRed/15 border-oRed/30 text-oRed animate-soft-pulse'
@@ -1082,14 +1078,15 @@ const MotorView = () => {
       </div>
 
       {/* Fuel Log Modal */}
-      <FuelLogModal
-        isOpen={showFuelLogModal}
-        onClose={() => setShowFuelLogModal(false)}
-        onSave={handleFuelLogSave}
-        currentEngineHours={currentEngineHours}
-        lastRefillEngineHours={lastRefillEngineHours}
-        loading={fuelLogLoading}
-      />
+      {showFuelLogModal && (
+        <FuelLogModal
+          onClose={() => setShowFuelLogModal(false)}
+          onSave={handleFuelLogSave}
+          currentEngineHours={currentEngineHours}
+          lastRefillEngineHours={lastRefillEngineHours}
+          loading={fuelLogLoading}
+        />
+      )}
     </div>
   );
 };

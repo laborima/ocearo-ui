@@ -2,7 +2,8 @@
 
 /**
  * Alarm sounds made by the browser itself: no file to load, so they work with
- * no network. Browsers keep a page silent until it has been touched once.
+ * no network. Browsers keep a page silent until it has been touched once, but
+ * for a kiosk started with --autoplay-policy=no-user-gesture-required.
  */
 
 // [start s, duration s, frequency Hz], repeated every `period` seconds
@@ -21,7 +22,10 @@ let gain = null;
 const listeners = new Set();
 const notify = () => listeners.forEach((listener) => listener());
 
-/** To be called from a tap or a key: the only moment a browser allows it */
+/**
+ * To be called when the page opens, which is enough where the browser allows it
+ * (a kiosk that restarted by itself), and from each tap or key.
+ */
 export const unlockSound = () => {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;

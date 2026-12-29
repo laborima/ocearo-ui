@@ -399,7 +399,7 @@ export const SkyDome = () => {
         const wx = e * c - n * s;
         const wz = -e * s - n * c;
         uniforms.uSunDir.value.set(wx, -wz, u).normalize();
-        uniforms.uSunI.value = sun.intensity * (themeId === 'day' ? 1 : 0.06); // eslint-disable-line react-hooks/immutability
+        uniforms.uSunI.value = sun.intensity * (themeId === 'day' ? 1 : 0.06);
     });
     useEffect(() => () => material.dispose(), [material]);
     return (

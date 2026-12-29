@@ -1,3 +1,43 @@
+## [2.3.0] - 2026-12-29
+
+### Added
+
+- **Less text over the 3D view**, when wanted: full (as before), essential (no sail draft, tiller angle nor times ahead, the best course written once) or minimal (lines and main values, no advice nor names). In the layers menu and in the settings. Alarms, right of way and avoidance are written at every level.
+- **The display says when it cannot sound the alarms**: "Touch the screen to hear the alarms", as soon as it opens instead of at the first alarm. A screen started with the sound allowed (kiosk) no longer needs a touch after a restart.
+- **Display trials in a real browser** (`npm run test:display`): AIS vessels without a name or minutes late, every page in French and German with incomplete data; crews from La Rochelle, the United States, Canada, the Baltic and Fiji, each with its boat (Bomea included), tide, units and screen; three screens on one boat. They and the alarm trials must pass before a release is published.
+- **Alarm trials in a real browser** (`npm run test:alarms`): person overboard, collision, dragging anchor, distress beacon, server and position lost.
+
+### Changed
+
+- **One collision calculation for the display and the voice** of ocearo-core: they give the same closest point and the same right of way.
+- **Lighter 3D view of our own boat**: the fixed parts of the boat, the compass and the trim marks are drawn together, with the same look. A detailed boat imported from Bomea gains the most.
+- **Lighter 3D view with many AIS vessels**: distant ones are drawn with a simpler model that looks the same from there.
+- **New name in the App Store**: "Ocearo – 3D sailing display".
+
+### Security
+
+- **The weather page (Windy) no longer gets the exact position** of the boat, only the area, within some 5 km.
+- **Buoys and beacons**: the backup server is the one of OpenStreetMap France, instead of a Russian one.
+
+### Fixed
+
+- **AIS vessels without a name** are shown by their MMSI instead of "unknown".
+- **An AIS vessel heard again after ten minutes of silence** keeps her name, type and size: she came back as "unknown", with the default 3D model.
+- **AIS vessels no longer cross the screen at full speed** to catch up when their positions come minutes apart, as from an internet feed, nor go back and forth between two AIS sources.
+- **The 3D view no longer empties** while one of its elements (label, vessel, ghost boat) is loading.
+- **Tide in feet** for those who read their depths in feet or fathoms: it stayed in metres.
+- **Lateral buoys of the Americas, Japan, South Korea and the Philippines** (IALA region B) are green to port and red to starboard when only their AIS signal, or a chart without their colours, describes them: they had the colours of Europe.
+- **Hull of the Bomea boats**: it takes the colour chosen in the settings, and turns orange while you must give way. Deck, stripes and bottom keep their own colours.
+- **A Bomea boat whose 3D model is neither kept in the browser nor reachable** is replaced by the default boat: there was no boat at all.
+- **Error messages of ocearo-core** are translated.
+- **Autopilot modes of Signal K v2**: "windApparent" is translated, with its icon and the wind angle.
+- **Boats that only know their magnetic course** had no collision alert on the display.
+- **On a touchscreen, the first touch now turns the sound on**: it took two.
+- **Tidal coefficient** of signalk-tides with tide tables is shown.
+- **Ten languages were partly in English** (guide, vessel panel, destination): they are complete.
+- **"Debug mode" is now called "Demo mode"** in the settings: it fills the screens with example values.
+- **Autopilot without a Signal K v2 provider**: its target could be a few seconds old.
+
 ## [2.2.3] - 2026-12-28
 
 ### Added

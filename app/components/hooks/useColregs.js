@@ -4,6 +4,7 @@ import { useAIS } from '../3dview/ais/AISContext';
 import { useSignalKPaths, useSignalKPrefix } from './useSignalK';
 import usePolarPerformance from './usePolarPerformance';
 import { encounterRole, isDistressBeacon, targetCategory } from '../utils/Colregs';
+import { courseOf } from '../utils/collision.cjs';
 import { isEngineRunning } from '../utils/engine';
 import configService from '../settings/ConfigService';
 import { useOcearoContext } from '../context/OcearoContext';
@@ -11,7 +12,10 @@ import { isReplaying, subscribeReplay } from '../replay/replayEngine';
 
 const NO_TARGETS = [];
 
-const PATHS = ['navigation.speedOverGround', 'navigation.courseOverGroundTrue', 'environment.outside.visibility'];
+const PATHS = [
+    'navigation.speedOverGround', 'navigation.courseOverGroundTrue', 'navigation.courseOverGroundMagnetic',
+    'navigation.magneticVariation', 'environment.outside.visibility',
+];
 
 /**
  * Our COLREG category: power when an engine turns (a sailing yacht under
@@ -58,14 +62,17 @@ const useColregs = ({ always = false } = {}) => {
     const scale = configService.get('aisLengthScalingFactor') || 0.7;
 
     return useMemo(() => {
-        const course = v['navigation.courseOverGroundTrue'] ?? heading;
         const speed = v['navigation.speedOverGround'];
+        const course = courseOf({
+            sog: speed, cogTrue: v['navigation.courseOverGroundTrue'], cogMagnetic: v['navigation.courseOverGroundMagnetic'],
+            variation: v['navigation.magneticVariation'], heading,
+        });
         const encounters = [];
         for (const t of targets) {
             if (t.risk !== 'danger' || isDistressBeacon(t) || t.sceneX === null) continue;
             const role = encounterRole(
                 { course, speed, category: ownCategory },
-                { x: t.sceneX / scale, y: -t.sceneZ / scale, course: t.cog ?? t.cogMagnetic ?? t.heading, speed: t.sog, category: targetCategory(t) },
+                { x: t.sceneX / scale, y: -t.sceneZ / scale, course: t.course, speed: t.sog, category: targetCategory(t) },
                 twd,
                 v['environment.outside.visibility'],
             );

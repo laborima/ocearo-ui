@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import useTheme from '../../../theme/useTheme';
 import configService from '../../../settings/ConfigService';
 import { useSignalKPath } from '../../../hooks/useSignalK';
+import RacerBoat from '../racer/RacerBoat';
 import SailPlan, { boomAngleWithTraveller } from '../racer/SailPlan';
 import DeckTrim, { jibCarSheave, mainCarSheave, trimLayout } from '../racer/DeckTrim';
 import { chooseSails } from '../racer/rig';
 import { fetchModelFile } from '../../../services/BomeaService';
+import { batchMeshes } from '../../batch';
+import { role, topsides } from './hullPaint';
 
 /**
  * A boat imported from Bomea (Settings, Vessel, Find on Bomea): its glTF,
@@ -22,9 +24,14 @@ import { fetchModelFile } from '../../../services/BomeaService';
  * turns with the helm.
  */
 
-const ROLE = /#([a-z]+)/i;
 const SAILS = /^(main|mainsail|genoa|jib|gennaker|spinnaker|sails?|lazybag)$/i;
-const role = (o) => (ROLE.exec(o.name || '')?.[1] || '').toLowerCase();
+/** Matte like the other boats */
+const matte = (_, material) => {
+    const m = material.clone();
+    if ('metalness' in m) m.metalness = Math.min(m.metalness, 0.1);
+    if ('roughness' in m) m.roughness = Math.max(m.roughness, 0.7);
+    return m;
+};
 
 /** Bomea frame → Ocearo frame (bow +X → -Z, starboard +Z → +X) */
 const toO = (v) => [v.z, v.y, -v.x];
@@ -87,7 +94,6 @@ const deckOf = (m) => ({
 
 const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) => {
     const { scene: gltf } = useGLTF(url);
-    const { scene } = useTheme();
     const rudderAngle = useSignalKPath('steering.rudderAngle', 0) || 0;
 
     // A copy per mount (the cached scene may be shown twice, e.g. a ghost boat)
@@ -95,9 +101,9 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
         const root = gltf.clone(true);
         root.traverse((o) => {
             if (SAILS.test(role(o))) o.visible = false;
-            if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
         });
         const m = measureRig(root, boat?.bomea?.rig || {});
+        const hull = topsides(root);
         // Boom and rudder move: each one hangs from a pivot at its gooseneck / stock
         const pivot = (r, at) => {
             if (!at) return null;
@@ -112,28 +118,30 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
             return p;
         };
         const g = m.rig.gooseneck;
-        const boomPivot = pivot('boom', new THREE.Vector3(-g[2], g[1], g[0]));
-        const rudderPivot = pivot('rudder', m.rudderPivot);
-        return { root, m, boomPivot, rudderPivot };
-    }, [gltf, boat]);
-
-    // Hull colour: the user's or the theme's own-boat colour on the hull and deck, matte like the other boats
-    useEffect(() => {
-        const color = new THREE.Color(hullColor || scene.ownHull);
-        parts.root.traverse((o) => {
-            if (!o.isMesh || !o.material) return;
-            const mats = Array.isArray(o.material) ? o.material : [o.material];
-            o.material = mats.map((mt) => {
-                const c = mt.clone();
-                if (/^(hull|deck|cabin)$/.test(role(o.parent || o)) || /^(hull|deck|cabin)$/.test(role(o))) c.color = color.clone();
-                if (alert && /^(hull)$/.test(role(o.parent || o))) c.color = new THREE.Color(scene.giveWay || '#ffa64d');
-                if ('metalness' in c) c.metalness = Math.min(c.metalness, 0.1);
-                if ('roughness' in c) c.roughness = Math.max(c.roughness, 0.7);
-                return c;
-            });
-            if (o.material.length === 1) o.material = o.material[0];
+        const moving = [pivot('boom', new THREE.Vector3(-g[2], g[1], g[0])), pivot('rudder', m.rudderPivot)];
+        // Hundreds of parts, a draw call each: fixed ones together, those of the boom and of the rudder on their pivots
+        const look = { finish: matte, tag: (o) => (hull.meshes.has(o) ? 'hull' : '') };
+        const fixed = batchMeshes(root, { ...look, apart: moving.filter(Boolean) });
+        const batches = [fixed];
+        const [boomPivot, rudderPivot] = moving.map((from) => {
+            if (!from) return null;
+            const batch = batchMeshes(from, look);
+            batch.group.position.copy(from.position);
+            fixed.group.add(batch.group);
+            batches.push(batch);
+            return batch.group;
         });
-    }, [parts, hullColor, alert, scene]);
+        return { root: fixed.group, m, ownColor: hull.color, boomPivot, rudderPivot, dispose: () => batches.forEach((batch) => batch.dispose()) };
+    }, [gltf, boat]);
+    useEffect(() => () => parts.dispose(), [parts]);
+
+    // The topsides in the user's colour, or in orange while we must keep clear; else as Bomea drew them
+    const painted = alert || configService.get('primaryColor') ? hullColor : null;
+    useEffect(() => {
+        parts.root.traverse((o) => {
+            if (o.isMesh && o.userData.tag) [o.material].flat().forEach((m) => m.color.set(painted || parts.ownColor));
+        });
+    }, [parts, painted]);
 
     const layout = useMemo(() => trimLayout(parts.m.rig, deckOf(parts.m)), [parts]);
     const awa = windData?.awa ?? 0.6;
@@ -172,11 +180,14 @@ const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) =>
 const BomeaBoat = (props) => {
     const b = props.boat?.bomea;
     const [url, setUrl] = useState(null);
+    const [missing, setMissing] = useState(false);
     useEffect(() => {
         let alive = true, made = null;
-        if (b?.url) fetchModelFile(b.url, b.version).then((u) => { made = u; if (alive) setUrl(u); });
+        if (b?.url) fetchModelFile(b.url, b.version).then((u) => { made = u; if (alive) { setUrl(u); setMissing(!u); } });
         return () => { alive = false; if (made) URL.revokeObjectURL(made); };
     }, [b?.url, b?.version]);
+    // Neither kept in this browser nor reachable at sea: a boat all the same
+    if (missing) return <RacerBoat {...props} />;
     if (!url) return null;
     return <BomeaHull {...props} url={url} />;
 };

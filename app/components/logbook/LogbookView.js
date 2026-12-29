@@ -23,6 +23,90 @@ import VoyageList from '../replay/VoyageList';
 import { useTranslation } from 'react-i18next';
 
 /**
+ * Sample entries for development/testing
+ */
+const getSampleEntries = () => [
+  {
+    datetime: new Date().toISOString(),
+    date: new Date(),
+    course: 45,
+    speed: { sog: 6.5 },
+    wind: { speed: 12, direction: 180 },
+    observations: { seaState: 2, cloudCoverage: 3, visibility: 7 },
+    barometer: 1013.2,
+    point: {
+      latitude: 46.1591,
+      longitude: -1.1522,
+      toString: () => "46.159100, -1.152200"
+    },
+    position: { source: 'GPS', latitude: 46.1591, longitude: -1.1522 },
+    log: 125.5,
+    engine: { hours: 245.2 },
+    author: 'Captain',
+    text: 'Departing La Rochelle, good conditions'
+  },
+  {
+    datetime: new Date(Date.now() - 3600000).toISOString(),
+    date: new Date(Date.now() - 3600000),
+    heading: 42,
+    speed: { sog: 7.2 },
+    wind: { speed: 15, direction: 200 },
+    observations: { seaState: 3, cloudCoverage: 2, visibility: 8 },
+    barometer: 1012.8,
+    point: {
+      latitude: 46.2591,
+      longitude: -1.2522,
+      toString: () => "46.259100, -1.252200"
+    },
+    position: { source: 'GPS', latitude: 46.2591, longitude: -1.2522 },
+    log: 132.1,
+    engine: { hours: 245.8 },
+    author: 'auto',
+    text: 'Wind picking up, adjusting course'
+  }
+];
+
+/**
+ * The entries of the logbook, through the OcearoCore proxy, or why it could
+ * not be read
+ */
+const readEntries = async () => {
+  try {
+    const rawEntries = await fetchLogbookEntries();
+
+    // Transform entries to ensure correct data types (Date objects, etc.)
+    // signalk-logbook entries carry `point`; the ones written from this
+    // page (and the local store) carry `position`
+    const entries = rawEntries.map(entry => {
+      const point = entry.point || (typeof entry.position?.latitude === 'number' ? entry.position : null);
+      return {
+        ...entry,
+        date: new Date(entry.datetime || entry.date),
+        point: point ? {
+          ...point,
+          toString: () => {
+            if (typeof point.latitude === 'number' && typeof point.longitude === 'number') {
+              return `${point.latitude.toFixed(6)}, ${point.longitude.toFixed(6)}`;
+            }
+            return 'Invalid coordinates';
+          }
+        } : null
+      };
+    });
+    return { entries, error: null };
+  } catch (err) {
+    if (err.name !== 'NetworkError' && err.name !== 'TimeoutError') {
+      console.warn('Error fetching logbook entries:', err);
+    }
+    return {
+      // Fallback to sample data only in debug mode
+      entries: configService.get('debugMode') ? getSampleEntries() : [],
+      error: handleOcearoCoreError(err, 'Logbook fetch')
+    };
+  }
+};
+
+/**
  * LogbookView component with three tabs: Timeline, Logbook, and Analysis
  * Integrates with SignalK logbook API and includes OcearoCore functionality
  */
@@ -58,7 +142,7 @@ const LogbookView = () => {
     [logbookPaths, getSignalKValue]);
 
   const [entries, setEntries] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [displayTimeZone, setDisplayTimeZone] = useState('UTC');
   // One formatter per format: toLocaleString with options builds a new one on
@@ -83,100 +167,20 @@ const LogbookView = () => {
   const config = configService.getAll();
   const ocearoCoreEnabled = isOcearoCoreEnabled();
 
+  const showEntries = useCallback((result) => {
+    setEntries(result.entries);
+    setError(result.error);
+    setLoading(false);
+  }, []);
+
   /**
    * Fetch logbook entries through OcearoCore proxy
    */
   const fetchLogbookEntriesData = useCallback(async () => {
     setLoading(true);
     setError(null);
-    
-    try {
-      // Use OcearoCore proxy to fetch logbook entries
-      const rawEntries = await fetchLogbookEntries();
-      
-      // Transform entries to ensure correct data types (Date objects, etc.)
-      // signalk-logbook entries carry `point`; the ones written from this
-      // page (and the local store) carry `position`
-      const transformedEntries = rawEntries.map(entry => {
-        const point = entry.point || (typeof entry.position?.latitude === 'number' ? entry.position : null);
-        return {
-          ...entry,
-          date: new Date(entry.datetime || entry.date),
-          point: point ? {
-            ...point,
-            toString: () => {
-              if (typeof point.latitude === 'number' && typeof point.longitude === 'number') {
-                return `${point.latitude.toFixed(6)}, ${point.longitude.toFixed(6)}`;
-              }
-              return 'Invalid coordinates';
-            }
-          } : null
-        };
-      });
-
-      setEntries(transformedEntries);
-    } catch (err) {
-      if (err.name !== 'NetworkError' && err.name !== 'TimeoutError') {
-        console.warn('Error fetching logbook entries:', err);
-      }
-      const errorMessage = handleOcearoCoreError(err, 'Logbook fetch');
-      setError(errorMessage);
-      
-      // Fallback to sample data only in debug mode
-      const debugMode = configService.get('debugMode');
-      if (debugMode) {
-        setEntries(getSampleEntries());
-      } else {
-        setEntries([]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  /**
-   * Sample entries for development/testing
-   */
-  const getSampleEntries = () => [
-    {
-      datetime: new Date().toISOString(),
-      date: new Date(),
-      course: 45,
-      speed: { sog: 6.5 },
-      wind: { speed: 12, direction: 180 },
-      observations: { seaState: 2, cloudCoverage: 3, visibility: 7 },
-      barometer: 1013.2,
-      point: {
-        latitude: 46.1591,
-        longitude: -1.1522,
-        toString: () => "46.159100, -1.152200"
-      },
-      position: { source: 'GPS', latitude: 46.1591, longitude: -1.1522 },
-      log: 125.5,
-      engine: { hours: 245.2 },
-      author: 'Captain',
-      text: 'Departing La Rochelle, good conditions'
-    },
-    {
-      datetime: new Date(Date.now() - 3600000).toISOString(),
-      date: new Date(Date.now() - 3600000),
-      heading: 42,
-      speed: { sog: 7.2 },
-      wind: { speed: 15, direction: 200 },
-      observations: { seaState: 3, cloudCoverage: 2, visibility: 8 },
-      barometer: 1012.8,
-      point: {
-        latitude: 46.2591,
-        longitude: -1.2522,
-        toString: () => "46.259100, -1.252200"
-      },
-      position: { source: 'GPS', latitude: 46.2591, longitude: -1.2522 },
-      log: 132.1,
-      engine: { hours: 245.8 },
-      author: 'auto',
-      text: 'Wind picking up, adjusting course'
-    }
-  ];
+    showEntries(await readEntries());
+  }, [showEntries]);
 
   /**
    * Show add entry modal
@@ -459,8 +463,8 @@ const LogbookView = () => {
 
   // Load entries on component mount
   useEffect(() => {
-    fetchLogbookEntriesData();
-  }, [fetchLogbookEntriesData]);
+    readEntries().then(showEntries);
+  }, [showEntries]);
 
   /**
    * Render logbook table view

@@ -6,6 +6,8 @@ import configService from '../settings/ConfigService';
 import useTheme from '../theme/useTheme';
 import { vesselNow } from '../utils/VesselClock';
 import { estimateTideHeight, isTideRising } from '../utils/Tide';
+import { tideHeightAt } from '../utils/TideHeights';
+import useTideHeights from './useTideHeights';
 
 /**
  * Format an ISO timestamp or HH:MM string to display time
@@ -46,8 +48,8 @@ const parseTideTime = (timeValue) => {
 
 /**
  * Tide now and over the day: Signal K values (signalk-tides) with the
- * TideContext REST fallback, and a 24 h curve every 30 minutes (a cosine
- * between the known high and low). Shared by the tide widget and
+ * TideContext REST fallback, and a 24 h curve every 30 minutes: the heights
+ * computed by the plugin, else a cosine between the known high and low. Shared by the tide widget and
  * the full-screen 3D tide panel.
  */
 const useTideCurve = () => {
@@ -60,11 +62,13 @@ const useTideCurve = () => {
     'environment.tide.heightLow',
     'environment.tide.timeLow',
     'environment.tide.timeHigh',
+    'environment.tide.coefficient',
     'environment.tide.coeffNow'
   ], []);
 
   const skValues = useSignalKPaths(tidePaths);
   const { tideData } = useTide();
+  const heights = useTideHeights();
 
   // Use SignalK WebSocket data if available, fallback to TideContext (which uses REST API)
   const level = skValues['environment.tide.heightNow'] ?? tideData?.level ?? null;
@@ -72,7 +76,7 @@ const useTideCurve = () => {
   const low = skValues['environment.tide.heightLow'] ?? tideData?.low ?? null;
   const timeLow = skValues['environment.tide.timeLow'] ?? tideData?.timeLow ?? null;
   const timeHigh = skValues['environment.tide.timeHigh'] ?? tideData?.timeHigh ?? null;
-  const coefficient = skValues['environment.tide.coeffNow'] ?? tideData?.coefficient ?? null;
+  const coefficient = skValues['environment.tide.coefficient'] ?? skValues['environment.tide.coeffNow'] ?? tideData?.coefficient ?? null;
 
   const hasData = level !== null || high !== null || low !== null || debugMode;
 
@@ -99,7 +103,8 @@ const useTideCurve = () => {
     // Generate a point every 30 minutes for 24 hours
     for (let i = 0; i <= 48; i++) {
       const targetTime = new Date(startOfDay.getTime() + i * 30 * 60 * 1000);
-      const height = estimateTideHeight(safeHigh, safeLow, targetTime, safeHighDate, safeLowDate);
+      const height = tideHeightAt(heights, targetTime)
+        ?? estimateTideHeight(safeHigh, safeLow, targetTime, safeHighDate, safeLowDate);
       data.push({
         time: targetTime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
         height,
@@ -108,7 +113,7 @@ const useTideCurve = () => {
       });
     }
     return data;
-  }, [high, low, highDate, lowDate, debugMode]);
+  }, [high, low, highDate, lowDate, heights, debugMode]);
 
   // Read on the tide now, so it cannot disagree with the curve
   const slope = () => {

@@ -141,12 +141,12 @@ export const loadRegionalSeabed = async (lat, lon) => {
     let result = null;
     for (const name of order) {
         try {
-            result = await fetchSource(name, b); // eslint-disable-line no-await-in-loop
+            result = await fetchSource(name, b);
             break;
         } catch (error) {
             // Next source; said once in the console, for whoever wonders why
             // the seabed is the coarse one
-            console.warn(`Regional bathymetry: ${name} unavailable (${error.message})`); // eslint-disable-line no-console
+            console.warn(`Regional bathymetry: ${name} unavailable (${error.message})`);
         }
     }
     // Kept only when found: offline now, the next try may succeed

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import useTideCurve from '../hooks/useTideCurve';
 import { useTranslation } from 'react-i18next';
+import { formatTideHeight, getTideUnitLabel } from '../utils/UnitConversions';
 import { vesselNow } from '../utils/VesselClock';
 
 // Constants remain the same
@@ -140,7 +141,7 @@ const ThreeDBoatTideLevelIndicator = () => {
             aria-valuenow={tidePercentage}
             aria-valuemin="0"
             aria-valuemax="100"
-            aria-label={`Tide level: ${level.toFixed(2)} meters`}
+            aria-label={`${t('hud.tide')}: ${formatTideHeight(level)} ${getTideUnitLabel()}`}
             style={{ height: `${tidePercentage}%` }}
           />
         </div>
@@ -149,7 +150,7 @@ const ThreeDBoatTideLevelIndicator = () => {
         <div className="ml-4 h-full relative">
           {aboveLevel > LABEL_ROOM && (
             <span className="absolute text-hud-secondary text-caption tabular-nums" style={{ top: '0%' }}>
-              {Number(high).toFixed(1)}m
+              {formatTideHeight(high)}{getTideUnitLabel()}
             </span>
           )}
           
@@ -160,14 +161,14 @@ const ThreeDBoatTideLevelIndicator = () => {
             >
               <div className={`w-2 h-[1px] ${tideColors.BACKGROUND} opacity-50`} />
               <span className={`${textColor} text-caption font-semibold tabular-nums`}>
-                {level.toFixed(2)}m
+                {formatTideHeight(level, getTideUnitLabel() === 'm' ? 2 : 1)}{getTideUnitLabel()}
               </span>
             </div>
           )}
           
           {belowLevel > LABEL_ROOM && (
             <span className="absolute text-hud-secondary text-caption tabular-nums" style={{ bottom: '0%' }}>
-              {Number(low).toFixed(1)}m
+              {formatTideHeight(low)}{getTideUnitLabel()}
             </span>
           )}
         </div>

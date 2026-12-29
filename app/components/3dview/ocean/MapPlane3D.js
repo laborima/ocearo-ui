@@ -118,9 +118,9 @@ function loadTile(url) {
     // A WMS time-out is retried twice, a little later each time
     const loadRetried = async () => {
         for (let attempt = 0; attempt < 3; attempt++) {
-            const img = await load(); // eslint-disable-line no-await-in-loop
+            const img = await load();
             if (img) return img;
-            await new Promise((r) => { setTimeout(r, 1500 * (attempt + 1)); }); // eslint-disable-line no-await-in-loop
+            await new Promise((r) => { setTimeout(r, 1500 * (attempt + 1)); });
         }
         return null;
     };
@@ -475,7 +475,7 @@ export default function MapPlane3D({ mode = 'chart', opacity = 1 }) {
         polygonOffsetFactor: 2,
         polygonOffsetUnits: 8,
     }), [opacity]);
-    useEffect(() => { material.opacity = shownOpacity; }, [material, shownOpacity]); // eslint-disable-line react-hooks/immutability
+    useEffect(() => { material.opacity = shownOpacity; }, [material, shownOpacity]);
 
     useEffect(() => () => {
         geometry.dispose();

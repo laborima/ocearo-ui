@@ -82,12 +82,14 @@ const INITIAL_STATES = {
     showWind: false,
     showCurrent: false,
     showSeamarks: true,
+    // How much is written over the scene (see 3dview/textDetail.js)
+    textDetail: 'full',
     racing: false
 };
 
 // Display preferences restored across restarts. Transient/safety modes
 // (autopilot, anchor watch, parking, MOB, racing) always start from defaults.
-const PERSISTED_STATE_KEYS = ['oceanMode', 'ais', 'showPolar', 'showLaylines3D', 'showWind', 'showCurrent', 'showSeamarks'];
+const PERSISTED_STATE_KEYS = ['oceanMode', 'ais', 'showPolar', 'showLaylines3D', 'showWind', 'showCurrent', 'showSeamarks', 'textDetail'];
 
 // True wind from the apparent wind and the boat's speed and heading, when the
 // server publishes none (TRUE_WIND_QUIET_MS without one)
@@ -152,13 +154,16 @@ export const OcearoContextProvider = ({ children }) => {
     const signalkDataRef = useRef({});
 
     /**
-     * Subscribe to a specific SignalK path
+     * Subscribe to a specific SignalK path. The callback gets the value already
+     * known at once (it may have come since the subscriber rendered), then
+     * every change.
      */
     const subscribe = useCallback((path, callback) => {
         if (!subscribersRef.current[path]) {
             subscribersRef.current[path] = new Set();
         }
         subscribersRef.current[path].add(callback);
+        if (path in signalkDataRef.current) callback(signalkDataRef.current[path]);
     }, []);
 
     /**
@@ -178,10 +183,14 @@ export const OcearoContextProvider = ({ children }) => {
 
     /**
      * Subscribe to every path starting with `prefix`; the callback receives
-     * (path, value). Meant for a handful of listeners, not per-frame data.
+     * (path, value), for the values already known at once. Meant for a handful
+     * of listeners, not per-frame data.
      */
     const subscribePrefix = useCallback((prefix, callback) => {
         prefixSubscribersRef.current.set(callback, prefix);
+        for (const [path, value] of Object.entries(signalkDataRef.current)) {
+            if (path.startsWith(prefix)) callback(path, value);
+        }
     }, []);
 
     const unsubscribePrefix = useCallback((callback) => {
@@ -773,7 +782,7 @@ export const OcearoContextProvider = ({ children }) => {
                     clearInterval(staleCheckIntervalRef.current);
                 }
             };
-        }, []); // Empty dependency array means this runs once on mount
+        }, [updateSignalKData]); // Stable: the connection is made once, on mount
 
 
         // Wind override of the debug view, whatever the view on screen

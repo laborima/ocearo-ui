@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "ocearo-core does not answer. Check that the plugin is running.",
+    "timeout": "ocearo-core took too long to answer.",
+    "notEnabled": "ocearo-core is not enabled in the settings.",
+    "logbook": "The logbook could not be used. Check the ocearo-core plugin.",
+    "unavailable": "Service unavailable for now. Try again later.",
+    "notFound": "Feature not found or not installed.",
+    "serverError": "Server error. See the server log."
+  },
   "common": {
     "loading": "Loading...",
     "loading3DView": "Loading 3D View...",
@@ -74,6 +83,12 @@
     "layerCurrent": "Currents",
     "layerSeamarks": "Buoys and beacons"
   },
+  "textDetail": {
+    "title": "Text on the view",
+    "full": "Full",
+    "essential": "Essential",
+    "minimal": "Minimal"
+  },
   "indicators": {
     "depth": "Depth",
     "tide": "Tide",
@@ -111,8 +126,8 @@
     "model": "Model",
     "capabilities": "Capabilities",
     "advanced": "Advanced",
-    "debugMode": "Debug Mode",
-    "debugModeDesc": "System-wide verbosity",
+    "debugMode": "Demo mode",
+    "debugModeDesc": "Example values on every screen: do not sail with it",
     "critical": "Critical",
     "factoryReset": "Factory Reset",
     "factoryResetDesc": "Revert all local storage to defaults",
@@ -331,6 +346,7 @@
       "compass": "compass",
       "wind": "wind",
       "truewind": "true wind",
+      "windapparent": "apparent wind",
       "windtrue": "true wind",
       "gps": "GPS",
       "route": "route",
@@ -1284,7 +1300,7 @@
       "spots": {
         "tabs": {
           "title": "Tabs",
-          "text": "Timeline, entries, fleet, and past voyages (replay one in the 3D view)."
+          "text": "Timeline, entries, voyage analysis, and past voyages (replay one in the 3D view)."
         },
         "add": {
           "title": "New entry",
@@ -1424,6 +1440,7 @@
     "navigateTo": "Go to beacon",
     "silence": "Silence",
     "tapForSound": "Tap for sound",
+    "silentScreen": "Touch the screen to hear the alarms",
     "collision": "Collision risk",
     "lost": {
       "link": "Link with the boat's server lost: the alarms no longer reach this display.",

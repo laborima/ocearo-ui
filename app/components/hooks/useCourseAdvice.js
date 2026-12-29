@@ -5,6 +5,7 @@ import { useSignalKPaths } from './useSignalK';
 import usePolarPerformance from './usePolarPerformance';
 import { getCollisionThresholds } from '../utils/Collision';
 import { findAvoidance } from '../utils/avoidance';
+import { courseOf } from '../utils/collision.cjs';
 import { wrapPi } from '../utils/Polar';
 import configService from '../settings/ConfigService';
 import useColregs from './useColregs';
@@ -22,7 +23,7 @@ const MIN_VMG_CHANGE = 3 * DEG;
 // Beyond this it is a routing decision (turn round, other side), not a trim tweak
 const MAX_VMG_CHANGE = 60 * DEG;
 
-const PATHS = ['navigation.speedOverGround', 'navigation.courseOverGroundTrue'];
+const PATHS = ['navigation.speedOverGround', 'navigation.courseOverGroundTrue', 'navigation.courseOverGroundMagnetic', 'navigation.magneticVariation'];
 
 /**
  * Course advice, avoidance first:
@@ -52,7 +53,11 @@ const useCourseAdvice = () => {
 
     return useMemo(() => {
         const sog = v['navigation.speedOverGround'];
-        const cog = v['navigation.courseOverGroundTrue'] ?? perf.heading;
+        // The course the risk is judged on (useColregs)
+        const cog = courseOf({
+            sog, cogTrue: v['navigation.courseOverGroundTrue'], cogMagnetic: v['navigation.courseOverGroundMagnetic'],
+            variation: v['navigation.magneticVariation'], heading: perf.heading,
+        });
 
         // A vessel we must keep clear of comes first, then the most urgent one
         const primary = colregs.giveWayTo || colregs.primary;

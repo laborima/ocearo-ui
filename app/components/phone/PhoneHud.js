@@ -9,11 +9,12 @@ import { useSignalKPaths } from '../hooks/useSignalK';
 import useMediaQuery from '../hooks/useMediaQuery';
 import useCourseAdvice from '../hooks/useCourseAdvice';
 import useTideCurve, { tideNow } from '../hooks/useTideCurve';
-import { convertDepthUnit, convertDistanceUnit, getDepthUnitLabel, getDistanceUnitLabel } from '../utils/UnitConversions';
+import { convertDepthUnit, convertDistanceUnit, getDepthUnitLabel, formatTideHeight, getTideUnitLabel, getDistanceUnitLabel } from '../utils/UnitConversions';
 import { canFullscreen, isInstalled, toggleFullscreen, useFullscreen } from '../utils/fullscreen';
 import MobButton from '../mob/MobButton';
 import ThreeDBoatSpeedIndicator from '../3dview/ThreeDBoatSpeedIndicator';
 import { useHudItems } from '../3dview/ModeHud';
+import useWrites from '../3dview/useTextDetail';
 import { useSceneControls } from '../3dview/ThreeDBoatToolbar';
 import ViewButtons from '../3dview/hud/ViewButtons';
 import { useGlobe, useGlobeLayers } from '../3dview/hud/GlobeHud';
@@ -77,14 +78,15 @@ const TideChip = ({ onClick }) => {
     const curve = useTideCurve();
     const level = tideNow(curve);
     if (level === null) return null;
-    return <Chip label={t('hud.tide')} value={`${level.toFixed(1)} m ${curve.isRising ? '▲' : '▼'}`} onClick={onClick} />;
+    return <Chip label={t('hud.tide')} value={`${formatTideHeight(level)} ${getTideUnitLabel()} ${curve.isRising ? '▲' : '▼'}`} onClick={onClick} />;
 };
 
 /** The advice in one line; a collision to avoid has its own banner (PhoneCollision) */
 const AdviceChip = ({ onClick }) => {
     const { t } = useTranslation();
     const advice = useCourseAdvice();
-    if (!advice || advice.kind === 'avoid') return null;
+    const writesVmg = useWrites('vmgAdvice');
+    if (!advice || advice.kind === 'avoid' || (advice.kind === 'vmg' && !writesVmg)) return null;
     return (
         <button type="button" onClick={onClick} data-hud-solid
             className={`${SOLID} min-h-9 px-3 py-1 rounded-2xl hud-gauge text-label font-semibold text-left ${advice.kind === 'standOn' ? 'text-oGreen' : 'text-oYellow'}`}>

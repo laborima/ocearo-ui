@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "ocearo-core svarar inte. Kontrollera att pluginet körs.",
+    "timeout": "ocearo-core tog för lång tid på sig att svara.",
+    "notEnabled": "ocearo-core är inte aktiverat i inställningarna.",
+    "logbook": "Loggboken kunde inte användas. Kontrollera pluginet ocearo-core.",
+    "unavailable": "Tjänsten är inte tillgänglig just nu. Försök igen senare.",
+    "notFound": "Funktionen hittades inte eller är inte installerad.",
+    "serverError": "Serverfel. Se serverns logg."
+  },
   "common": {
     "loading": "Laddar...",
     "loading3DView": "Laddar 3D-vy...",
@@ -74,6 +83,12 @@
     "layerCurrent": "Ström",
     "layerSeamarks": "Bojar och sjömärken"
   },
+  "textDetail": {
+    "title": "Text i vyn",
+    "full": "Allt",
+    "essential": "Viktigt",
+    "minimal": "Minimal"
+  },
   "indicators": {
     "depth": "Djup",
     "tide": "Tidvatten",
@@ -111,8 +126,8 @@
     "model": "Modell",
     "capabilities": "Kapaciteter",
     "advanced": "Avancerat",
-    "debugMode": "Felsökningsläge",
-    "debugModeDesc": "Systemomfattande detaljnivå",
+    "debugMode": "Demoläge",
+    "debugModeDesc": "Exempelvärden på alla skärmar: segla inte med det",
     "critical": "Kritisk",
     "factoryReset": "Fabriksåterställning",
     "factoryResetDesc": "Återställ lokal lagring till standard",
@@ -321,6 +336,8 @@
     "failedToTack": "Stagvändning misslyckades: {{message}}",
     "failedToGybe": "Gipp misslyckades: {{message}}",
     "failedToSaveConfig": "Kunde inte spara kontrollerkonfiguration: {{message}}",
+    "serverUnreachable": "Signal K-servern svarar inte ({{url}}) — kontrollera adressen i inställningarna och nätverket. Vyn är skrivskyddad.",
+    "accessDenied": "Signal K-servern ({{url}}) nekar åtkomst till autopiloten — kontrollera inloggningen i inställningarna. Vyn är skrivskyddad.",
     "providerMissing": "Ingen autopilotleverantör installerad på Signal K-servern — vyn är skrivskyddad.",
     "providerMissingButDetected": "Autopilot upptäckt på NMEA2000-bussen, men ingen leverantör installerad på Signal K-servern — reglagen är avstängda.",
     "noDeviceRegistered": "Autopilot-API:t svarar men ingen enhet är registrerad — kontrollera leverantörspluginets konfiguration.",
@@ -329,6 +346,7 @@
       "compass": "kompass",
       "wind": "vind",
       "truewind": "sann vind",
+      "windapparent": "skenbar vind",
       "windtrue": "sann vind",
       "gps": "GPS",
       "route": "rutt",
@@ -547,7 +565,7 @@
     "cruiseTimeline": "Kryssningskronologi",
     "aiAuto": "AI auto",
     "manual": "Manuell",
-    "fleetIntelligence": "Flottintelligens",
+    "fleetIntelligence": "Reseanalys",
     "aiPoweredAnalysis": "AI-driven uppdragsanalys och operativ optimering",
     "selectOperation": "Välj operation",
     "neuralProcessing": "Neural bearbetning pågår...",
@@ -812,6 +830,7 @@
   "laylines": {
     "tack": "Slag",
     "gybe": "Gipp",
+    "forecastWind": "prognosvind",
     "port": "Babords halsar",
     "starboard": "Styrbords halsar"
   },
@@ -922,7 +941,9 @@
   },
   "manual": {
     "unavailable": "Handböckerna kan inte laddas.",
-    "none": "Ingen handbok installerad."
+    "none": "Ingen handbok installerad.",
+    "openNewTab": "Öppna i en ny flik",
+    "online": "Onlinemanualen, alltid för den senaste versionen. Den öppnas i en ny flik och kräver internetanslutning."
   },
   "offline": {
     "title": "Offlinedata",
@@ -949,12 +970,411 @@
     "chartDepth": "sjökort {{depth}} m",
     "levelFromSounder": "nivå från ekolodet"
   },
+  "guide": {
+    "tab": "Ocearo-guiden",
+    "previousSpot": "Föregående",
+    "nextSpot": "Nästa",
+    "start": {
+      "title": "Kom igång",
+      "intro": "Ocearo visar din båt, havet och trafiken i 3D i realtid med data från en Signal K-server. Fem saker att veta innan du kastar loss.",
+      "steps": {
+        "connect": {
+          "title": "Anslut till Signal K",
+          "text": "Installerat på båtens Signal K-server ansluter Ocearo av sig själv. Öppnat någon annanstans ifrån anger du serveradressen i System › Inställningar (till exempel 192.168.1.10:3000, eller demo.signalk.org för att prova)."
+        },
+        "demo": {
+          "title": "Demoläge",
+          "text": "Utan server fyller demoläget (System › Inställningar) skärmarna med exempelvärden. Stäng av det så fort du seglar med riktiga data: exempelvärdena skulle blandas med dina."
+        },
+        "views": {
+          "title": "Båtvy, delad vy, fullständig vy",
+          "text": "Menyn Appar växlar mellan enbart 3D-vyn, 3D-vyn bredvid en sida (instrumentpanel, sjökort, loggbok…) och enbart sidan. Ditt val sparas till nästa start."
+        },
+        "phone": {
+          "title": "På en telefon",
+          "text": "3D-vyn fyller skärmen. Knapparna ger läget, MOB, lagren, jordgloben och menyn Appar, som innehåller alla sidor och inställningarna. Tryck på tidvattnet eller prognosen för att öppna det. På en iPhone lägger du till Ocearo på hemskärmen för helskärm."
+        },
+        "settings": {
+          "title": "Gör den till din",
+          "text": "I Inställningar: din båtmodell och dess polarer, enheter, tema (dag, mörkt, rött nattläge eller automatiskt efter solen), HUD-stilen, AIS-larmavstånden och länkarna till dina sjökorts- och instrumentappar."
+        }
+      }
+    },
+    "view": {
+      "title": "3D-vy",
+      "intro": "Huvudskärmen: din båt i 3D, värdena du behöver just nu och havet runt dig. Tryck på en siffra för att se vad den visar.",
+      "spots": {
+        "toolbar": {
+          "title": "Lägen och lager",
+          "text": "Seglings-, ankarvakts- och hamnläge, sedan tema, underlag (hav, rutnät, 3D-sjökort) och lagren: AIS, vind, ström, laylines, polar, bojar. En punkt under en knapp betyder att den är på."
+        },
+        "speed": {
+          "title": "Fart",
+          "text": "Den stora siffran är din fart. Tryck på den för att växla mellan fart över grund (SOG), velocity made good (VMG), fart genom vattnet (STW) och andelen av polarfarten."
+        },
+        "values": {
+          "title": "Lägets värden",
+          "text": "Kurs, vind, skenbar vinkel och avstånd till waypointen under segling; position, svajning och larmradie till ankars; tilläggningsvärdena i hamnen."
+        },
+        "legend": {
+          "title": "Teckenförklaring",
+          "text": "Visar vad alla färger och band i scenen betyder. Sista avsnittet i den här guiden listar dem också."
+        },
+        "sky": {
+          "title": "Sol, UV, tid, batteri",
+          "text": "Nästa soluppgång eller solnedgång, UV-index, båtens tid (GPS) och förbrukningsbatteriet. Tryck på batteriet för att växla till tankarna."
+        },
+        "sails": {
+          "title": "Segel och trim",
+          "text": "Seglen följer vindvinkeln. Tell-tales, buk (\"Buk 11%\") och vagnarnas läge hjälper till att trimma; skot och akterstag går från grönt till rött med belastningen."
+        },
+        "ais": {
+          "title": "AIS-trafik",
+          "text": "Fartyg och båtar inom 5 km, på sin verkliga plats och kurs. Tryck på ett för namn, avstånd, närmaste passage (CPA, TCPA), fart och kurs."
+        },
+        "compass": {
+          "title": "Kompass och vind",
+          "text": "Rosen vrider sig med kursen. Pilar på kanten visar sann och skenbar vind med hastigheter; markeringarna visar laylines och kursen till waypointen."
+        },
+        "wake": {
+          "title": "Kölvatten",
+          "text": "Färgat efter hur stor andel av polarfarten du når: grönt 95 % och mer, gult 80 till 95 %, rött därunder."
+        },
+        "depth": {
+          "title": "Djup",
+          "text": "Djupet nu och under de senaste 10 minuterna, rött när det är grunt, med hur snabbt det grundar upp. På en telefon är det en mätare längst ner."
+        },
+        "tide": {
+          "title": "Tidvatten",
+          "text": "Höjden nu, stigande eller fallande, dagens kurva, nästa hög- och lågvatten och koefficienten. På en telefon är det en mätare längst ner."
+        },
+        "bottom": {
+          "title": "System, röst, MOB",
+          "text": "System öppnar inställningarna. Röst bestämmer vad Ocearo-assistenten får säga (allt, bara säkerhet, tyst). Den röda ringen är man över bord-knappen."
+        },
+        "readings": {
+          "title": "Mätvärden",
+          "text": "Temperaturer, lufttryck, luftfuktighet och luftkvalitet. Tryck på ett värde för att se nästa."
+        },
+        "shortcuts": {
+          "title": "Sidor",
+          "text": "Sjökort, väder, menyn Appar, instrumentpanel och den här hjälpen. På en telefon eller liten surfplatta finns alla i menyn Appar."
+        }
+      }
+    },
+    "route": {
+      "title": "Rutt och prestanda",
+      "intro": "Med en waypoint och dina polarer visar scenen vart du är på väg och hur snabbt du kan komma dit.",
+      "spots": {
+        "toggles": {
+          "title": "Polar och laylines",
+          "text": "Lagerknappen slår på polaren med bästa kurs och laylines."
+        },
+        "waypoint": {
+          "title": "Avstånd till waypointen",
+          "text": "Från den aktiva rutten i din plotter eller Signal K."
+        },
+        "route": {
+          "title": "Rutt",
+          "text": "Det blå bandet med pilvinklar leder till nästa waypoint."
+        },
+        "isochrones": {
+          "title": "Polar",
+          "text": "Vart varje kurs tar dig på 5, 10, 15 och 20 minuter, utifrån din polar, vinden och strömmen: röd den långsammaste, grön den snabbaste, streckad mot vinden. Den gula linjen är bästa kurs till waypointen."
+        },
+        "laylines": {
+          "title": "Laylines",
+          "text": "Slagen som når waypointen: rött för babords halsar, grönt för styrbords."
+        },
+        "wake": {
+          "title": "Prestanda",
+          "text": "Kölvattnets färg visar hur stor del av polarfarten du gör."
+        }
+      }
+    },
+    "traffic": {
+      "title": "Trafik och sjövägsregler",
+      "intro": "Varje AIS-mål färgas efter vad sjövägsreglerna kräver, och Ocearo säger till när du ska hålla undan.",
+      "spots": {
+        "toggle": {
+          "title": "AIS",
+          "text": "Visar eller döljer trafiken (även till ankars och i hamnen)."
+        },
+        "banner": {
+          "title": "Du har väjningsplikt",
+          "text": "Ditt skrov blir orange och bannern anger fartyget och regeln. Agera i god tid och tydligt."
+        },
+        "yields": {
+          "title": "De håller undan",
+          "text": "Violett: kollisionsrisk, det andra fartyget ska hålla undan för dig; pilen visar den manöver som förväntas av det. Håll kurs och fart, och håll uppsikt."
+        },
+        "tags": {
+          "title": "Etiketter",
+          "text": "Namn eller typ, vem som ska hålla undan och regeln (12, 13, 15, 18…)."
+        },
+        "danger": {
+          "title": "Vi håller undan",
+          "text": "Rött: kollisionsrisk och det är du som ska hålla undan. Orange: nära men ingen risk. Vitt: ingen risk."
+        },
+        "advice": {
+          "title": "Råd",
+          "text": "En föreslagen kursändring, eller att minska farten när ingen gir klarar alla fartyg. Endast råd: du är fortfarande skeppare."
+        }
+      }
+    },
+    "anchor": {
+      "title": "Ankarvakt",
+      "intro": "Till ankars ritar Ocearo svajcirkeln och larmradien runt ankaret och visar båtens spår.",
+      "spots": {
+        "button": {
+          "title": "Ankarläge",
+          "text": "Växlar till ankarvakt. Ankarets position och larmradien kommer från servern (ocearo-core eller ankarlarmspluginet); utan den förblir cirkeln grå där du tryckte på knappen, och inget larm bevakar den."
+        },
+        "position": {
+          "title": "Position och tid",
+          "text": "För loggboken eller ett anrop på radion."
+        },
+        "values": {
+          "title": "Vind, svajning, larmradie",
+          "text": "Sann vindhastighet, avstånd från ankaret och radien utanför vilken larmet ljuder."
+        },
+        "alarm": {
+          "title": "Larmcirkel",
+          "text": "Färgad när båten draggar utanför den; serverns ankarlarm ljuder och röstassistenten varnar dig."
+        },
+        "swing": {
+          "title": "Svajcirkel",
+          "text": "Ytan som din båt sveper över med utlagd kätting."
+        },
+        "track": {
+          "title": "Spår",
+          "text": "Var båten har varit sedan du ankrade: ett spår som sprider ut sig betyder att ankaret draggar."
+        },
+        "anchorPoint": {
+          "title": "Ankare",
+          "text": "Ankarets position och kättingen från fören."
+        }
+      }
+    },
+    "parking": {
+      "title": "Hamn",
+      "intro": "Som en bils parkeringsvy: din förväntade bana, platsen du siktar på och vägledning för att lägga till.",
+      "spots": {
+        "button": {
+          "title": "Hamnläge",
+          "text": "En vy ovanifrån nära båten, för manövrer i gästhamnen."
+        },
+        "berth": {
+          "title": "Virtuell plats",
+          "text": "Platsen du siktar på, placerad förut om båten."
+        },
+        "path": {
+          "title": "Förväntad bana",
+          "text": "Vart båten går med nuvarande roderutslag och fart."
+        },
+        "wind": {
+          "title": "Vind",
+          "text": "Pilar för sann och skenbar vind: det som trycker dig från eller mot bryggan."
+        },
+        "depth": {
+          "title": "Djup",
+          "text": "Rött när det är grunt."
+        },
+        "guidance": {
+          "title": "Vägledning",
+          "text": "Inriktad, för långt åt vänster eller höger, avstånd till inpassagen."
+        },
+        "types": {
+          "title": "Platstyp",
+          "text": "Fören in, aktern in, långsides, förtöjningsboj, eller placera platsen förut."
+        }
+      }
+    },
+    "bathymetry": {
+      "title": "3D-sjökort",
+      "intro": "Havsbotten i relief runt dig, färgad efter djup, med sjökortet ovanpå: SHOM-mätningar i Frankrike, EMODnet i Europa, NOAA-rutdata på andra håll och NOAA-sjökort i amerikanska vatten.",
+      "spots": {
+        "button": {
+          "title": "Underlag",
+          "text": "Den här knappen växlar mellan scenens underlag: havet, ett enkelt rutnät och 3D-sjökortet."
+        },
+        "coast": {
+          "title": "Kust",
+          "text": "Land i relief vid horisonten."
+        },
+        "soundings": {
+          "title": "Djupsiffror",
+          "text": "Djup i meter vid aktuellt tidvatten, från områdets mest detaljerade mätning (SHOM i Frankrike, nedladdad av ocearo-core)."
+        },
+        "seabed": {
+          "title": "Havsbotten",
+          "text": "Relief och färg efter djup: ju ljusare, desto grundare. Vatten som är för grunt för ditt djupgående är streckat i orange."
+        },
+        "keel": {
+          "title": "Under kölen",
+          "text": "Linjen ner till botten med djupet rakt under båten."
+        }
+      }
+    },
+    "weather": {
+      "title": "Vind och ström",
+      "intro": "48-timmarsprognosen för vinden (Open-Meteo, i Windy-färger) och strömmen (Mercator, inklusive tidvatten), över valfritt underlag. Laddas ner med internet och sparas ombord.",
+      "spots": {
+        "button": {
+          "title": "Lager",
+          "text": "Slår på vinden, strömmen, AIS-trafiken, laylines, polaren och bojarna, över valfritt underlag."
+        },
+        "slider": {
+          "title": "Prognos",
+          "text": "Dra igenom de närmaste 48 timmarna. Kurvorna visar vinden (grön) och strömmen (gul) vid båten, med värdena vid vald tidpunkt bredvid."
+        },
+        "wind": {
+          "title": "Vinden",
+          "text": "Luften rör sig med vinden; byarna drar genom den som tätare sjok. Högre uppifrån visar pilar hastigheten i knop: röd kant, ökande inom en timme; blå, avtagande."
+        },
+        "current": {
+          "title": "Ström",
+          "text": "Vattnet är färgat efter strömmen, ljust vid strömvändning; pilarna visar riktning och fart och anger \"Strömvändning\" när strömmen stannar."
+        }
+      }
+    },
+    "mob": {
+      "title": "Man över bord",
+      "intro": "Ett tryck markerar positionen. Ocearo visar personens uppskattade avdrift och vägen tillbaka.",
+      "spots": {
+        "button": {
+          "title": "MOB-knapp",
+          "text": "Markerar positionen, larmar på alla skärmar och startar tidtagningen."
+        },
+        "alert": {
+          "title": "Larm",
+          "text": "Förfluten tid, avstånd och bäring till personen. Kvittera tystar ljudet; Gå till MOB gör personen till destination när servern erbjuder course API."
+        },
+        "marker": {
+          "title": "Uppskattad position",
+          "text": "Var personen bör vara nu, med tid och avstånd."
+        },
+        "drift": {
+          "title": "Avdrift",
+          "text": "Från platsen där personen föll i, förd av ström och vind."
+        },
+        "return": {
+          "title": "Vägen tillbaka",
+          "text": "Rutten till den uppskattade positionen."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Instrumentpanel",
+      "intro": "Bredvid 3D-vyn: trafiken som radar, vädret och kursen.",
+      "spots": {
+        "view": {
+          "title": "3D-vy",
+          "text": "Förblir levande till vänster i delad vy."
+        },
+        "radar": {
+          "title": "AIS-radar",
+          "text": "Mål runt dig, de närmaste först, med namn."
+        },
+        "range": {
+          "title": "Räckvidd",
+          "text": "Radarns räckvidd i nautiska mil."
+        },
+        "tactical": {
+          "title": "Närmaste fartyg",
+          "text": "Avstånd och närmaste passage (CPA) för vart och ett."
+        },
+        "weather": {
+          "title": "Väder",
+          "text": "Förhållandena nu och vindprognosen."
+        },
+        "course": {
+          "title": "Kurs",
+          "text": "Avstånd och bäring till waypointen, tvärsavvikelse och VMG."
+        }
+      }
+    },
+    "logbook": {
+      "title": "Loggbok",
+      "intro": "Loggboken som ocearo-core för på båtens server: automatiska poster för larm och AIS-möten, dina egna poster och seglatserna.",
+      "spots": {
+        "tabs": {
+          "title": "Flikar",
+          "text": "Tidslinje, anteckningar, reseanalys och tidigare resor (spela upp en i 3D-vyn)."
+        },
+        "add": {
+          "title": "Ny post",
+          "text": "Lägg till en post för hand, eller låt assistenten skriva en utifrån aktuella data."
+        },
+        "entries": {
+          "title": "Poster",
+          "text": "Tid, kurs, fart, väder, lufttryck, djup, position, logg, motortimmar och anteckningen."
+        }
+      }
+    },
+    "legend": {
+      "title": "Teckenförklaring",
+      "intro": "Vad färgerna, banden och ränderna i 3D-vyn betyder."
+    }
+  },
+  "infoPanel": {
+    "ownBoat": "Vår båt",
+    "heading": "Kurs",
+    "range": "Avstånd",
+    "callsign": "Anropssignal",
+    "beam": "Bredd",
+    "state": "Status",
+    "latitude": "Lat",
+    "longitude": "Lon",
+    "status": {
+      "giveWay": "Kollisionsrisk",
+      "yields": "Den håller undan",
+      "close": "Nära, ingen kollisionsrisk"
+    },
+    "category": {
+      "power": "Maskindrivet",
+      "sail": "Segelfartyg",
+      "fishing": "Fiskefartyg",
+      "restricted": "Med begränsad manöverförmåga",
+      "distress": "Nödsändare (SART, MOB, EPIRB)",
+      "unknown": "Okänd typ"
+    },
+    "navState": {
+      "motoring": "För motor",
+      "sailing": "Under segel",
+      "fishing": "Fiskar",
+      "anchored": "Till ankars",
+      "moored": "Förtöjd",
+      "aground": "På grund",
+      "notUnderCommand": "Inte manöverfärdigt",
+      "restrictedManouverability": "Med begränsad manöverförmåga",
+      "constrainedByDraft": "Hämmat av sitt djupgående"
+    }
+  },
   "sky": {
     "moon": "Månen",
     "venus": "Venus",
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturnus"
+  },
+  "sceneScale": {
+    "help": "Skalan på världen runt båten: − drar AIS-mål, märken och havsbotten närmare; + sprider ut dem och gör havsbotten djupare. Dubbelklick: 1:1.",
+    "closer": "Närmare",
+    "wider": "Vidare"
+  },
+  "waypointPicker": {
+    "button": "Ange destination",
+    "hint": "Tryck på havet för att ange destinationen (ruttbandet och laylines följer den).",
+    "set": "Destination {{name}} på {{distance}} NM",
+    "failed": "Destinationen inte angiven: {{error}}",
+    "description": "Angiven från 3D-vyn",
+    "clear": "Rensa destinationen",
+    "cleared": "Destinationen rensad",
+    "clearFailed": "Destinationen inte rensad: {{error}}"
+  },
+  "viewButtons": {
+    "recenter": "Centrera på båten"
   },
   "bomea": {
     "intro": "Bomea är ett fritt uppslagsverk om båtar med 3D-modeller, och en loggbok för båtägare. Visa din båtmodell i 3D-vyn och spara seglatserna och tankningarna som registrerats ombord i din båts loggbok.",
@@ -1020,6 +1440,7 @@
     "navigateTo": "Gå till sändaren",
     "silence": "Tysta",
     "tapForSound": "Tryck för ljud",
+    "silentScreen": "Tryck på skärmen för att höra larmen",
     "collision": "Kollisionsrisk",
     "lost": {
       "link": "Förbindelsen med båtens server är bruten: larmen når inte längre den här skärmen.",

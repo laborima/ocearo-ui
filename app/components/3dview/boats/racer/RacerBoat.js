@@ -9,11 +9,15 @@ import { buildRacerParts, sheerOutline } from './racerGeometry';
 import Line from '../../Line';
 import Tiller from './Tiller';
 import { useSignalKPath } from '../../../hooks/useSignalK';
+import { part } from '../../batch';
+import { useBaked } from '../../Baked';
 
 // Keel / rudder variants (settings `rmKeel`): twin rudders by default
 export const KEELS = ['keel_single_twinrudder', 'keel_single_singlerudder'];
 
-// Part -> theme colour (or fixed tone), all matte
+// Part -> theme colour (or fixed tone), all matte. The thin ones are seen from both sides
+const SOLID = ['hull', 'bottom', 'deck', 'roof', 'ports', 'rig'];
+const THIN = ['glass', 'stripes'];
 const DARK = '#262c33';
 const PART_COLORS = (scene, hull) => ({
     hull,
@@ -23,7 +27,6 @@ const PART_COLORS = (scene, hull) => ({
     glass: DARK,
     ports: scene.rigging,
     rig: scene.rigging,
-    boom: scene.rigging,
     stripes: DARK,
 });
 
@@ -38,23 +41,29 @@ const RacerBoat = ({ hullColor, alert = false, windData, trim, showSail = true }
     const { scene } = useTheme();
     const keel = KEELS.includes(configService.get('rmKeel')) ? configService.get('rmKeel') : KEELS[0];
 
-    const materials = useMemo(() => {
+    const colors = useMemo(() => {
         const colors = PART_COLORS(scene, hullColor || scene.ownHull);
         // We must give way: the whole boat takes the alert colour, deck included
         if (alert) colors.deck = new THREE.Color(hullColor).multiplyScalar(0.8).getStyle();
-        const out = {};
-        for (const [part, color] of Object.entries(colors)) {
-            out[part] = new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
-        }
-        out.stripes.side = THREE.DoubleSide;
-        out.glass.side = THREE.DoubleSide;
+        return colors;
+    }, [scene, hullColor, alert]);
+    const bakedParts = (names) => names.map((name) => part(nodes[name].geometry, { color: colors[name] }));
+    const solid = useBaked(() => bakedParts(SOLID), [nodes, colors]);
+    const thin = useBaked(() => bakedParts(THIN), [nodes, colors]);
+
+    const materials = useMemo(() => {
+        const out = {
+            solid: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }),
+            thin: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide }),
+            boom: new THREE.MeshStandardMaterial({ color: scene.rigging, roughness: 0.85, metalness: 0 }),
+        };
         // Underwater: keel and rudders seen through the water, so they turn
         // visibly without making the boat look like it floats above the sea
         out.underwater = new THREE.MeshStandardMaterial({
             color: scene.vessel, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.45, depthWrite: false,
         });
         return out;
-    }, [scene, hullColor, alert]);
+    }, [scene]);
     useEffect(() => () => Object.values(materials).forEach(m => m.dispose()), [materials]);
 
     const awa = windData?.awa ?? 0.6;
@@ -69,15 +78,13 @@ const RacerBoat = ({ hullColor, alert = false, windData, trim, showSail = true }
         [windData?.tws, windData?.twa]
     );
 
-    const parts = ['hull', 'bottom', 'deck', 'roof', 'glass', 'ports', 'stripes', 'rig'];
     const [gx, gy, gz] = RIG.gooseneck;
     const rudder = useSignalKPath('steering.rudderAngle', 0) || 0;
 
     return (
         <group>
-            {parts.map(name => nodes[name] && (
-                <mesh key={name} geometry={nodes[name].geometry} material={materials[name]} />
-            ))}
+            <mesh geometry={solid} material={materials.solid} />
+            <mesh geometry={thin} material={materials.thin} />
             {/* Deck edge outline: the white hull stays readable on the light day ground */}
             <Line points={outline} color={scene.rigging} lineWidth={1.5} />
             {nodes[keel] && <mesh geometry={nodes[keel].geometry} material={materials.underwater} renderOrder={1} />}

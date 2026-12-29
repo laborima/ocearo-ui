@@ -1,4 +1,4 @@
-import { closestApproach, motionOf } from './approach.js';
+import { closestApproach, motionOf } from './collision.cjs';
 
 const DEG = Math.PI / 180;
 // Avoidance search: 5° steps up to 90°, starboard first (COLREG rule 8/14 habit)
@@ -14,7 +14,7 @@ const AVOID_MAX = 90 * DEG;
 export const findAvoidance = ({ targets, sog, cog, scale, thresholds, preferSide = 0, starboardOnly = false }) => {
     const relevant = targets.filter(t => t.distanceMeters !== null && t.sceneX !== null);
     const clear = (course, cpaMeters = thresholds.cpaMeters) => relevant.every((t) => {
-        const motion = motionOf(t.sog, t.cog ?? t.cogMagnetic) ?? { sog: 0, cog: 0 };
+        const motion = motionOf(t.sog, t.course) ?? { sog: 0, cog: 0 };
         const a = closestApproach({
             rx: t.sceneX / scale,
             ry: -t.sceneZ / scale,

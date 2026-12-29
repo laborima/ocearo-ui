@@ -83,6 +83,19 @@ const offsetM = (origin, p) => ({
     north: (p.latitude - origin.lat) * Math.PI / 180 * R,
 });
 
+/** The streaks: their state, and the wide lines that draw them */
+const createParticles = () => {
+    const geo = new LineSegmentsGeometry();
+    geo.setPositions(new Float32Array(SEGMENTS * 6));
+    geo.setColors(new Float32Array(SEGMENTS * 6));
+    const material = new LineMaterial({ linewidth: STREAK_WIDTH, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false });
+    const object = new LineSegments2(geo, material);
+    object.frustumCulled = false;
+    object.renderOrder = 2;
+    const state = Array.from({ length: PARTICLES }, () => ({ x: 0, y: 0, age: Math.random() * 4, life: 2 + Math.random() * 3 }));
+    return { geo, material, object, state };
+};
+
 /**
  * The "Wind" layer, over any base mode: the air as a moving mass (FlowVeil),
  * in the colours of the wind scale, gusts travelling through it and a calm
@@ -150,17 +163,7 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
     // Streaks: particles advected by the field, drawn as streamline segments
     // of wide lines. Fat lines have no per-vertex alpha: the tail fades by
     // blending into the colour of the sheet under it (the same wind colour)
-    const particles = useMemo(() => {
-        const geo = new LineSegmentsGeometry();
-        geo.setPositions(new Float32Array(SEGMENTS * 6));
-        geo.setColors(new Float32Array(SEGMENTS * 6));
-        const material = new LineMaterial({ linewidth: STREAK_WIDTH, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false });
-        const object = new LineSegments2(geo, material);
-        object.frustumCulled = false;
-        object.renderOrder = 2;
-        const state = Array.from({ length: PARTICLES }, () => ({ x: 0, y: 0, age: Math.random() * 4, life: 2 + Math.random() * 3 }));
-        return { geo, material, object, state };
-    }, []);
+    const [particles] = useState(createParticles);
     useEffect(() => () => { particles.geo.dispose(); particles.material.dispose(); }, [particles]);
     // Air volume material
     const fieldTexture = useFieldTexture(volume ? field : null, hour);
@@ -192,6 +195,7 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
 
     // Close to the boat the chart matters more than the colours: lighter sheet
     const sheetRef = useRef();
+    const sheetMeshRef = useRef();
     useFrame(({ camera, size, clock, gl }, delta) => {
         if (!field) return;
         if (sheetRef.current) {
@@ -205,6 +209,8 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
         const speedUp = radiusM / 120;
         const step = radiusM / 140; // length of one trail segment
         const { east: be, north: bn } = boatRef.current;
+        // The sheet stays where the field is, the boat moves over it
+        sheetMeshRef.current?.position.set(-be * scale, -bn * scale, 0);
         particles.material.resolution.set(size.width, size.height);
         const pos = particles.geo.attributes.instanceStart.data.array;
         const col = particles.geo.attributes.instanceColorStart.data.array;
@@ -305,7 +311,6 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
     });
 
     if (!field) return null;
-    const { east: be, north: bn } = boatRef.current;
     const size = HALF_EXTENT_M * 2 * scale;
 
     return (
@@ -313,7 +318,7 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
         <group rotation={[0, heading, 0]} position={[0, y, 0]}>
             <group ref={layerRef} rotation={[-Math.PI / 2, 0, 0]}>
                 {sheet && !volume && (
-                    <mesh position={[-be * scale, -bn * scale, 0]} renderOrder={1}>
+                    <mesh ref={sheetMeshRef} renderOrder={1}>
                         <planeGeometry args={[size, size]} />
                         <meshBasicMaterial ref={sheetRef} map={texture} transparent opacity={0.6} depthWrite={false} toneMapped={false} />
                     </mesh>
