@@ -1020,6 +1020,7 @@
     "navigateTo": "Zum Sender",
     "silence": "Stumm",
     "tapForSound": "Für Ton antippen",
+    "silentScreen": "Bildschirm berühren, um Alarme zu hören",
     "collision": "Kollisionsgefahr",
     "lost": {
       "link": "Verbindung zum Bordserver verloren: Alarme erreichen diese Anzeige nicht mehr.",

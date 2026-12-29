@@ -1020,6 +1020,7 @@
     "navigateTo": "Naar het baken",
     "silence": "Stil",
     "tapForSound": "Tik voor geluid",
+    "silentScreen": "Raak het scherm aan om alarmen te horen",
     "collision": "Aanvaringsgevaar",
     "lost": {
       "link": "Verbinding met de boordserver verbroken: alarmen bereiken dit scherm niet meer.",

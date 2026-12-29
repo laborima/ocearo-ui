@@ -1020,6 +1020,7 @@
     "navigateTo": "Gå til senderen",
     "silence": "Lydløs",
     "tapForSound": "Tryk for lyd",
+    "silentScreen": "Rør ved skærmen for at høre alarmerne",
     "collision": "Kollisionsfare",
     "lost": {
       "link": "Forbindelsen til bådens server er tabt: alarmer når ikke længere denne skærm.",

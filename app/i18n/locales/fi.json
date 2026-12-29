@@ -1020,6 +1020,7 @@
     "navigateTo": "Mene lähettimelle",
     "silence": "Hiljennä",
     "tapForSound": "Napauta kuullaksesi",
+    "silentScreen": "Kosketa näyttöä kuullaksesi hälytykset",
     "collision": "Törmäysvaara",
     "lost": {
       "link": "Yhteys veneen palvelimeen katkesi: hälytykset eivät enää tule tälle näytölle.",

@@ -1424,6 +1424,7 @@
     "navigateTo": "Go to beacon",
     "silence": "Silence",
     "tapForSound": "Tap for sound",
+    "silentScreen": "Touch the screen to hear the alarms",
     "collision": "Collision risk",
     "lost": {
       "link": "Link with the boat's server lost: the alarms no longer reach this display.",

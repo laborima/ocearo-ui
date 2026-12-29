@@ -1020,6 +1020,7 @@
     "navigateTo": "Gå till sändaren",
     "silence": "Tysta",
     "tapForSound": "Tryck för ljud",
+    "silentScreen": "Tryck på skärmen för att höra larmen",
     "collision": "Kollisionsrisk",
     "lost": {
       "link": "Förbindelsen med båtens server är bruten: larmen når inte längre den här skärmen.",

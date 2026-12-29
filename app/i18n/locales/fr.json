@@ -1424,6 +1424,7 @@
     "navigateTo": "Aller à la balise",
     "silence": "Couper le son",
     "tapForSound": "Touchez pour le son",
+    "silentScreen": "Touchez l’écran pour entendre les alarmes",
     "collision": "Risque de collision",
     "lost": {
       "link": "Liaison avec le serveur du bateau perdue : les alarmes n'arrivent plus sur cet écran.",

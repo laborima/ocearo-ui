@@ -1020,6 +1020,7 @@
     "navigateTo": "Płyń do nadajnika",
     "silence": "Wycisz",
     "tapForSound": "Dotknij, aby włączyć dźwięk",
+    "silentScreen": "Dotknij ekranu, aby słyszeć alarmy",
     "collision": "Ryzyko kolizji",
     "lost": {
       "link": "Utracono połączenie z serwerem jachtu: alarmy nie docierają już na ten ekran.",

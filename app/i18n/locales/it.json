@@ -1020,6 +1020,7 @@
     "navigateTo": "Vai al radiofaro",
     "silence": "Silenzia",
     "tapForSound": "Tocca per il suono",
+    "silentScreen": "Tocca lo schermo per sentire gli allarmi",
     "collision": "Rischio di collisione",
     "lost": {
       "link": "Collegamento con il server di bordo perso: gli allarmi non arrivano più su questo schermo.",

@@ -23,6 +23,8 @@ import PhoneCollision from '../phone/PhoneCollision';
 
 const NOTHING = {};
 const FAILED_MS = 10000;
+// The time for a browser that allows the sound to say so
+const SILENT_AFTER_MS = 1500;
 
 /**
  * Everything that must be seen and heard whatever the view: person overboard,
@@ -79,6 +81,7 @@ const AlertStack = ({ phone = false }) => {
     }, [emergencies]);
 
     useEffect(() => {
+        unlockSound();
         window.addEventListener('pointerdown', unlockSound);
         window.addEventListener('keydown', unlockSound);
         return () => {
@@ -86,6 +89,14 @@ const AlertStack = ({ phone = false }) => {
             window.removeEventListener('keydown', unlockSound);
         };
     }, []);
+
+    // Said as soon as the page opens, not when the alarm comes
+    const [silent, setSilent] = useState(false);
+    useEffect(() => {
+        if (soundReady || !soundOn) return undefined;
+        const timer = setTimeout(() => setSilent(true), SILENT_AFTER_MS);
+        return () => { clearTimeout(timer); setSilent(false); };
+    }, [soundReady, soundOn]);
 
     // Again once the browser lets the sound through
     useEffect(() => {
@@ -103,7 +114,7 @@ const AlertStack = ({ phone = false }) => {
     }, [failed]);
 
     const collision = phone ? giveWay[0] : null;
-    if (!mobs.length && !shown.length && !level && !collision && !waiting.length && !failed && !lossShown) return null;
+    if (!mobs.length && !shown.length && !level && !collision && !waiting.length && !failed && !lossShown && !silent) return null;
 
     const waitingKeys = new Set(waiting.map(({ key }) => key));
     const others = sounding.filter(({ key, kind }) => (kind === 'notification' && !waitingKeys.has(key)) || (kind === 'collision' && !phone));
@@ -137,6 +148,12 @@ const AlertStack = ({ phone = false }) => {
     return (
         <div className={`absolute z-40 overflow-y-auto flex flex-col gap-2 ${place}`}>
             <MobAlert />
+            {silent && !soundRow && !collision && (
+                <div role="status" className="self-center pointer-events-none bg-hud-menu text-hud-secondary rounded-full shadow-lg px-4 py-2 flex items-center gap-2 text-label font-semibold">
+                    <FontAwesomeIcon icon={faVolumeXmark} className="text-oYellow" />
+                    {t('distress.silentScreen')}
+                </div>
+            )}
             {shown.length > 0 && <DistressAlert beacons={shown} onAcknowledge={acknowledgeBeacon} />}
             {collision && <PhoneCollision encounter={collision} others={giveWay.length - 1} soundReady={soundReady} onSilence={collisionKeys.length ? () => silence(collisionKeys) : null} />}
             {(soundRow || waiting.length > 0 || failed || lossShown) && (

@@ -1020,6 +1020,7 @@
     "navigateTo": "Ir à baliza",
     "silence": "Silenciar",
     "tapForSound": "Toque para ouvir",
+    "silentScreen": "Toque no ecrã para ouvir os alarmes",
     "collision": "Risco de colisão",
     "lost": {
       "link": "Ligação ao servidor do barco perdida: os alarmes já não chegam a este ecrã.",
