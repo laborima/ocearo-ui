@@ -83,6 +83,12 @@
     "layerCurrent": "Prądy",
     "layerSeamarks": "Boje i stawy"
   },
+  "textDetail": {
+    "title": "Tekst na widoku",
+    "full": "Pełny",
+    "essential": "Podstawowy",
+    "minimal": "Minimum"
+  },
   "indicators": {
     "depth": "Głębokość",
     "tide": "Przypływ",

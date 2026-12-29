@@ -83,6 +83,12 @@
     "layerCurrent": "Corrientes",
     "layerSeamarks": "Boyas y balizas"
   },
+  "textDetail": {
+    "title": "Texto en la vista",
+    "full": "Completo",
+    "essential": "Esencial",
+    "minimal": "Mínimo"
+  },
   "indicators": {
     "depth": "Profundidad",
     "tide": "Marea",

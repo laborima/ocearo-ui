@@ -14,6 +14,7 @@ import { canFullscreen, isInstalled, toggleFullscreen, useFullscreen } from '../
 import MobButton from '../mob/MobButton';
 import ThreeDBoatSpeedIndicator from '../3dview/ThreeDBoatSpeedIndicator';
 import { useHudItems } from '../3dview/ModeHud';
+import useWrites from '../3dview/useTextDetail';
 import { useSceneControls } from '../3dview/ThreeDBoatToolbar';
 import ViewButtons from '../3dview/hud/ViewButtons';
 import { useGlobe, useGlobeLayers } from '../3dview/hud/GlobeHud';
@@ -84,7 +85,8 @@ const TideChip = ({ onClick }) => {
 const AdviceChip = ({ onClick }) => {
     const { t } = useTranslation();
     const advice = useCourseAdvice();
-    if (!advice || advice.kind === 'avoid') return null;
+    const writesVmg = useWrites('vmgAdvice');
+    if (!advice || advice.kind === 'avoid' || (advice.kind === 'vmg' && !writesVmg)) return null;
     return (
         <button type="button" onClick={onClick} data-hud-solid
             className={`${SOLID} min-h-9 px-3 py-1 rounded-2xl hud-gauge text-label font-semibold text-left ${advice.kind === 'standOn' ? 'text-oGreen' : 'text-oYellow'}`}>

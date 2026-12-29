@@ -12,6 +12,7 @@
 import React, { useMemo } from 'react';
 import { Sphere, Text } from '@react-three/drei';
 import { MathUtils } from 'three';
+import useWrites from '../useTextDetail';
 import useTheme from '../../theme/useTheme';
 import { useSignalKPath } from '../../hooks/useSignalK';
 
@@ -62,6 +63,7 @@ function degToXZ(deg, radius) {
  * @param {string} props.color - Cursor color
  */
 const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
+    const written = useWrites('trimMarks');
     const clamped = Math.max(0, Math.min(1, value));
 
     const markers = useMemo(() => {
@@ -110,7 +112,7 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
     return (
         <group>
             {markers}
-            <Text
+            {written && <Text
                 position={[labelX, -0.4, labelZ]}
                 color={color}
                 fontSize={0.3}
@@ -120,7 +122,7 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
                 fillOpacity={0.9}
             >
                 {label}
-            </Text>
+            </Text>}
         </group>
     );
 };
@@ -140,6 +142,7 @@ const PositionSlider = ({ label, value, centerDeg, color, dim }) => {
  * @param {boolean} props.active - Whether this side is in use
  */
 const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) => {
+    const written = useWrites('trimMarks');
     const clamped = Math.max(0, Math.min(1, value));
 
     const markers = useMemo(() => {
@@ -188,7 +191,7 @@ const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) =
     return (
         <group>
             {markers}
-            <Text
+            {written && <Text
                 position={[labelX, -0.4, labelZ]}
                 color={active ? color : disabled}
                 fontSize={0.3}
@@ -198,7 +201,7 @@ const FillSlider = ({ label, value, centerDeg, color, active, dim, disabled }) =
                 fillOpacity={active ? 0.9 : 0.2}
             >
                 {label}
-            </Text>
+            </Text>}
         </group>
     );
 };

@@ -2,6 +2,7 @@
 
 ### Added
 
+- **Less text over the 3D view**, when wanted: full (as before), essential (no sail draft, tiller angle nor times ahead, the best course written once) or minimal (lines and main values, no advice nor names). In the layers menu and in the settings. Alarms, right of way and avoidance are written at every level.
 - **The display says when it cannot sound the alarms**: "Touch the screen to hear the alarms", as soon as it opens instead of at the first alarm. A screen started with the sound allowed (kiosk) no longer needs a touch after a restart.
 - **Display trials in a real browser** (`npm run test:display`): AIS vessels without a name or minutes late, every page in French and German with incomplete data; crews from La Rochelle, the United States, Canada, the Baltic and Fiji, each with its boat (Bomea included), tide, units and screen; three screens on one boat. They and the alarm trials must pass before a release is published.
 - **Alarm trials in a real browser** (`npm run test:alarms`): person overboard, collision, dragging anchor, distress beacon, server and position lost.

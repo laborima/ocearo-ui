@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { HERE, startBoat } from './boat.mjs';
 import { findBrowser, openBrowser } from './browser.mjs';
-import { brokenTexts, drawn, FLEET } from './reading.mjs';
+import { brokenTexts, drawn, FLEET, WRITTEN_IN_3D } from './reading.mjs';
 
 const command = findBrowser();
 // Never skipped before a release (CI): the trials then fail
@@ -91,6 +91,51 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         // One jump to where she is, not a crossing: at most one long step
         assert.equal(between('227000001').filter((d) => d > 45).length, 1, 'the vessel slid across the screen');
         assert.equal(between('227000002').filter((d) => d > 45).length, 0, 'the vessel was sent back');
+    });
+
+    test('less text over the view when the crew asks for it, never less about a collision', async (t) => {
+        const { boat, screen } = await board(t);
+        boat.set({
+            'navigation.speedOverGround': 3, 'navigation.courseOverGroundTrue': 0, 'navigation.headingTrue': 0, 'steering.rudderAngle': 0.1,
+            'environment.wind.speedApparent': 8, 'environment.wind.angleApparent': 0.9, 'environment.wind.speedTrue': 7, 'environment.wind.directionTrue': 1.1, 'environment.wind.angleTrueWater': 1.1,
+        });
+        const send = () => {
+            boat.vessel('227000001', { name: 'CARGO', position: at(1500), speedOverGround: 5, courseOverGroundTrue: Math.PI, headingTrue: Math.PI });
+            boat.vessel('227000002', { name: 'BELLE ILE', position: at(1800, -1300), speedOverGround: 0 });
+        };
+        send();
+        const sending = setInterval(send, 2000);
+        t.after(() => clearInterval(sending));
+        const written = (expected, wanted = true) => screen.until(`${wanted ? '' : 'no '}${expected} in 3D`, async () => expected.test(await screen.run(WRITTEN_IN_3D)) === wanted);
+        const choose = async (level) => {
+            await screen.run(`document.querySelector('[title="Layers"]').click()`);
+            await screen.run(`new Promise((done) => setTimeout(done, 300)).then(() => [...document.querySelectorAll('[role=radio]')].find((b) => b.innerText === '${level}').click())`);
+            await screen.run(`document.querySelector('[title="Layers"]').click()`);
+        };
+        const collision = async () => {
+            await screen.sees(/keep clear|give way/i);
+            await screen.sees(/CARGO/);
+            await screen.sees(/collision risk/i);
+        };
+
+        await screen.sees(/BELLE ILE/, 30000);
+        await screen.sees(/20 min/);
+        await written(/Depth \d+/);
+        await written(/6° /);
+        await collision();
+
+        await choose('Essential');
+        await screen.noLongerSees(/20 min/);
+        await written(/Depth \d+/, false);
+        await written(/6° /, false);
+        await screen.sees(/BELLE ILE/);
+        await collision();
+
+        await choose('Minimal');
+        await screen.noLongerSees(/BELLE ILE/);
+        await screen.sees(/SOG/);
+        await collision();
+        assert.equal(await screen.run(`JSON.parse(localStorage.getItem('ocearoConfig')).uiStates.textDetail`), 'minimal');
     });
 
     for (const language of ['fr', 'de']) {

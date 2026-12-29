@@ -83,6 +83,12 @@
     "layerCurrent": "Strøm",
     "layerSeamarks": "Bøjer og sømærker"
   },
+  "textDetail": {
+    "title": "Tekst i visningen",
+    "full": "Alt",
+    "essential": "Vigtigt",
+    "minimal": "Minimal"
+  },
   "indicators": {
     "depth": "Dybde",
     "tide": "Tidevand",

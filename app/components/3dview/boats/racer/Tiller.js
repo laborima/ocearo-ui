@@ -1,6 +1,7 @@
 import React from 'react';
 import { Billboard, Text } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
+import useWrites from '../../useTextDetail';
 import useTheme from '../../../theme/useTheme';
 import { RIG } from './rig';
 
@@ -18,6 +19,7 @@ const TICK_EVERY = 10;    // degrees
 const Tiller = ({ rudder = 0 }) => {
     const { t } = useTranslation();
     const { scene, accent } = useTheme();
+    const written = useWrites('tillerAngle');
     const { pivot, length } = RIG.tiller;
     const angle = Math.max(-SWEEP, Math.min(SWEEP, rudder));
     const deg = Math.round(Math.abs(rudder) / DEG);
@@ -54,12 +56,12 @@ const Tiller = ({ rudder = 0 }) => {
                     <sphereGeometry args={[0.13, 14, 10]} />
                     <meshLambertMaterial color={accent} />
                 </mesh>
-                <Billboard position={[0, 0.45, -length]}>
+                {written && <Billboard position={[0, 0.45, -length]}>
                     <Text fontSize={0.55} color={accent} anchorX="center" anchorY="bottom"
                         font="fonts/Roboto-Bold.ttf" outlineWidth={0.03} outlineColor={scene.background}>
                         {deg === 0 ? '0°' : `${deg}° ${t(rudder > 0 ? 'hud.starboardShort' : 'hud.portShort')}`}
                     </Text>
-                </Billboard>
+                </Billboard>}
             </group>
         </group>
     );

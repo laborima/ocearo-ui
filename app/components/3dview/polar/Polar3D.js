@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
+import useCourseAdvice from '../../hooks/useCourseAdvice';
+import useWrites from '../useTextDetail';
 import useHudClearance from '../hud/useHudClearance';
 import * as THREE from 'three';
 import { useTranslation } from 'react-i18next';
@@ -163,6 +165,7 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
     const group = useRef();
     const rays = useRef();
     const ideal = idealCourse(usePolarPerformance());
+    const timesWritten = useWrites('timesAhead');
     const boat = useRef({ east: 0, north: 0 });
     const held = useRef({ reason: null, since: 0, tick: 0 });
     const fade = useRef({ value: 0, next: null });
@@ -251,7 +254,7 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
             <group rotation={[-Math.PI / 2, 0, 0]}>
                 <group ref={group}>
                     <mesh geometry={geometry} material={material} renderOrder={4} frustumCulled={false} />
-                    <TimeLabels items={labels} t={t} left={(ideal?.turn ?? -1) > 0} />
+                    {timesWritten && <TimeLabels items={labels} t={t} left={(ideal?.turn ?? -1) > 0} />}
                 </group>
             </group>
             <group ref={rays}>{ideal && <IdealCourse {...ideal} color={scene.target} t={t} />}</group>
@@ -274,6 +277,10 @@ const IdealCourse = ({ heading, turn, kind, color, t }) => {
     const end = [Math.sin(heading) * 1.1, 0.002, -Math.cos(heading) * 1.1];
     const from = [end[0] * 0.18, 0.002, end[2] * 0.18];
     const there = Math.abs(turn) < ON_COURSE;
+    // The full view says it twice; otherwise the advice panel is enough where there is one
+    const advice = useCourseAdvice();
+    const everything = useWrites('timesAhead');
+    const written = useWrites('idealCourse') && (everything || !advice);
     // The ray may end past the side of a narrow view: the label, centred on it, stays whole
     const place = useCallback((anchor, camera, size) => {
         labelPoint.setFromMatrixPosition(anchor.matrixWorld).project(camera);
@@ -285,7 +292,7 @@ const IdealCourse = ({ heading, turn, kind, color, t }) => {
         <>
             <Line points={[from, end]} color="#081018" lineWidth={7} transparent opacity={0.5} depthWrite={false} renderOrder={6} />
             <Line points={[from, end]} color={color} lineWidth={4} transparent depthWrite={false} renderOrder={7} />
-            <Html position={end} calculatePosition={place} zIndexRange={[6, 0]} style={{ pointerEvents: 'none' }}>
+            {written && <Html position={end} calculatePosition={place} zIndexRange={[6, 0]} style={{ pointerEvents: 'none' }}>
                 <div ref={ref} data-rank="10" className="-translate-x-1/2 -translate-y-full whitespace-nowrap px-2.5 py-1 rounded-md text-center tabular-nums"
                     style={{ color: '#111418', background: color }}>
                     <div className="text-label font-bold leading-tight">{t('timeFan.ideal')} {degrees(heading)}</div>
@@ -293,7 +300,7 @@ const IdealCourse = ({ heading, turn, kind, color, t }) => {
                         {there ? t('timeFan.onCourse') : t(turn > 0 ? 'timeFan.toStarboard' : 'timeFan.toPort', { deg: Math.round(Math.abs(turn) / DEG) })} · {t(`timeFan.${kind}`)}
                     </div>
                 </div>
-            </Html>
+            </Html>}
         </>
     );
 };

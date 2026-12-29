@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpFromBracket, faCheck, faCircleInfo, faLocationDot, faSailboat, faSquarePlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useSceneControls } from '../3dview/ThreeDBoatToolbar';
 import SceneScaleControl from '../3dview/hud/SceneScaleControl';
+import TextDetailControl from '../3dview/hud/TextDetailControl';
 import { setPlacingWaypoint } from '../3dview/hud/viewStore';
 
 const Row = ({ icon, label, on, color = 'text-oBlue', onClick, role = 'menuitem' }) => (
@@ -36,7 +37,11 @@ export const LayersMenu = ({ onClose, onLegend, canPlace, sceneScale, onSceneSca
                 <Row key={layer.key} role="menuitemcheckbox" icon={layer.icon} label={layer.label} on={layer.on} color={layer.color} onClick={() => toggleLayer(layer.key)} />
             ))}
             </div>
-            <div className="h-px my-1 mx-3 bg-hud-track" />
+            <div className="px-3 pt-1">
+                <div className="pb-1 text-caption text-hud-secondary">{t('textDetail.title')}</div>
+                <TextDetailControl />
+            </div>
+            <div className="h-px my-2 mx-3 bg-hud-track" />
             <div className="grid landscape:grid-cols-2">
             <Row icon={oceanConfig.icon} label={oceanConfig.label} color={oceanConfig.color} onClick={cycleOceanMode} />
             <Row icon={themeButton.icon} label={themeButton.label} color="text-hud-main" onClick={cycleTheme} />

@@ -82,12 +82,14 @@ const INITIAL_STATES = {
     showWind: false,
     showCurrent: false,
     showSeamarks: true,
+    // How much is written over the scene (see 3dview/textDetail.js)
+    textDetail: 'full',
     racing: false
 };
 
 // Display preferences restored across restarts. Transient/safety modes
 // (autopilot, anchor watch, parking, MOB, racing) always start from defaults.
-const PERSISTED_STATE_KEYS = ['oceanMode', 'ais', 'showPolar', 'showLaylines3D', 'showWind', 'showCurrent', 'showSeamarks'];
+const PERSISTED_STATE_KEYS = ['oceanMode', 'ais', 'showPolar', 'showLaylines3D', 'showWind', 'showCurrent', 'showSeamarks', 'textDetail'];
 
 // True wind from the apparent wind and the boat's speed and heading, when the
 // server publishes none (TRUE_WIND_QUIET_MS without one)

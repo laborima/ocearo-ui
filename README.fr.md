@@ -56,7 +56,7 @@
 
 ## La vue 3D
 
-Le cœur d’Ocearo est une scène 3D en direct centrée sur votre bateau. Un bouton choisit la base — la mer, une grille ou la carte 3D — et le menu des couches ajoute ce qu’il faut par-dessus : trafic AIS, vent, courants, laylines, polaire, bouées et balises.
+Le cœur d’Ocearo est une scène 3D en direct centrée sur votre bateau. Un bouton choisit la base — la mer, une grille ou la carte 3D — et le menu des couches ajoute ce qu’il faut par-dessus : trafic AIS, vent, courants, laylines, polaire, bouées et balises. Le même menu règle la quantité de texte sur la vue : complet, essentiel ou minimal ; les alarmes et les risques de collision restent toujours affichés.
 
 | | |
 |---|---|

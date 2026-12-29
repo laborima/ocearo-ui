@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text } from '@react-three/drei';
 import useTheme from '../../theme/useTheme';
+import useWrites from '../useTextDetail';
 import usePolarPerformance from '../../hooks/usePolarPerformance';
 import { wrapPi } from '../../utils/Polar';
 
@@ -8,6 +9,7 @@ const RADIUS = 7.2; // just outside the compass ring
 
 /** Triangle pointing at the ring centre, at `angle` from the bow (clockwise) */
 const Marker = ({ angle, color, label }) => {
+    const written = useWrites('polarMarks');
     const x = Math.sin(angle) * RADIUS;
     const z = -Math.cos(angle) * RADIUS;
     return (
@@ -16,10 +18,10 @@ const Marker = ({ angle, color, label }) => {
                 <circleGeometry args={[0.45, 3]} />
                 <meshBasicMaterial color={color} />
             </mesh>
-            <Text position={[0, 0.02, -0.9]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.42}
+            {written && <Text position={[0, 0.02, -0.9]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.42}
                 color={color} anchorX="center" anchorY="middle" font="fonts/Roboto-Bold.ttf">
                 {label}
-            </Text>
+            </Text>}
         </group>
     );
 };

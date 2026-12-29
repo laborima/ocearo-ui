@@ -6,6 +6,7 @@ import * as THREE from 'three'; // Import THREE for Color
 import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import { useAIS } from './AISContext';
+import useWrites from '../useTextDetail';
 import { correctionShare, predictScenePosition } from './targetMotion';
 import useColregs from '../../hooks/useColregs';
 import AISBoat, { AIS_MATERIALS, aisTargetSceneLength } from './AISBoat';
@@ -224,6 +225,7 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
         return refCallbacks[mmsi];
     }, [targetsRef, refCallbacks]);
 
+    const namesWritten = useWrites('vesselNames');
     // Render only the closest N vessels (list is already sorted by distance)
     const boats = useMemo(() => vesselIds.filter((v) => !isDistressBeacon(v)).slice(0, MAX_RENDERED_VESSELS).map((vessel, i) => (
         <AISBoat
@@ -232,9 +234,9 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
             boatData={vessel}
             onClick={handleBoatClick}
             // A vessel on a collision course has its own tag (ColregMarkers)
-            label={i < MAX_LABELS && !['giveWay', 'yields'].includes(statuses[vessel.mmsi]) ? i : null}
+            label={namesWritten && i < MAX_LABELS && !['giveWay', 'yields'].includes(statuses[vessel.mmsi]) ? i : null}
         />
-    )), [vesselIds, handleBoatClick, getBoatRef, statuses]);
+    )), [vesselIds, handleBoatClick, getBoatRef, statuses, namesWritten]);
 
     // Model swaps (type/length update) remount the inner mesh: drop stale caches
     useEffect(() => { meshCache.current = {}; }, [vesselIds]);

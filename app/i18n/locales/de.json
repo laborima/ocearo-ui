@@ -83,6 +83,12 @@
     "layerCurrent": "Strömung",
     "layerSeamarks": "Tonnen und Baken"
   },
+  "textDetail": {
+    "title": "Text in der Ansicht",
+    "full": "Alles",
+    "essential": "Wichtiges",
+    "minimal": "Minimal"
+  },
   "indicators": {
     "depth": "Tiefe",
     "tide": "Gezeiten",

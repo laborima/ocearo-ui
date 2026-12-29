@@ -83,6 +83,12 @@
     "layerCurrent": "Ρεύματα",
     "layerSeamarks": "Σημαντήρες και φάροι"
   },
+  "textDetail": {
+    "title": "Κείμενο στην προβολή",
+    "full": "Πλήρες",
+    "essential": "Βασικό",
+    "minimal": "Ελάχιστο"
+  },
   "indicators": {
     "depth": "Βάθος",
     "tide": "Παλίρροια",

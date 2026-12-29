@@ -83,6 +83,12 @@
     "layerCurrent": "Virtaukset",
     "layerSeamarks": "Poijut ja merimerkit"
   },
+  "textDetail": {
+    "title": "Teksti näkymässä",
+    "full": "Kaikki",
+    "essential": "Olennainen",
+    "minimal": "Vähän"
+  },
   "indicators": {
     "depth": "Syvyys",
     "tide": "Vuorovesi",

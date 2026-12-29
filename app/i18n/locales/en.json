@@ -83,6 +83,12 @@
     "layerCurrent": "Currents",
     "layerSeamarks": "Buoys and beacons"
   },
+  "textDetail": {
+    "title": "Text on the view",
+    "full": "Full",
+    "essential": "Essential",
+    "minimal": "Minimal"
+  },
   "indicators": {
     "depth": "Depth",
     "tide": "Tide",

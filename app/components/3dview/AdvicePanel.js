@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import useCourseAdvice from '../hooks/useCourseAdvice';
 import { useSignalKPaths } from '../hooks/useSignalK';
 import signalKService from '../services/SignalKService';
+import useWrites from './useTextDetail';
 import { formatAdvice } from './fsd/adviceText';
 
 // Same two-tap window as tack / gybe in the autopilot view
@@ -23,10 +24,11 @@ const AdvicePanel = () => {
     const [armed, setArmed] = useState(false);
     const [status, setStatus] = useState(null);
     const timerRef = useRef(null);
+    const writesVmg = useWrites('vmgAdvice');
 
     useEffect(() => () => clearTimeout(timerRef.current), []);
 
-    if (!advice) return null;
+    if (!advice || (advice.kind === 'vmg' && !writesVmg)) return null;
 
     const engaged = pilot['steering.autopilot.engaged'] ?? pilot['steering.autopilot.state'] === 'enabled';
     const mode = pilot['steering.autopilot.mode'];

@@ -83,6 +83,12 @@
     "layerCurrent": "Ström",
     "layerSeamarks": "Bojar och sjömärken"
   },
+  "textDetail": {
+    "title": "Text i vyn",
+    "full": "Allt",
+    "essential": "Viktigt",
+    "minimal": "Minimal"
+  },
   "indicators": {
     "depth": "Djup",
     "tide": "Tidvatten",

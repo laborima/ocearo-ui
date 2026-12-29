@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import configService from './ConfigService';
+import TextDetailControl from '../3dview/hud/TextDetailControl';
 import { THEME_MODES } from '../theme/themes';
 import { canKeepScreenOn } from '../alarms/useWakeLock';
 import { RENDER_QUALITIES } from '../utils/RenderProfile';
@@ -19,7 +20,7 @@ const SettingsBadge = ({ color }) => (
 
 const ConfigPage = ({ onSave }) => {
     const { t, i18n } = useTranslation();
-    const { themeMode, setTheme } = useOcearoContext();
+    const { themeMode, setTheme, toggleState } = useOcearoContext();
     const initialConfig = configService.getAll();
     const computedSignalKUrl = configService.getComputedSignalKUrl();
     const boats = configService.getBoatsData(); // Get full list of boats
@@ -116,6 +117,7 @@ const ConfigPage = ({ onSave }) => {
         if (defaultConfig.theme) {
             setTheme(defaultConfig.theme);
         }
+        toggleState('textDetail', 'full');
         if (defaultConfig.language) {
             i18n.changeLanguage(defaultConfig.language);
         }
@@ -578,6 +580,11 @@ const ConfigPage = ({ onSave }) => {
                                         />
                                         <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
+                                </div>
+
+                                <div className="p-4 rounded-xl bg-hud-bg border border-hud space-y-2">
+                                    <span className="text-label font-bold uppercase tracking-widest text-hud-secondary">{t('textDetail.title')}</span>
+                                    <TextDetailControl />
                                 </div>
 
                                 <div className="p-4 rounded-xl bg-hud-bg tesla-hover border border-hud">

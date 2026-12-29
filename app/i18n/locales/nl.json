@@ -83,6 +83,12 @@
     "layerCurrent": "Stroming",
     "layerSeamarks": "Boeien en bakens"
   },
+  "textDetail": {
+    "title": "Tekst in beeld",
+    "full": "Volledig",
+    "essential": "Essentieel",
+    "minimal": "Minimaal"
+  },
   "indicators": {
     "depth": "Diepte",
     "tide": "Getij",

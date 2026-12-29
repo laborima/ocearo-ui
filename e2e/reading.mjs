@@ -27,6 +27,17 @@ const BROKEN = [/\bunknown\b/i, /\bundefined\b/, /\bNaN\b/, /\[object/, /^[a-z]+
 // English left in French or German ("wind" is German too)
 const ENGLISH = { fr: /\b(loading|the|wind|speed|heading|depth|with|from|not|your)\b/i, de: /\b(loading|the|speed|heading|depth|with|from|not|your)\b/i };
 
+/** What is written inside the 3D scene itself (sails, tiller, compass…) */
+export const WRITTEN_IN_3D = `(async () => {
+    const gl = window.__OCEARO_RENDERER;
+    const render = gl.render.bind(gl);
+    const scene = await new Promise((resolve) => { gl.render = (s, c) => { resolve(s); render(s, c); }; setTimeout(resolve, 3000); });
+    gl.render = render;
+    const texts = [];
+    scene?.traverse((o) => { if (typeof o.text === 'string' && o.text) texts.push(o.text); });
+    return texts.join(' | ');
+})()`;
+
 /** The texts of a screen that no sailor should read */
 export const brokenTexts = async (screen, language) => (await screen.run(TEXTS))
     .filter((text) => BROKEN.some((wrong) => wrong.test(text)) || ENGLISH[language]?.test(text));

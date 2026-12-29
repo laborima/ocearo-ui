@@ -56,7 +56,7 @@
 
 ## The 3D view
 
-The heart of Ocearo is a live 3D scene centred on your boat. One button picks the base — the sea, a plain grid or the 3D chart — and the layers menu adds what you need on top: AIS traffic, wind, currents, laylines, the polar, buoys and beacons.
+The heart of Ocearo is a live 3D scene centred on your boat. One button picks the base — the sea, a plain grid or the 3D chart — and the layers menu adds what you need on top: AIS traffic, wind, currents, laylines, the polar, buoys and beacons. The same menu sets how much is written over the view: full, essential or minimal; alarms and collision warnings always stay.
 
 | | |
 |---|---|

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Billboard, Text } from '@react-three/drei';
 import Line from '../../Line';
 import { useTranslation } from 'react-i18next';
+import useWrites from '../../useTextDetail';
 import useTheme from '../../../theme/useTheme';
 import { tintForTheme } from '../../../theme/themes';
 import { tensionToColor } from '../../sail/SailTrimUtils';
@@ -101,6 +102,7 @@ const telltalePoints = (origin, chord, normal, state, side) => {
 };
 
 const SailMesh = ({ geometry, color, opacity, edge, stripe, accent, label, labelOutline }) => {
+    const written = useWrites('sailDraft');
     useEffect(() => () => geometry.dispose(), [geometry]);
     const mid = geometry.userData.stripes?.[Math.floor((geometry.userData.stripes.length - 1) / 2)];
     return (
@@ -120,7 +122,7 @@ const SailMesh = ({ geometry, color, opacity, edge, stripe, accent, label, label
                     </mesh>
                 </group>
             ))}
-            {label && mid && (
+            {written && label && mid && (
                 <Billboard position={mid.deepest.clone().addScaledVector(mid.frame.normal, 0.5).toArray()}>
                     {/* Drawn over the sails so a sail in front never hides it */}
                     <Text fontSize={0.5} color={stripe} anchorX="center" anchorY="middle" renderOrder={10}
