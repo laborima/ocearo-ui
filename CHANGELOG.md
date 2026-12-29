@@ -1,3 +1,25 @@
+## [Unreleased]
+
+### Added
+
+- **The display says when it cannot sound the alarms**: "Touch the screen to hear the alarms", as soon as it opens instead of at the first alarm. A screen started with the sound allowed (kiosk) no longer needs a touch after a restart.
+- **Alarm trials in a real browser** (`npm run test:alarms`): person overboard, collision, dragging anchor, distress beacon, server and position lost.
+
+### Changed
+
+- **One collision calculation for the display and the voice** of ocearo-core: they give the same closest point and the same right of way.
+- **New name in the App Store**: "Ocearo – 3D sailing display".
+
+### Security
+
+- **The weather page (Windy) no longer gets the exact position** of the boat, only the area, within some 5 km.
+- **Buoys and beacons**: the backup server is the one of OpenStreetMap France, instead of a Russian one.
+
+### Fixed
+
+- **Boats that only know their magnetic course** had no collision alert on the display.
+- **Autopilot without a Signal K v2 provider**: its state could be a few seconds old.
+
 ## [2.2.3] - 2026-12-28
 
 ### Added

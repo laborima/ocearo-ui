@@ -69,7 +69,7 @@
   },
   "signalk": {
     "appIcon": "./icons/ocearo.webp",
-    "displayName": "Ocean Robot UI",
+    "displayName": "Ocearo – 3D sailing display",
     "screenshots": [
       "https://raw.githubusercontent.com/laborima/ocearo-ui/main/docs/screenshots/hero.jpg",
       "https://raw.githubusercontent.com/laborima/ocearo-ui/main/docs/screenshots/bathymetry.jpg",
