@@ -19,7 +19,7 @@ import { handleCallback as finishBomeaSignIn } from './components/services/Bomea
 
 // Dynamically import components for code splitting
 const RightPane = dynamic(() => import('./components/RightPane'), {
-  loading: () => <div className="w-full h-full flex items-center justify-center">Loading...</div>
+  loading: () => <div className="w-full h-full flex items-center justify-center">…</div>
 });
 
 const BottomNavigation = dynamic(() => import('./components/BottomNavigation'));
@@ -264,7 +264,7 @@ export default function Home() {
         // Return a skeleton layout that matches your app's structure
         return (
             <div className="h-[100dvh] bg-hud-bg flex items-center justify-center">
-                <div className="animate-pulse text-hud-main">Loading...</div>
+                <div className="animate-pulse text-hud-main">…</div>
             </div>
         );
     }

@@ -5,7 +5,8 @@ import * as THREE from 'three'; // Import THREE for Color
 
 import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPaths } from '../../hooks/useSignalK';
-import { useAIS, predictScenePosition } from './AISContext';
+import { useAIS } from './AISContext';
+import { correctionShare, predictScenePosition } from './targetMotion';
 import useColregs from '../../hooks/useColregs';
 import AISBoat, { AIS_MATERIALS, aisTargetSceneLength } from './AISBoat';
 import useTheme from '../../theme/useTheme';
@@ -68,7 +69,7 @@ const updateBoatTransform = (boat, data, alpha, motion, now) => {
     // correction when a new report lands
     const { x, z } = predictScenePosition(data, motion, now);
     _scratchVec.set(x, 0, z);
-    boat.position.lerp(_scratchVec, alpha);
+    boat.position.lerp(_scratchVec, correctionShare(boat.position.distanceTo(_scratchVec), alpha));
 
     // Shortest-path yaw interpolation
     _scratchEuler.set(0, -data.rotationAngleY, 0);

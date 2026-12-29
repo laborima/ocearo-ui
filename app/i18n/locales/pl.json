@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "ocearo-core nie odpowiada. Sprawdź, czy wtyczka działa.",
+    "timeout": "ocearo-core zbyt długo nie odpowiadał.",
+    "notEnabled": "ocearo-core nie jest włączony w ustawieniach.",
+    "logbook": "Nie można użyć dziennika. Sprawdź wtyczkę ocearo-core.",
+    "unavailable": "Usługa chwilowo niedostępna. Spróbuj później.",
+    "notFound": "Nie znaleziono funkcji lub nie jest zainstalowana.",
+    "serverError": "Błąd serwera. Zobacz dziennik serwera."
+  },
   "common": {
     "loading": "Ładowanie...",
     "loading3DView": "Ładowanie widoku 3D...",
@@ -331,6 +340,7 @@
       "compass": "kompas",
       "wind": "wiatr",
       "truewind": "wiatr rzeczywisty",
+      "windapparent": "wiatr pozorny",
       "windtrue": "wiatr rzeczywisty",
       "gps": "GPS",
       "route": "trasa",

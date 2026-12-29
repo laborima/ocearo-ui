@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "ocearo-core antwoordt niet. Controleer of de plugin draait.",
+    "timeout": "ocearo-core deed er te lang over om te antwoorden.",
+    "notEnabled": "ocearo-core is niet ingeschakeld in de instellingen.",
+    "logbook": "Het logboek kon niet worden gebruikt. Controleer de plugin ocearo-core.",
+    "unavailable": "Dienst momenteel niet beschikbaar. Probeer het later opnieuw.",
+    "notFound": "Functie niet gevonden of niet geïnstalleerd.",
+    "serverError": "Serverfout. Zie het serverlogboek."
+  },
   "common": {
     "loading": "Laden...",
     "loading3DView": "3D-weergave laden...",
@@ -331,6 +340,7 @@
       "compass": "kompas",
       "wind": "wind",
       "truewind": "ware wind",
+      "windapparent": "schijnbare wind",
       "windtrue": "ware wind",
       "gps": "GPS",
       "route": "route",

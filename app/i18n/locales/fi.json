@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "ocearo-core ei vastaa. Tarkista, että lisäosa on käynnissä.",
+    "timeout": "ocearo-coren vastaus kesti liian kauan.",
+    "notEnabled": "ocearo-core ei ole käytössä asetuksissa.",
+    "logbook": "Lokikirjaa ei voitu käyttää. Tarkista lisäosa ocearo-core.",
+    "unavailable": "Palvelu ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen.",
+    "notFound": "Toimintoa ei löydy tai sitä ei ole asennettu.",
+    "serverError": "Palvelinvirhe. Katso palvelimen loki."
+  },
   "common": {
     "loading": "Ladataan...",
     "loading3DView": "Ladataan 3D-näkymää...",
@@ -331,6 +340,7 @@
       "compass": "kompassi",
       "wind": "tuuli",
       "truewind": "tosituuli",
+      "windapparent": "näennäistuuli",
       "windtrue": "tosituuli",
       "gps": "GPS",
       "route": "reitti",

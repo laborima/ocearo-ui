@@ -250,6 +250,7 @@ export default function AutopilotView() {
     const liveValue = (path) => (useLive ? skValues[path] : undefined);
     const pilotState = liveValue('steering.autopilot.state') ?? autopilotData?.state;
     const pilotMode = liveValue('steering.autopilot.mode') ?? autopilotData?.mode;
+    const steersApparentWind = /^wind(apparent)?$/i.test(pilotMode ?? '');
     const steersHeading = !/wind|gps|route|nav|track/i.test(`${pilotMode ?? ''} ${pilotState ?? ''}`);
     const liveTarget = liveValue('steering.autopilot.target');
     const pilotTarget = typeof liveTarget === 'number' ? liveTarget : autopilotData?.target;
@@ -275,7 +276,9 @@ export default function AutopilotView() {
     const getModeIcon = (mode) => {
         switch (mode) {
             case 'compass': return faCompass;
-            case 'wind': return faWind;
+            case 'wind':
+            case 'windApparent':
+            case 'windTrue': return faWind;
             case 'gps': return faSatellite;
             case 'route': return faRoute;
             case 'dodge': return faAnchor;
@@ -333,10 +336,10 @@ export default function AutopilotView() {
                 {/* Current value of what the pilot steers to: AWA in wind mode, heading otherwise */}
                 <div className="mt-3 pt-3 border-t border-hud text-center">
                     <div className={`text-caption ${secondaryTextClass} font-bold uppercase`}>
-                        {pilotMode === 'wind' ? t('autopilot.apparentWindAngle') : t('autopilot.currentHeading')}
+                        {steersApparentWind ? t('autopilot.apparentWindAngle') : t('autopilot.currentHeading')}
                     </div>
                     <div className={`text-hero font-medium ${primaryTextClass}`}>
-                        {formatHeading(pilotMode === 'wind' ? apparentWindAngle : currentHeading)}
+                        {formatHeading(steersApparentWind ? apparentWindAngle : currentHeading)}
                     </div>
                     {typeof rudderAngle === 'number' && (
                         <div className={`text-caption mt-1 ${mutedTextClass} font-bold uppercase`}>
@@ -768,7 +771,7 @@ export default function AutopilotView() {
                             exit={{ opacity: 0 }}
                             className="flex items-center justify-center h-32"
                         >
-                            <div className="text-hud-main">Loading...</div>
+                            <div className="text-hud-main">{t('common.loading')}</div>
                         </motion.div>
                     ) : (
                         <motion.div

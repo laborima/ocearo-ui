@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "ocearo-core svarar inte. Kontrollera att pluginet körs.",
+    "timeout": "ocearo-core tog för lång tid på sig att svara.",
+    "notEnabled": "ocearo-core är inte aktiverat i inställningarna.",
+    "logbook": "Loggboken kunde inte användas. Kontrollera pluginet ocearo-core.",
+    "unavailable": "Tjänsten är inte tillgänglig just nu. Försök igen senare.",
+    "notFound": "Funktionen hittades inte eller är inte installerad.",
+    "serverError": "Serverfel. Se serverns logg."
+  },
   "common": {
     "loading": "Laddar...",
     "loading3DView": "Laddar 3D-vy...",
@@ -331,6 +340,7 @@
       "compass": "kompass",
       "wind": "vind",
       "truewind": "sann vind",
+      "windapparent": "skenbar vind",
       "windtrue": "sann vind",
       "gps": "GPS",
       "route": "rutt",

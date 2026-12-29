@@ -1,4 +1,13 @@
 {
+  "coreErrors": {
+    "unreachable": "O ocearo-core não responde. Verifique se o plugin está em execução.",
+    "timeout": "O ocearo-core demorou demasiado a responder.",
+    "notEnabled": "O ocearo-core não está ativado nas definições.",
+    "logbook": "Não foi possível usar o diário de bordo. Verifique o plugin ocearo-core.",
+    "unavailable": "Serviço indisponível de momento. Tente mais tarde.",
+    "notFound": "Função não encontrada ou não instalada.",
+    "serverError": "Erro do servidor. Consulte o registo do servidor."
+  },
   "common": {
     "loading": "A carregar...",
     "loading3DView": "A carregar vista 3D...",
@@ -331,6 +340,7 @@
       "compass": "bússola",
       "wind": "vento",
       "truewind": "vento real",
+      "windapparent": "vento aparente",
       "windtrue": "vento real",
       "gps": "GPS",
       "route": "rota",

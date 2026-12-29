@@ -6,6 +6,7 @@ import SceneSetup from '../SceneSetup';
 import SeaGround from '../fsd/SeaGround';
 import SailBoat3D from '../SailBoat3D';
 import AnchoredCircle from './AnchoredCircle';
+import i18n from '../../../i18n/i18n';
 
 // Home camera, where the recenter button brings the view back
 const HOME = [32, 10, -32];
@@ -16,7 +17,7 @@ const ThreeDAnchoredBoat = ({ onUpdateInfoPanel }) => {
     const aspect = size.width / size.height; // Calculate aspect ratio
 
     return (
-        <Suspense fallback={<Html>Loading...</Html>}>
+        <Suspense fallback={<Html>{i18n.t('common.loading')}</Html>}>
             {/* Camera setup */}
             <PerspectiveCamera
                 makeDefault

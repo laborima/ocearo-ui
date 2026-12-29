@@ -5,6 +5,8 @@ import signalKService from '../../services/SignalKService';
 import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPath } from '../../hooks/useSignalK';
 import { createReportClock, isSilent } from './reportTime';
+import { identityOf, unnamed } from './targetIdentity';
+import { isOutdated } from './targetMotion';
 import { isDistressBeacon } from '../../utils/Colregs';
 import { collisionRisk, getCollisionThresholds } from '../../utils/Collision';
 import { closestApproach, courseOf } from '../../utils/collision.cjs';
@@ -117,9 +119,10 @@ const applyAtonValue = (aton, path, value) => {
     }
 };
 
-const createTarget = (mmsi) => ({
+/** @param {Object} [identity] - what was known of her before she went silent */
+const createTarget = (mmsi, identity = unnamed(mmsi)) => ({
     mmsi,
-    name: 'unknown',
+    ...identity,
     latitude: null,
     longitude: null,
     sog: null,
@@ -128,10 +131,6 @@ const createTarget = (mmsi) => ({
     course: null,           // true course to judge her on, see courseOf
     heading: null,
     headingMagnetic: null,
-    length: null,
-    beam: null,
-    shipType: null,
-    callsign: null,
     navState: null,
     distanceMeters: null,
     sceneX: null,
@@ -160,7 +159,7 @@ const getTargetRotationAngle = (target) =>
  */
 const applyValue = (target, path, value, reportedAt) => {
     switch (path) {
-        case 'name': target.name = nameOf(value) ?? target.name; return false;
+        case 'name': target.name = nameOf(value) || target.name; return false;
         case 'navigation.position':
             if (!value) return false;
             target.latitude = value.latitude;
@@ -205,6 +204,7 @@ export const AISProvider = ({ children }) => {
     const [thresholds] = useState(getCollisionThresholds);
 
     const targetsRef = useRef({});          // mmsi -> mutable target
+    const identitiesRef = useRef({});       // mmsi -> identity of a target gone silent
     const atonsRef = useRef({});            // id -> aid to navigation
     const selfIdRef = useRef(null);         // our own vessel id, from the server hello
     const myPositionRef = useRef(myPosition);
@@ -310,6 +310,7 @@ export const AISProvider = ({ children }) => {
             const store = targetsRef.current;
             for (const [mmsi, target] of Object.entries(store)) {
                 if (isSilent(target, now, STALE_TARGET_MS)) {
+                    identitiesRef.current[mmsi] = identityOf(target);
                     delete store[mmsi];
                     dirtyRef.current = true;
                 }
@@ -384,7 +385,7 @@ export const AISProvider = ({ children }) => {
             if (!id || isSelf(id) || !isShipIdentity(id) || !delta.updates) return;
 
             const store = targetsRef.current;
-            const target = store[id] || (store[id] = createTarget(id));
+            const target = store[id] || (store[id] = createTarget(id, identitiesRef.current[id]));
             const now = Date.now();
             target.lastUpdate = now;
 
@@ -392,7 +393,9 @@ export const AISProvider = ({ children }) => {
             for (const update of delta.updates) {
                 if (!update.values) continue;
                 const reportedAt = reportClock.at(update.timestamp, now);
+                const outdated = isOutdated(target, reportedAt, now);
                 for (const { path, value } of update.values) {
+                    if (outdated && AIS_DYNAMIC_PATHS.includes(path)) continue;
                     if (applyValue(target, path, value, reportedAt)) moved = true;
                 }
             }
@@ -449,7 +452,7 @@ export const AISProvider = ({ children }) => {
                 const reportedAt = reportClock.at(reportOf(data), now);
                 // Heard long ago: the server keeps it, we do not show it
                 if (!store[id] && now - reportedAt > STALE_TARGET_MS) continue;
-                const target = store[id] || (store[id] = createTarget(id));
+                const target = store[id] || (store[id] = createTarget(id, identitiesRef.current[id]));
                 const set = (key, path) => {
                     const value = getPath(data, path);
                     if (value !== undefined) target[key] = value;
@@ -540,34 +543,6 @@ export const AISProvider = ({ children }) => {
  * @param {{passive?: boolean}} [options] - passive readers see the targets
  *   while another consumer keeps the connection open, but never open it
  */
-// Dead reckoning horizon: beyond this without a report a target stops (AIS
-// class B can report every 30 s, every 3 min at anchor)
-const MAX_DEAD_RECKONING_S = 180;
-
-/**
- * Where a target is now in the scene, carried forward from its last report
- * by its own speed and course, minus our own motion since our last fix (the
- * AIS layer is centred on us). Smooth motion between AIS messages.
- *
- * @param {Object} target - live target from the store
- * @param {{vx, vy, fixAt, scale}} motion - motionRef.current
- * @param {number} now - Date.now()
- * @returns {{x: number, z: number}} scene position (north-up layer)
- */
-export const predictScenePosition = (target, motion, now) => {
-    const { course } = target;
-    const sog = Number.isFinite(target.sog) ? target.sog : 0;
-    const tdt = Math.min(MAX_DEAD_RECKONING_S, Math.max(0, (now - (target.positionAt || now)) / 1000));
-    const odt = Math.min(MAX_DEAD_RECKONING_S, Math.max(0, (now - motion.fixAt) / 1000));
-    let east = -(motion.vx * odt);
-    let north = -(motion.vy * odt);
-    if (Number.isFinite(course) && sog > 0.05) {
-        east += sog * Math.sin(course) * tdt;
-        north += sog * Math.cos(course) * tdt;
-    }
-    return { x: target.sceneX + east * motion.scale, z: target.sceneZ - north * motion.scale };
-};
-
 export const useAIS = ({ passive = false } = {}) => {
     const ctx = useContext(AISContext);
     const register = passive ? null : ctx?.register;

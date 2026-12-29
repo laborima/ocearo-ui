@@ -3,6 +3,7 @@
 ### Added
 
 - **The display says when it cannot sound the alarms**: "Touch the screen to hear the alarms", as soon as it opens instead of at the first alarm. A screen started with the sound allowed (kiosk) no longer needs a touch after a restart.
+- **Display trials in a real browser** (`npm run test:display`): AIS vessels without a name or minutes late, every page in French and German with incomplete data. They and the alarm trials must pass before a release is published.
 - **Alarm trials in a real browser** (`npm run test:alarms`): person overboard, collision, dragging anchor, distress beacon, server and position lost.
 
 ### Changed
@@ -18,6 +19,12 @@
 
 ### Fixed
 
+- **AIS vessels without a name** are shown by their MMSI instead of "unknown".
+- **An AIS vessel heard again after ten minutes of silence** keeps her name, type and size: she came back as "unknown", with the default 3D model.
+- **AIS vessels no longer cross the screen at full speed** to catch up when their positions come minutes apart, as from an internet feed, nor go back and forth between two AIS sources.
+- **The 3D view no longer empties** while one of its elements (label, vessel, ghost boat) is loading.
+- **Error messages of ocearo-core** are translated.
+- **Autopilot modes of Signal K v2**: "windApparent" is translated, with its icon and the wind angle.
 - **Boats that only know their magnetic course** had no collision alert on the display.
 - **On a touchscreen, the first touch now turns the sound on**: it took two.
 - **Tidal coefficient** of signalk-tides with tide tables is shown.

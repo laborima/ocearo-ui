@@ -16,6 +16,7 @@ import VirtualBerth from './VirtualBerth';
 import Line from '../Line';
 import { predictTrack } from './steering';
 import { wrapPi } from '../../utils/Polar';
+import i18n from '../../../i18n/i18n';
 
 // Harbour scene scale: scene units per metre (the boat model is drawn at 0.5)
 const SCALE = 0.5;
@@ -75,7 +76,7 @@ const ThreeDParkAssistBoat = ({ onUpdateInfoPanel }) => {
     }, [rudder, speed, reverse, heading, currentData, windSpeed, windAngle]);
 
     return (
-        <Suspense fallback={<Html center>Loading...</Html>}>
+        <Suspense fallback={<Html center>{i18n.t('common.loading')}</Html>}>
             {/* From above and a little behind, like a car's parking view */}
             <PerspectiveCamera makeDefault fov={50} near={1} far={1000} position={HOME} />
             <SceneControls

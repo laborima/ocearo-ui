@@ -9,6 +9,7 @@ import useTheme from '../theme/useTheme';
 import { useAIS } from './ais/AISContext';
 import useColregs from '../hooks/useColregs';
 import { isDistressBeacon, targetCategory } from '../utils/Colregs';
+import { stripUrn } from './ais/targetIdentity';
 
 /** 46°8.364'N */
 export const formatCoordinate = (value, isLatitude) => {
@@ -131,8 +132,6 @@ const OwnBoatCard = ({ onClose }) => {
     );
 };
 
-const stripUrn = (id) => String(id).replace(/^urn:mrn:(imo:mmsi|signalk:uuid):/, '');
-
 /** What kind of vessel to say: at anchor, moored or aground rather than the class the rules put her in */
 const categoryLabel = (target) => {
     if (isDistressBeacon(target)) return 'infoPanel.category.distress';
@@ -148,7 +147,7 @@ const AisVesselCard = ({ mmsi, onClose }) => {
     const target = aisData[mmsi];
     if (!target) return null;
 
-    const name = target.name && target.name !== 'unknown' ? target.name : stripUrn(mmsi);
+    const name = target.name;
     const encounter = encounters.find(e => e.target.mmsi === mmsi);
     const tone = statuses[mmsi];
     let status = null;
