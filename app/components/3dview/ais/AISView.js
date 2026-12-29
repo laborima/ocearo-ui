@@ -31,6 +31,11 @@ const MAX_LABELS = 10;
 // half a mile away was a few pixels. Never more than MAX_GROWTH times its size
 const MIN_APPARENT = 0.03;
 const MAX_GROWTH = 5;
+// Under this share of the distance to the camera (some 60 px on a 1000 px high
+// screen) a vessel is drawn with its light model. Back to the full one a little
+// above, so that it does not flicker between the two
+const LIGHT_BELOW = 0.07;
+const FULL_ABOVE = 0.085;
 // Exponential smoothing rate (1/s): ~95% of a position jump is absorbed in 0.75 s,
 // independent of the frame rate.
 const SMOOTHING_RATE = 4;
@@ -44,6 +49,15 @@ const collectMeshes = (obj) => {
     // Fixed-colour details (glazing, boot top) keep their own material
     obj.traverse((o) => { if (o.isMesh && !o.userData.fixed) meshes.push(o); });
     return meshes;
+};
+
+/** Draws a vessel with its light model (one mesh, no detail) or the full one */
+const setLight = (boat, light) => {
+    boat.traverse((o) => {
+        if (o.userData.detail) o.visible = !light;
+        else if (o.userData.light) o.geometry = light ? o.userData.light : o.userData.full;
+    });
+    boat.userData.isLight = light;
 };
 
 /**
@@ -151,7 +165,8 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
             boat.visible = true;
             updateBoatTransform(boat, data, alpha, motion, now);
             const apparent = aisTargetSceneLength(data.length) / Math.max(1, boat.getWorldPosition(_scratchVec).distanceTo(camera.position));
-            boat.scale.setScalar(Math.min(MAX_GROWTH, Math.max(1, MIN_APPARENT / apparent)));
+            const growth = Math.min(MAX_GROWTH, Math.max(1, MIN_APPARENT / apparent));
+            boat.scale.setScalar(growth);
 
             // Colour by what the target means for us: red we must keep clear,
             // violet it must keep clear of us, orange near without risk,
@@ -167,7 +182,11 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
                 if (meshes.length === 0) continue;
                 meshCache.current[mmsi] = meshes;
                 boat.userData.look = undefined; // force material assignment
+                boat.userData.isLight = undefined;
             }
+
+            const light = apparent * growth < (boat.userData.isLight ? FULL_ABOVE : LIGHT_BELOW);
+            if (light !== boat.userData.isLight) setLight(boat, light);
 
             if (look !== boat.userData.look) {
                 const material = AIS_MATERIALS[look];

@@ -18,11 +18,16 @@ import { makeSailGeometry } from '../boats/racer/sailGeometry';
 
 export const FLEET_LENGTH = 10;
 const HALF = FLEET_LENGTH / 2;
+
+// While true, the generators below build the light version of a vessel, for the
+// distance: same shapes, without the rounded edges nobody sees there
+let light = false;
 const zAt = (t) => -HALF + FLEET_LENGTH * t;
 const STATIONS = Array.from({ length: 49 }, (_, i) => {
     const u = i / 48;
     return u * u * (3 - 2 * u) * 0.3 + u * 0.7; // denser at both ends
 });
+const stations = () => (light ? STATIONS.filter((_, i) => i % 6 === 0) : STATIONS);
 
 /**
  * Displacement or planing hull.
@@ -67,8 +72,8 @@ const hull = ({ beam, draft, freeboard, entry = 0.3, run = 0.15, transom = 0.85,
         pts.push([hb + flareOut * 0.4, (cy + deck) / 2], [hb + flareOut, deck]);
         return pts;
     };
-    const sides = bothSides(loft(STATIONS.map(t => ({ z: zAt(t), pts: section(t) }))));
-    const deck = bothSides(loft(STATIONS.map((t) => {
+    const sides = bothSides(loft(stations().map(t => ({ z: zAt(t), pts: section(t) }))));
+    const deck = bothSides(loft(stations().map((t) => {
         const edge = section(t)[section(t).length - 1][0];
         return { z: zAt(t), pts: [[0, deckAt(t) + 0.015], [edge * 0.6, deckAt(t) + 0.01], [edge, deckAt(t)]] };
     }), true));
@@ -86,14 +91,14 @@ const hull = ({ beam, draft, freeboard, entry = 0.3, run = 0.15, transom = 0.85,
         }
         return pts[pts.length - 1][0];
     };
-    const boot = bothSides(loft(STATIONS.slice(1).map(t => ({ z: zAt(t), pts: [[sideX(t, -0.02) + 0.006, -0.02], [sideX(t, 0.06) + 0.006, 0.06]] }))));
+    const boot = bothSides(loft(stations().slice(1).map(t => ({ z: zAt(t), pts: [[sideX(t, -0.02) + 0.006, -0.02], [sideX(t, 0.06) + 0.006, 0.06]] }))));
     const flareAt = (t) => flare * Math.max(0, 1 - t / 0.35);
     return { body: merge([sides, deck, transomCap]), dark: boot, deckAt, beamAt, sideX, flareAt };
 };
 
 /** Rounded block centred on (x, z), standing on height y0 */
 const block = (w, h, d, [x, y0, z], radius = 0.06) => {
-    const g = new RoundedBoxGeometry(w, h, d, 2, Math.max(0.001, Math.min(radius, w / 2, h / 2, d / 2) * 0.99));
+    const g = light ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, Math.max(0.001, Math.min(radius, w / 2, h / 2, d / 2) * 0.99));
     g.translate(x, y0 + h / 2, z);
     return g;
 };
@@ -107,14 +112,14 @@ const windows = (w, d, [x, y, z], h = 0.12) => block(w + 0.02, h, d + 0.02, [x, 
  */
 const prism = (profile, width, x = 0) => {
     const shape = new THREE.Shape(profile.map(([z, y]) => new THREE.Vector2(-z, y)));
-    const g = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+    const g = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: !light, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
     g.rotateY(Math.PI / 2);
     g.translate(x - width / 2, 0, 0);
     return g;
 };
 
 const cylinder = (r, h, [x, y0, z], seg = 16, rTop = r) => {
-    const g = new THREE.CylinderGeometry(rTop, r, h, seg);
+    const g = new THREE.CylinderGeometry(rTop, r, h, light ? 4 : seg);
     g.translate(x, y0 + h / 2, z);
     return g;
 };
@@ -200,7 +205,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /** Cambered sail, set on the centreline (no wind data for targets) */
 const sail = (tack, head, clew, opts = {}) => {
-    const g = makeSailGeometry({ tack, head, clew, camber: 0.07, draft: 0.4, twist: 0.08, leeward: 1, rows: 8, cols: 6, ...opts });
+    const g = makeSailGeometry({ tack, head, clew, camber: 0.07, draft: 0.4, twist: 0.08, leeward: 1, rows: light ? 3 : 8, cols: light ? 2 : 6, ...opts });
     g.deleteAttribute('uv');
     return g;
 };
@@ -554,20 +559,39 @@ export const sailingModelCode = (length, beam) => {
 
 const cache = new Map();
 
+// Parts of the light version smaller than this (model units) are left out
+const LIGHT_MIN_PART = 0.5;
+
+/** The light body of a vessel: one mesh, without the dark details */
+const lightBody = (generate) => {
+    light = true;
+    try {
+        return merge(generate().body.filter((part, i) => {
+            if (i === 0) return true; // the hull
+            part.computeBoundingBox();
+            const size = part.boundingBox.getSize(new THREE.Vector3());
+            return Math.max(size.x, size.y, size.z) >= LIGHT_MIN_PART;
+        }));
+    } finally {
+        light = false;
+    }
+};
+
 /**
- * Geometries of one fleet model (body + dark details), built once and shared
- * by every target of that type, with its beam / length ratio (for
- * stretching to the AIS beam).
+ * Geometries of one fleet model (body + dark details, and the light body for
+ * the distance), built once and shared by every target of that type, with its
+ * beam / length ratio (for stretching to the AIS beam).
  */
 export const fleetModel = (code) => {
     if (!cache.has(code)) {
-        const parts = (GENERATORS[code] || GENERATORS[70])();
+        const generate = GENERATORS[code] || GENERATORS[70];
+        const parts = generate();
         const body = merge(parts.body);
         const dark = merge(parts.dark);
         // Beam from the hull(s) alone (the first body part), not rig or outriggers
         parts.body[0].computeBoundingBox();
         const box = parts.body[0].boundingBox;
-        cache.set(code, { body, dark, beamRatio: clamp01((box.max.x - box.min.x) / FLEET_LENGTH) || 0.25 });
+        cache.set(code, { body, dark, light: lightBody(generate), beamRatio: clamp01((box.max.x - box.min.x) / FLEET_LENGTH) || 0.25 });
     }
     return cache.get(code);
 };

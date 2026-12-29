@@ -8,6 +8,7 @@
 ### Changed
 
 - **One collision calculation for the display and the voice** of ocearo-core: they give the same closest point and the same right of way.
+- **Lighter 3D view with many AIS vessels**: distant ones are drawn with a simpler model that looks the same from there.
 - **New name in the App Store**: "Ocearo – 3D sailing display".
 
 ### Security

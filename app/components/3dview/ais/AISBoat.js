@@ -74,8 +74,8 @@ function AISModel({ code, scaleFactor, beamRatio }) {
     const widthFactor = beamRatio ? beamRatio / model.beamRatio : 1;
     return (
         <group scale={[scaleFactor * widthFactor, scaleFactor, scaleFactor]}>
-            <mesh geometry={model.body} material={AIS_MATERIALS.normal} />
-            <mesh geometry={model.dark} material={DETAIL_MATERIAL} userData={{ fixed: true }} />
+            <mesh geometry={model.body} material={AIS_MATERIALS.normal} userData={{ full: model.body, light: model.light }} />
+            <mesh geometry={model.dark} material={DETAIL_MATERIAL} userData={{ fixed: true, detail: true }} />
         </group>
     );
 }
@@ -86,8 +86,8 @@ function AISModel({ code, scaleFactor, beamRatio }) {
 export const aisTargetSceneLength = (lengthMeters) =>
     Math.max(lengthMeters || BASE_MODEL_LENGTH, MIN_BOAT_LENGTH) * TARGET_SIZE_PER_METRE;
 
-// The tap zone: rendered but writes neither colour nor depth
-const HIT_MATERIAL = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+// The tap zone: found by a tap, never sent to the GPU
+const HIT_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
 const MIN_HIT_SIZE = 8; // scene units
 
 /** Name and speed over a vessel, the nearest ones first where they meet */
