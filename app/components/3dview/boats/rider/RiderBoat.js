@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { useAnimations, useGLTF } from '@react-three/drei';
+import { useAnimations } from '@react-three/drei';
+import useModel from '../../useModel';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { useSignalKRef } from '../../../hooks/useSignalK';
 import { makeArmIK } from './armIK';
@@ -39,7 +40,7 @@ const url = (file) => `${ASSET_PREFIX}/boats/${file}/assets/rider.glb`;
  */
 const RiderBoat = ({ model = 'windsurf', hullColor, windData }) => {
     const spec = RIDER_MODELS[model] || RIDER_MODELS.windsurf;
-    const { scene, animations } = useGLTF(url(spec.file), `${ASSET_PREFIX}/draco/`);
+    const { scene, animations } = useModel(url(spec.file));
     // Skinned meshes: a real copy per view (main view, anchored, park assist)
     const rider = useMemo(() => cloneSkinned(scene), [scene]);
     const group = useRef();

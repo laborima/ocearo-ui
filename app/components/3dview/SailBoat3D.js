@@ -1,7 +1,7 @@
 import React, { useRef, useMemo, useEffect, useState } from 'react';
 import { useSignalKPath, useSignalKRef } from '../hooks/useSignalK';
 import configService from '../settings/ConfigService';
-import { useGLTF } from '@react-three/drei';
+import useModel from './useModel';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import Sail3D from './sail/Sail3D';
@@ -44,7 +44,7 @@ const defaultBoat = {
  */
 const GltfBoatMeshes = ({ modelPath, selectedBoat, materialProperties, rudderRef, boatRef }) => {
     // Load model only when path changes
-    const { nodes, materials } = useGLTF(modelPath, `${ASSET_PREFIX}/draco/`);
+    const { nodes, materials } = useModel(modelPath);
 
     // Update materials when properties change
     useEffect(() => {

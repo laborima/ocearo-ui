@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback, useMemo, useEffect, useRef, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
+import { patiently } from './components/utils/patiently';
 import { useDrag } from '@use-gesture/react';
 import { OcearoContextProvider } from './components/context/OcearoContext';
 import { AISProvider } from './components/3dview/ais/AISContext';
@@ -18,18 +19,18 @@ import { toggleFullscreen } from './components/utils/fullscreen';
 import { handleCallback as finishBomeaSignIn } from './components/services/BomeaService';
 
 // Dynamically import components for code splitting
-const RightPane = dynamic(() => import('./components/RightPane'), {
+const RightPane = dynamic(() => patiently(() => import('./components/RightPane')), {
   loading: () => <div className="w-full h-full flex items-center justify-center">…</div>
 });
 
-const BottomNavigation = dynamic(() => import('./components/BottomNavigation'));
+const BottomNavigation = dynamic(() => patiently(() => import('./components/BottomNavigation')));
 
-const AppMenu = dynamic(() => import('./components/AppMenu'));
+const AppMenu = dynamic(() => patiently(() => import('./components/AppMenu')));
 
-const AlertStack = dynamic(() => import('./components/alarms/AlertStack'));
+const AlertStack = dynamic(() => patiently(() => import('./components/alarms/AlertStack')));
 
 // Keep ThreeDMainView import dynamic with custom loading component
-const ThreeDMainView = dynamic(() => import('./components/3dview/ThreeDMainView'), {
+const ThreeDMainView = dynamic(() => patiently(() => import('./components/3dview/ThreeDMainView')), {
   loading: () => (
     <div className="w-full h-full flex items-center justify-center">
       <div className="text-hud-main text-value">Loading 3D View...</div>

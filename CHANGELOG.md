@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- **A network cut while the display loads** no longer leaves the 3D view, a page or a boat model missing: what was lost is downloaded again once the network is back, without reloading.
+
 ## [2.3.0] - 2026-12-29
 
 ### Added

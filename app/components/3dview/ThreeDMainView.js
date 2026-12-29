@@ -1,6 +1,7 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { getRenderProfile } from '../utils/RenderProfile';
 import dynamic from 'next/dynamic';
+import { patiently } from '../utils/patiently';
 import { useOcearoContext } from '../context/OcearoContext';
 import * as THREE from 'three';
 import { useEffect, useState } from 'react';
@@ -16,34 +17,34 @@ import PhoneHud from '../phone/PhoneHud';
 import GlobeHud, { GlobeZoom, useGlobeActive, useGlobeLayers } from './hud/GlobeHud';
 
 // Heavy 3D components loaded dynamically
-const ThreeDBoatView = dynamic(() => import('./ThreeDBoatView'), { ssr: false });
-const ThreeDParkAssistBoat = dynamic(() => import('./parkassist/ThreeDParkAssistBoat'), { ssr: false });
-const ThreeDAnchoredBoat = dynamic(() => import('./anchored/ThreeDAnchoredBoat'), { ssr: false });
+const ThreeDBoatView = dynamic(() => patiently(() => import('./ThreeDBoatView')), { ssr: false });
+const ThreeDParkAssistBoat = dynamic(() => patiently(() => import('./parkassist/ThreeDParkAssistBoat')), { ssr: false });
+const ThreeDAnchoredBoat = dynamic(() => patiently(() => import('./anchored/ThreeDAnchoredBoat')), { ssr: false });
 
 // Secondary UI components loaded dynamically
-const ThreeDBoatSpeedIndicator = dynamic(() => import('./ThreeDBoatSpeedIndicator'));
-const ThreeDBoatRudderIndicator = dynamic(() => import('./ThreeDBoatRudderIndicator'));
-const ThreeDBoatTideLevelIndicator = dynamic(() => import('./ThreeDBoatTideLevelIndicator'));
-const ThreeDBoatPositionDateIndicator = dynamic(() => import('./ThreeDBoatPositionDateIndicator'));
-const ThreeDBoatSeaLevelIndicator = dynamic(() => import('./ThreeDBoatSeaLevelIndicator'));
-const ThreeDBoatAttitudeIndicator = dynamic(() => import('./ThreeDBoatAttitudeIndicator'));
-const InfoPanel = dynamic(() => import('./InfoPanel'));
-const ModeHud = dynamic(() => import('./ModeHud'));
-const AdvicePanel = dynamic(() => import('./AdvicePanel'));
-const ParkingPanel = dynamic(() => import('./parkassist/ParkingPanel'));
-const AnchorPanel = dynamic(() => import('./anchored/AnchorPanel'));
-const ReplayBar = dynamic(() => import('../replay/ReplayBar'));
-const MeteoBar = dynamic(() => import('./meteo/MeteoBar'));
-const GiveWayBanner = dynamic(() => import('./hud/GiveWayBanner'));
+const ThreeDBoatSpeedIndicator = dynamic(() => patiently(() => import('./ThreeDBoatSpeedIndicator')));
+const ThreeDBoatRudderIndicator = dynamic(() => patiently(() => import('./ThreeDBoatRudderIndicator')));
+const ThreeDBoatTideLevelIndicator = dynamic(() => patiently(() => import('./ThreeDBoatTideLevelIndicator')));
+const ThreeDBoatPositionDateIndicator = dynamic(() => patiently(() => import('./ThreeDBoatPositionDateIndicator')));
+const ThreeDBoatSeaLevelIndicator = dynamic(() => patiently(() => import('./ThreeDBoatSeaLevelIndicator')));
+const ThreeDBoatAttitudeIndicator = dynamic(() => patiently(() => import('./ThreeDBoatAttitudeIndicator')));
+const InfoPanel = dynamic(() => patiently(() => import('./InfoPanel')));
+const ModeHud = dynamic(() => patiently(() => import('./ModeHud')));
+const AdvicePanel = dynamic(() => patiently(() => import('./AdvicePanel')));
+const ParkingPanel = dynamic(() => patiently(() => import('./parkassist/ParkingPanel')));
+const AnchorPanel = dynamic(() => patiently(() => import('./anchored/AnchorPanel')));
+const ReplayBar = dynamic(() => patiently(() => import('../replay/ReplayBar')));
+const MeteoBar = dynamic(() => patiently(() => import('./meteo/MeteoBar')));
+const GiveWayBanner = dynamic(() => patiently(() => import('./hud/GiveWayBanner')));
 import { useReplay } from '../replay/ReplayBar';
 import useMediaQuery from '../hooks/useMediaQuery';
 // Full-screen HUD panels (translucent, Tesla-style)
-const DepthPanel = dynamic(() => import('./hud/DepthPanel'));
-const TidePanel = dynamic(() => import('./hud/TidePanel'));
-const WindPanel = dynamic(() => import('./hud/WindPanel'));
-const SpeedPanel = dynamic(() => import('./hud/SpeedPanel'));
-const SkyClock = dynamic(() => import('./hud/SkyClock'));
-const SceneLegend = dynamic(() => import('./hud/SceneLegend'));
+const DepthPanel = dynamic(() => patiently(() => import('./hud/DepthPanel')));
+const TidePanel = dynamic(() => patiently(() => import('./hud/TidePanel')));
+const WindPanel = dynamic(() => patiently(() => import('./hud/WindPanel')));
+const SpeedPanel = dynamic(() => patiently(() => import('./hud/SpeedPanel')));
+const SkyClock = dynamic(() => patiently(() => import('./hud/SkyClock')));
+const SceneLegend = dynamic(() => patiently(() => import('./hud/SceneLegend')));
 
 // Component to expose Three.js renderer and info for performance monitoring
 const RendererExposer = () => {

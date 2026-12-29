@@ -36,6 +36,8 @@ export const startBoat = async () => {
 
     const answer = async (req, res) => {
         const { pathname } = new URL(req.url, 'http://boat');
+        // The network goes in the middle of a download
+        if (state.drops?.(pathname)) return req.socket.destroy();
         const json = (body, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
         if (req.method !== 'GET') {
             state.posts.push(pathname);
