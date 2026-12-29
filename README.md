@@ -207,6 +207,7 @@ npm install
 npm run dev        # http://localhost:3000 — point it at your Signal K server in Settings
 npm run lint
 npm test
+npm run test:alarms  # alarm trials in Chrome, without internet
 npm run build      # static export in out/
 ```
 

@@ -207,6 +207,7 @@ npm install
 npm run dev        # http://localhost:3000 — indiquez votre serveur Signal K dans les réglages
 npm run lint
 npm test
+npm run test:alarms  # essais des alarmes dans Chrome, sans internet
 npm run build      # export statique dans out/
 ```
 
