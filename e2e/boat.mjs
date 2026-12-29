@@ -31,7 +31,8 @@ export const startBoat = async () => {
     const delta = (context, values) => JSON.stringify({
         context, updates: [{ $source: 'trial', timestamp: new Date().toISOString(), values: Object.entries(values).map(([path, value]) => ({ path, value })) }],
     });
-    const send = (text) => sockets.forEach((socket) => socket.write(frame(text)));
+    // As a server does: our own boat to everyone, the others to the AIS connection
+    const send = (text, others = false) => sockets.forEach((socket) => { if (!others || socket.wantsOthers) socket.write(frame(text)); });
 
     const answer = async (req, res) => {
         const { pathname } = new URL(req.url, 'http://boat');
@@ -66,7 +67,9 @@ export const startBoat = async () => {
             const key = createHash('sha1').update(`${req.headers['sec-websocket-key']}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
             socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${key}\r\n\r\n`);
             const leave = () => { sockets.delete(socket); socket.destroy(); };
-            // Subscriptions are not read: everything goes to everyone. 8: the client closes
+            // Its own subscriptions, instead of the usual one to our boat only: the AIS
+            socket.wantsOthers = /subscribe=none/.test(req.url);
+            // The subscriptions themselves are not read. 8: the client closes
             socket.on('data', (data) => { if ((data[0] & 15) === 8) leave(); });
             socket.on('error', leave).on('close', leave);
             socket.write(frame(JSON.stringify({ name: 'trial', version: '2.37.0', self: SELF, roles: ['master'], timestamp: new Date().toISOString() })));
@@ -99,7 +102,7 @@ export const startBoat = async () => {
         /** A vessel on the AIS */
         vessel(mmsi, { name, ...navigation }) {
             const values = Object.fromEntries(Object.entries(navigation).map(([key, value]) => [`navigation.${key}`, value]));
-            send(delta(`vessels.urn:mrn:imo:mmsi:${mmsi}`, { name, ...values }));
+            send(delta(`vessels.urn:mrn:imo:mmsi:${mmsi}`, { name, ...values }), true);
         },
         /** The server goes down, and comes back at the same address */
         cut,
