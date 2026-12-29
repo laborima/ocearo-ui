@@ -82,12 +82,10 @@ const AlertStack = ({ phone = false }) => {
 
     useEffect(() => {
         unlockSound();
-        window.addEventListener('pointerdown', unlockSound);
-        window.addEventListener('keydown', unlockSound);
-        return () => {
-            window.removeEventListener('pointerdown', unlockSound);
-            window.removeEventListener('keydown', unlockSound);
-        };
+        // A finger only counts for the browser once it is lifted, a mouse at the press
+        const gestures = ['pointerdown', 'pointerup', 'keydown'];
+        gestures.forEach((gesture) => window.addEventListener(gesture, unlockSound));
+        return () => gestures.forEach((gesture) => window.removeEventListener(gesture, unlockSound));
     }, []);
 
     // Said as soon as the page opens, not when the alarm comes

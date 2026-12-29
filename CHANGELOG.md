@@ -18,7 +18,11 @@
 ### Fixed
 
 - **Boats that only know their magnetic course** had no collision alert on the display.
-- **Autopilot without a Signal K v2 provider**: its state could be a few seconds old.
+- **On a touchscreen, the first touch now turns the sound on**: it took two.
+- **Tidal coefficient** of signalk-tides with tide tables is shown.
+- **Ten languages were partly in English** (guide, vessel panel, destination): they are complete.
+- **"Debug mode" is now called "Demo mode"** in the settings: it fills the screens with example values.
+- **Autopilot without a Signal K v2 provider**: its target could be a few seconds old.
 
 ## [2.2.3] - 2026-12-28
 

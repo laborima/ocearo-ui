@@ -60,6 +60,7 @@ const useTideCurve = () => {
     'environment.tide.heightLow',
     'environment.tide.timeLow',
     'environment.tide.timeHigh',
+    'environment.tide.coefficient',
     'environment.tide.coeffNow'
   ], []);
 
@@ -72,7 +73,7 @@ const useTideCurve = () => {
   const low = skValues['environment.tide.heightLow'] ?? tideData?.low ?? null;
   const timeLow = skValues['environment.tide.timeLow'] ?? tideData?.timeLow ?? null;
   const timeHigh = skValues['environment.tide.timeHigh'] ?? tideData?.timeHigh ?? null;
-  const coefficient = skValues['environment.tide.coeffNow'] ?? tideData?.coefficient ?? null;
+  const coefficient = skValues['environment.tide.coefficient'] ?? skValues['environment.tide.coeffNow'] ?? tideData?.coefficient ?? null;
 
   const hasData = level !== null || high !== null || low !== null || debugMode;
 

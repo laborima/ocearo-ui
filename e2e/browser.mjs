@@ -92,9 +92,14 @@ export const openBrowser = async (command, { kiosk }) => {
                 await sleep(ms);
                 return [...new Set(await run('window.__notes'))].sort((a, b) => a - b);
             },
-            /** A real tap, which a browser counts as one */
+            /** A click of the mouse */
             tap: async (x, y) => {
                 for (const type of ['mousePressed', 'mouseReleased']) await page('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+            },
+            /** A tap of the finger, which a browser counts when it is lifted */
+            touch: async (x, y) => {
+                await page('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+                await page('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
             },
             tapButton: async function tapButton(label) {
                 const at = await run(`(() => {

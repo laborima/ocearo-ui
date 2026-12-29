@@ -64,7 +64,7 @@ describe('alarm trials', { skip, timeout: 180000, concurrency: 3 }, () => {
     test('a browser that keeps the page silent says so at once, until it is touched', async (t) => {
         const { boat, screen } = await board(t, { on: tablet });
         await screen.sees(/Touch the screen to hear the alarms/);
-        await screen.tap(500, 350);
+        await screen.touch(500, 350);
         await screen.noLongerSees(/Touch the screen/);
         raise(boat, 'mob', 'emergency', 'Person overboard');
         await screen.sees(/man overboard/i);

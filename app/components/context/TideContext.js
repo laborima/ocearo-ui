@@ -35,6 +35,8 @@ const TIDE_PATHS = [
     'environment.tide.heightLow',
     'environment.tide.timeLow',
     'environment.tide.timeHigh',
+    // French tidal coefficient: published under either name, by plugin
+    'environment.tide.coefficient',
     'environment.tide.coeffNow'
 ];
 
@@ -147,6 +149,9 @@ export const TideContextProvider = ({ children }) => {
                     if (tideApiData.timeHigh?.value !== undefined) {
                         updates['environment.tide.timeHigh'] = tideApiData.timeHigh.value;
                     }
+                    if (tideApiData.coefficient?.value !== undefined) {
+                        updates['environment.tide.coefficient'] = tideApiData.coefficient.value;
+                    }
                     if (tideApiData.coeffNow?.value !== undefined) {
                         updates['environment.tide.coeffNow'] = tideApiData.coeffNow.value;
                     }
@@ -212,7 +217,7 @@ export const TideContextProvider = ({ children }) => {
         low: skValues['environment.tide.heightLow'],
         timeLow: skValues['environment.tide.timeLow'],
         timeHigh: skValues['environment.tide.timeHigh'],
-        coefficient: skValues['environment.tide.coeffNow']
+        coefficient: skValues['environment.tide.coefficient'] ?? skValues['environment.tide.coeffNow']
     }), [skValues]);
 
     const contextValue = useMemo(() => ({

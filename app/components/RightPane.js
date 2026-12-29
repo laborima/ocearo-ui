@@ -92,7 +92,8 @@ const RightPane = ({ view }) => {
     const skPosition = useSignalKPath('navigation.position');
 
     // Pages open at the position of the boat: only a real move opens them again
-    const moved = skPosition && (Math.abs(myPosition.latitude - skPosition.latitude) > POSITION_CHANGE_THRESHOLD
+    const located = Number.isFinite(skPosition?.latitude) && Number.isFinite(skPosition?.longitude);
+    const moved = located && (Math.abs(myPosition.latitude - skPosition.latitude) > POSITION_CHANGE_THRESHOLD
         || Math.abs(myPosition.longitude - skPosition.longitude) > POSITION_CHANGE_THRESHOLD);
     if (moved) setMyPosition(skPosition);
 
