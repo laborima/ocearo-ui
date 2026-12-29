@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
+import useModel from '../useModel';
 import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
 import usePolarPerformance from '../../hooks/usePolarPerformance';
@@ -22,7 +22,7 @@ const MAX_LEAD = 70; // scene units (~100 m)
 const GhostBoat = ({ scale = 0.7 }) => {
     const { scene } = useTheme();
     const { polarSpeed, boatSpeed } = usePolarPerformance();
-    const { nodes } = useGLTF(MODEL, `${ASSET_PREFIX}/draco/`);
+    const { nodes } = useModel(MODEL);
     const groupRef = useRef();
     const leadRef = useRef(0);
     const speedsRef = useRef({ polarSpeed, boatSpeed });

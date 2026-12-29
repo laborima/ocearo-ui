@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
+import { patiently } from '../utils/patiently';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTriangleExclamation, faVolumeHigh, faVolumeXmark } from '@fortawesome/free-solid-svg-icons';
@@ -7,7 +8,7 @@ import useCourseAdvice from '../hooks/useCourseAdvice';
 import { formatAdvice } from '../3dview/fsd/adviceText';
 import { formatDistance } from '../mob/MobAlert';
 
-const AdvicePanel = dynamic(() => import('../3dview/AdvicePanel'));
+const AdvicePanel = dynamic(() => patiently(() => import('../3dview/AdvicePanel')));
 
 const SOUND_BUTTON = 'shrink-0 w-11 h-11 rounded-xl bg-black/25 flex items-center justify-center text-xl';
 

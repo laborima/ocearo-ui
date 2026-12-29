@@ -38,6 +38,34 @@ export const WRITTEN_IN_3D = `(async () => {
     return texts.join(' | ');
 })()`;
 
+/**
+ * Triangles of our own boat, and of a Bomea model: hull, keel, rudder, mast and
+ * boom, 12 each, her own sail hidden; with the metres of her hull.
+ */
+export const OWN_BOAT = `(async () => {
+    const gl = window.__OCEARO_RENDERER;
+    if (!gl) return { own: 0, model: { triangles: 0 } };
+    const render = gl.render.bind(gl);
+    const scene = await new Promise((resolve) => { gl.render = (s, c) => { resolve(s); render(s, c); }; setTimeout(resolve, 3000); });
+    gl.render = render;
+    const model = { triangles: 0 };
+    let own = 0;
+    scene?.traverse((o) => {
+        if (o.name !== 'own-boat') return;
+        o.traverse((m) => {
+            if (!m.isMesh || m.userData.tag === undefined) return;
+            model.triangles += m.geometry.index.count / 3;
+            if (m.userData.tag !== 'hull') return;
+            m.geometry.computeBoundingBox();
+            const { min, max } = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+            model.length = Math.round((max.z - min.z) / 0.07) / 10;
+            model.beam = Math.round((max.x - min.x) / 0.07) / 10;
+        });
+        o.traverse((m) => { if (m.isMesh && m.geometry) own += (m.geometry.index?.count ?? m.geometry.attributes.position?.count ?? 0) / 3; });
+    });
+    return { own, model };
+})()`;
+
 /** The texts of a screen that no sailor should read */
 export const brokenTexts = async (screen, language) => (await screen.run(TEXTS))
     .filter((text) => BROKEN.some((wrong) => wrong.test(text)) || ENGLISH[language]?.test(text));

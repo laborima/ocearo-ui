@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
+import { patiently } from '../utils/patiently';
 import { useTranslation } from 'react-i18next';
 import { faCloudRain, faCompress, faEarthEurope, faExpand, faLayerGroup, faMinus, faPlus, faRoute, faSailboat, faTh, faWind } from '@fortawesome/free-solid-svg-icons';
 import configService from '../settings/ConfigService';
@@ -25,13 +26,13 @@ import { ForecastChip, ForecastStrip } from './PhoneForecast';
 import { Chip, IconButton } from './PhoneParts';
 import { InstallSteps, LayersMenu, ModeMenu } from './PhoneMenus';
 
-const AdvicePanel = dynamic(() => import('../3dview/AdvicePanel'));
-const ParkingPanel = dynamic(() => import('../3dview/parkassist/ParkingPanel'));
-const AnchorPanel = dynamic(() => import('../3dview/anchored/AnchorPanel'));
-const ReplayBar = dynamic(() => import('../replay/ReplayBar'));
-const SceneLegend = dynamic(() => import('../3dview/hud/SceneLegend'));
-const DepthPanel = dynamic(() => import('../3dview/hud/DepthPanel'));
-const TidePanel = dynamic(() => import('../3dview/hud/TidePanel'));
+const AdvicePanel = dynamic(() => patiently(() => import('../3dview/AdvicePanel')));
+const ParkingPanel = dynamic(() => patiently(() => import('../3dview/parkassist/ParkingPanel')));
+const AnchorPanel = dynamic(() => patiently(() => import('../3dview/anchored/AnchorPanel')));
+const ReplayBar = dynamic(() => patiently(() => import('../replay/ReplayBar')));
+const SceneLegend = dynamic(() => patiently(() => import('../3dview/hud/SceneLegend')));
+const DepthPanel = dynamic(() => patiently(() => import('../3dview/hud/DepthPanel')));
+const TidePanel = dynamic(() => patiently(() => import('../3dview/hud/TidePanel')));
 
 const SHALLOW_M = 3;
 const ZOOM_STEP = 2.2;

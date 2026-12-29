@@ -5,16 +5,17 @@
  * `npm run test:display`.
  */
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { HERE, startBoat } from './boat.mjs';
 import { findBrowser, openBrowser } from './browser.mjs';
-import { brokenTexts, drawn, FLEET, WRITTEN_IN_3D } from './reading.mjs';
+import { brokenTexts, drawn, FLEET, OWN_BOAT, WRITTEN_IN_3D } from './reading.mjs';
 
+const PAGE = new URL('../out/index.html', import.meta.url);
 const command = findBrowser();
 // Never skipped before a release (CI): the trials then fail
 const skip = process.env.CI ? false : !command ? 'no Chrome or Chromium here'
-    : !existsSync(new URL('../out/index.html', import.meta.url)) ? 'the app is not built (npm run build)' : false;
+    : !existsSync(PAGE) ? 'the app is not built (npm run build)' : false;
 
 const MIN = 60000;
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -40,9 +41,10 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
     before(async () => { browser = await openBrowser(command, { kiosk: true }); });
     after(() => browser?.close());
 
-    const board = async (t, config = {}) => {
+    const board = async (t, config = {}, drops = undefined) => {
         const boat = await startBoat();
         t.after(boat.stop);
+        boat.state.drops = drops;
         boat.state.pilot = PILOT;
         boat.set(MOORED);
         const screen = await browser.open(boat.url, { language: 'en', viewMode: 'boat', uiStates: LAYERS, ...config });
@@ -137,6 +139,30 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         await screen.sees(/SOG/);
         await collision();
         assert.equal(await screen.run(`JSON.parse(localStorage.getItem('ocearoConfig')).uiStates.textDetail`), 'minimal');
+    });
+
+    // The page itself has come: what it asks for next is lost
+    const FIRST = existsSync(PAGE) ? readFileSync(PAGE, 'utf8') : '';
+    const later = (path) => /\.(js|wasm|glb)$/.test(path) && !FIRST.includes(path.split('/').pop());
+    test('a network cut while the 3D view loads: it comes by itself once the network is back', async (t) => {
+        let down = true;
+        const lost = new Set();
+        const { screen } = await board(t, { selectedBoat: 'Sailboat' }, (path) => down && later(path) && lost.add(path));
+        await screen.until('the programs of the 3D view lost', async () => lost.size > 0);
+        await wait(3000);
+        down = false;
+        await screen.sees(/SOG/, 20000);
+        await screen.until('our boat in 3D', async () => (await screen.run(OWN_BOAT)).own > 1000, 20000);
+    });
+
+    test('a network cut while the boat loads: she comes by herself once the network is back', async (t) => {
+        let down = true;
+        const lost = new Set();
+        const { screen } = await board(t, { selectedBoat: 'Sailboat' }, (path) => down && /\/draco\//.test(path) && lost.add(path));
+        await screen.until('the decoder of the model lost', async () => lost.size > 1, 30000);
+        await wait(2000);
+        down = false;
+        await screen.until('our boat in 3D', async () => (await screen.run(OWN_BOAT)).own > 1000, 20000);
     });
 
     for (const language of ['fr', 'de']) {

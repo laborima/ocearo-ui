@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
+import { patiently } from './utils/patiently';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useSignalKPath } from './hooks/useSignalK';
@@ -19,39 +20,39 @@ const LoadingFallback = ({ messageKey }) => {
 };
 
 // Dynamic imports for lazy-loaded components
-const HelpView = dynamic(() => import('./docviewer/HelpView'), {
+const HelpView = dynamic(() => patiently(() => import('./docviewer/HelpView')), {
   loading: () => <LoadingFallback messageKey="common.loadingDocuments" />
 });
 
-const ConfigPage = dynamic(() => import('./settings/ConfigPage'), {
+const ConfigPage = dynamic(() => patiently(() => import('./settings/ConfigPage')), {
   loading: () => <LoadingFallback messageKey="common.loadingSettings" />
 });
 
-const MediaPlayer = dynamic(() => import('./mediaplayer/MediaPlayer'), {
+const MediaPlayer = dynamic(() => patiently(() => import('./mediaplayer/MediaPlayer')), {
   loading: () => <LoadingFallback messageKey="common.loadingMediaPlayer" />
 });
 
-const BatteryMonitor = dynamic(() => import('./battery/BatteryMonitor'), {
+const BatteryMonitor = dynamic(() => patiently(() => import('./battery/BatteryMonitor')), {
   loading: () => <LoadingFallback messageKey="common.loadingBatteryMonitor" />
 });
 
-const MotorView = dynamic(() => import('./engines/MotorView'), {
+const MotorView = dynamic(() => patiently(() => import('./engines/MotorView')), {
   loading: () => <LoadingFallback messageKey="common.loadingEngineMonitor" />
 });
 
-const Dashboard = dynamic(() => import('./dashboard/Dashboard'), {
+const Dashboard = dynamic(() => patiently(() => import('./dashboard/Dashboard')), {
   loading: () => <LoadingFallback messageKey="common.loadingDashboard" />
 });
 
-const LogbookView = dynamic(() => import('./logbook/LogbookView'), {
+const LogbookView = dynamic(() => patiently(() => import('./logbook/LogbookView')), {
   loading: () => <LoadingFallback messageKey="common.loadingLogbook" />
 });
 
-const AutopilotView = dynamic(() => import('./autopilot/AutopilotView'), {
+const AutopilotView = dynamic(() => patiently(() => import('./autopilot/AutopilotView')), {
   loading: () => <LoadingFallback messageKey="common.loadingAutopilot" />
 });
 
-const DebugView = dynamic(() => import('./debug/DebugView'), {
+const DebugView = dynamic(() => patiently(() => import('./debug/DebugView')), {
   loading: () => <LoadingFallback messageKey="common.loading" />
 });
 

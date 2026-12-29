@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useGLTF } from '@react-three/drei';
+import useModel from '../../useModel';
 import configService from '../../../settings/ConfigService';
 import { useSignalKPath } from '../../../hooks/useSignalK';
 import RacerBoat from '../racer/RacerBoat';
@@ -93,7 +93,7 @@ const deckOf = (m) => ({
 });
 
 const BomeaHull = ({ url, boat, hullColor, alert, windData, trim, showSail }) => {
-    const { scene: gltf } = useGLTF(url);
+    const { scene: gltf } = useModel(url);
     const rudderAngle = useSignalKPath('steering.rudderAngle', 0) || 0;
 
     // A copy per mount (the cached scene may be shown twice, e.g. a ghost boat)
