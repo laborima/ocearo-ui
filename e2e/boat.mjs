@@ -28,8 +28,8 @@ export const startBoat = async () => {
     const sockets = new Set();
     const state = { values: {}, vessels: {}, speaks: { alarms: false, collisions: false }, posts: [], mode: 'sailing' };
 
-    const delta = (context, values) => JSON.stringify({
-        context, updates: [{ $source: 'trial', timestamp: new Date().toISOString(), values: Object.entries(values).map(([path, value]) => ({ path, value })) }],
+    const delta = (context, values, at = Date.now()) => JSON.stringify({
+        context, updates: [{ $source: 'trial', timestamp: new Date(at).toISOString(), values: Object.entries(values).map(([path, value]) => ({ path, value })) }],
     });
     // As a server does: our own boat to everyone, the others to the AIS connection
     const send = (text, others = false) => sockets.forEach((socket) => { if (!others || socket.wantsOthers) socket.write(frame(text)); });
@@ -48,6 +48,9 @@ export const startBoat = async () => {
         if (pathname === '/plugins/ocearo-core/health') return json({ status: 'ok', components: { voice: true }, speaks: state.speaks });
         if (pathname === '/plugins/ocearo-core/status') return json({ mode: state.mode, started: true });
         if (pathname.replace(/\/$/, '') === '/signalk/v1/api/vessels') return json(state.vessels);
+        // A pilot of the v2 API, with the modes of the Signal K emulator
+        if (state.pilot && pathname === '/signalk/v2/api/vessels/self/autopilots') return json({ pilot: { provider: 'trial', isDefault: true } });
+        if (state.pilot && pathname.startsWith('/signalk/v2/api/vessels/self/autopilots/')) return json(state.pilot);
         if (pathname === '/signalk/v2/features') return json({ apis: ['notifications', 'course'], plugins: [] });
         const file = normalize(pathname.replace(/^\/ocearo-ui/, '')).replace(/\/$/, '/index.html');
         try {
@@ -99,10 +102,17 @@ export const startBoat = async () => {
             Object.assign(state.values, values);
             send(delta(SELF, values));
         },
-        /** A vessel on the AIS */
-        vessel(mmsi, { name, ...navigation }) {
+        /**
+         * A vessel on the AIS. Many send only their position, for minutes or
+         * for good: without a `name`, none is sent.
+         * @param {Object} [design] - { type, length, beam }
+         * @param {number} [at] - when she reported, now by default
+         */
+        vessel(mmsi, { name, design, ...navigation }, at) {
             const values = Object.fromEntries(Object.entries(navigation).map(([key, value]) => [`navigation.${key}`, value]));
-            send(delta(`vessels.urn:mrn:imo:mmsi:${mmsi}`, { name, ...values }), true);
+            if (name) values.name = name;
+            if (design) Object.assign(values, { 'design.aisShipType': { id: design.type }, 'design.length': { overall: design.length }, 'design.beam': design.beam });
+            send(delta(`vessels.urn:mrn:imo:mmsi:${mmsi}`, values, at), true);
         },
         /** The server goes down, and comes back at the same address */
         cut,

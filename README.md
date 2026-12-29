@@ -208,6 +208,7 @@ npm run dev        # http://localhost:3000 — point it at your Signal K server 
 npm run lint
 npm test
 npm run test:alarms  # alarm trials in Chrome, without internet
+npm run test:display # display trials in Chrome, with the data of real boats
 npm run build      # static export in out/
 ```
 

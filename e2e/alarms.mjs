@@ -14,7 +14,8 @@ const BEEPS = [880];
 const DEG = Math.PI / 180;
 
 const command = findBrowser();
-const skip = !command ? 'no Chrome or Chromium here'
+// Never skipped before a release (CI): the trials then fail
+const skip = process.env.CI ? false : !command ? 'no Chrome or Chromium here'
     : !existsSync(new URL('../out/index.html', import.meta.url)) ? 'the app is not built (npm run build)' : false;
 
 /** Under way, north at 6 knots */
