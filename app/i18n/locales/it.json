@@ -111,8 +111,8 @@
     "model": "Modello",
     "capabilities": "Capacità",
     "advanced": "Avanzato",
-    "debugMode": "Modalità debug",
-    "debugModeDesc": "Verbosità del sistema",
+    "debugMode": "Modalità demo",
+    "debugModeDesc": "Valori di esempio su tutte le schermate: non navigare con questa modalità",
     "critical": "Critico",
     "factoryReset": "Ripristino di fabbrica",
     "factoryResetDesc": "Ripristina lo storage locale ai valori predefiniti",
@@ -321,6 +321,8 @@
     "failedToTack": "Virata fallita: {{message}}",
     "failedToGybe": "Strambata fallita: {{message}}",
     "failedToSaveConfig": "Salvataggio configurazione controller fallito: {{message}}",
+    "serverUnreachable": "Il server Signal K non risponde ({{url}}): controllate l'indirizzo nelle impostazioni e la rete. Questa vista è in sola lettura.",
+    "accessDenied": "Il server Signal K ({{url}}) rifiuta l'accesso al pilota automatico: controllate le credenziali nelle impostazioni. Questa vista è in sola lettura.",
     "providerMissing": "Nessun fornitore di pilota automatico installato sul server Signal K — questa vista è in sola lettura.",
     "providerMissingButDetected": "Pilota rilevato sul bus NMEA2000, ma nessun fornitore di pilota automatico sul server Signal K — comandi disattivati.",
     "noDeviceRegistered": "L'API del pilota risponde ma nessun dispositivo è registrato — controllare la configurazione del plugin fornitore.",
@@ -547,7 +549,7 @@
     "cruiseTimeline": "Cronologia crociera",
     "aiAuto": "IA auto",
     "manual": "Manuale",
-    "fleetIntelligence": "Intelligence di flotta",
+    "fleetIntelligence": "Analisi del viaggio",
     "aiPoweredAnalysis": "Analisi di missione e ottimizzazione operativa con IA",
     "selectOperation": "Seleziona operazione",
     "neuralProcessing": "Elaborazione neurale in corso...",
@@ -812,6 +814,7 @@
   "laylines": {
     "tack": "Virata",
     "gybe": "Strambata",
+    "forecastWind": "vento previsto",
     "port": "Mure a sinistra",
     "starboard": "Mure a dritta"
   },
@@ -922,7 +925,9 @@
   },
   "manual": {
     "unavailable": "Impossibile caricare i manuali.",
-    "none": "Nessun manuale installato."
+    "none": "Nessun manuale installato.",
+    "openNewTab": "Apri in una nuova scheda",
+    "online": "Il manuale online, sempre per l'ultima versione. Si apre in una nuova scheda e richiede una connessione internet."
   },
   "offline": {
     "title": "Dati offline",
@@ -949,12 +954,411 @@
     "chartDepth": "carta {{depth}} m",
     "levelFromSounder": "livello dall'ecoscandaglio"
   },
+  "guide": {
+    "tab": "Guida Ocearo",
+    "previousSpot": "Precedente",
+    "nextSpot": "Successivo",
+    "start": {
+      "title": "Primi passi",
+      "intro": "Ocearo mostra la vostra barca, il mare e il traffico in 3D dal vivo con i dati di un server Signal K. Cinque cose da sapere prima di mollare gli ormeggi.",
+      "steps": {
+        "connect": {
+          "title": "Connettersi a Signal K",
+          "text": "Installato sul server Signal K di bordo, Ocearo si connette da solo. Se lo aprite da altrove, inserite l'indirizzo del server in Sistema › Impostazioni (per esempio 192.168.1.10:3000, o demo.signalk.org per provare)."
+        },
+        "demo": {
+          "title": "Modalità demo",
+          "text": "Senza server, la modalità demo (Sistema › Impostazioni) riempie le schermate con valori di esempio. Disattivatela appena navigate con dati reali: i valori di esempio si mescolerebbero ai vostri."
+        },
+        "views": {
+          "title": "Vista barca, vista divisa, vista completa",
+          "text": "Il menu App passa dalla sola vista 3D alla vista 3D accanto a una pagina (cruscotto, carta, giornale di bordo…) e alla sola pagina. La scelta viene mantenuta al prossimo avvio."
+        },
+        "phone": {
+          "title": "Su un telefono",
+          "text": "La vista 3D riempie lo schermo. I pulsanti danno la modalità, il MOB, i livelli, il globo e il menu App, che contiene tutte le pagine e le impostazioni. Toccate la marea o la previsione per aprirla. Su un iPhone, aggiungete Ocearo alla schermata Home per lo schermo intero."
+        },
+        "settings": {
+          "title": "Personalizzate",
+          "text": "In Impostazioni: il modello della vostra barca e le sue polari, le unità, il tema (giorno, scuro, notte rossa o automatico secondo il sole), lo stile dell'HUD, le distanze di allarme AIS e i collegamenti alle vostre app di cartografia e strumenti."
+        }
+      }
+    },
+    "view": {
+      "title": "Vista 3D",
+      "intro": "La schermata principale: la vostra barca in 3D, i valori che vi servono ora e il mare intorno a voi. Toccate un numero per vedere che cosa indica.",
+      "spots": {
+        "toolbar": {
+          "title": "Modalità e livelli",
+          "text": "Modalità navigazione, guardia all'ancora e porto, poi il tema, lo sfondo (mare, griglia, carta 3D) e i livelli: AIS, vento, correnti, layline, polare, boe. Un punto sotto un pulsante indica che è attivo."
+        },
+        "speed": {
+          "title": "Velocità",
+          "text": "Il numero grande è la vostra velocità. Toccatelo per passare tra velocità rispetto al fondo (SOG), velocità utile (VMG), velocità sull'acqua (STW) e percentuale della velocità polare."
+        },
+        "values": {
+          "title": "Valori della modalità",
+          "text": "Prua, vento, angolo apparente e distanza dal waypoint in navigazione; posizione, brandeggio e raggio d'allarme all'ancora; i valori di ormeggio in porto."
+        },
+        "legend": {
+          "title": "Legenda",
+          "text": "Apre il significato di ogni colore e nastro della scena. Anche l'ultima sezione di questa guida li elenca."
+        },
+        "sky": {
+          "title": "Sole, UV, ora, batteria",
+          "text": "Prossima alba o tramonto, indice UV, ora della barca (GPS) e batteria dei servizi. Toccate la batteria per passare ai serbatoi."
+        },
+        "sails": {
+          "title": "Vele e regolazione",
+          "text": "Le vele seguono l'angolo del vento. Filetti, grasso («Grasso 11%») e posizione dei carrelli aiutano la regolazione; scotte e paterazzo passano dal verde al rosso secondo il carico."
+        },
+        "ais": {
+          "title": "Traffico AIS",
+          "text": "Navi e barche entro 5 km, nella loro posizione e prua reali. Toccatene una per nome, distanza, punto di massimo avvicinamento (CPA, TCPA), velocità e rotta."
+        },
+        "compass": {
+          "title": "Bussola e vento",
+          "text": "La rosa ruota con la prua. Le frecce sul bordo danno il vento reale e apparente con le loro velocità; i segni mostrano le layline e la rotta verso il waypoint."
+        },
+        "wake": {
+          "title": "Scia",
+          "text": "Colorata secondo la quota di velocità polare raggiunta: verde dal 95 % in su, giallo da 80 a 95 %, rosso sotto."
+        },
+        "depth": {
+          "title": "Profondità",
+          "text": "Profondità attuale e degli ultimi 10 minuti, rossa su basso fondale, con la rapidità con cui diminuisce. Su un telefono è un indicatore in basso."
+        },
+        "tide": {
+          "title": "Marea",
+          "text": "Altezza attuale, marea crescente o calante, curva del giorno, prossime alta e bassa marea e coefficiente. Su un telefono è un indicatore in basso."
+        },
+        "bottom": {
+          "title": "Sistema, voce, MOB",
+          "text": "Sistema apre le impostazioni. Voce stabilisce che cosa può dire l'assistente Ocearo (tutto, solo sicurezza, silenzio). L'anello rosso è il pulsante uomo a mare."
+        },
+        "readings": {
+          "title": "Letture",
+          "text": "Temperature, pressione, umidità e qualità dell'aria. Toccate una lettura per vedere la successiva."
+        },
+        "shortcuts": {
+          "title": "Pagine",
+          "text": "Carta, meteo, menu App, cruscotto e questo aiuto. Su un telefono o un piccolo tablet sono tutti nel menu App."
+        }
+      }
+    },
+    "route": {
+      "title": "Rotta e prestazioni",
+      "intro": "Con un waypoint e le vostre polari, la scena mostra dove andate e quanto velocemente potreste arrivarci.",
+      "spots": {
+        "toggles": {
+          "title": "Polare e layline",
+          "text": "Il pulsante dei livelli attiva la polare con la rotta ideale e le layline."
+        },
+        "waypoint": {
+          "title": "Distanza dal waypoint",
+          "text": "Dalla rotta attiva del vostro chartplotter o di Signal K."
+        },
+        "route": {
+          "title": "Rotta",
+          "text": "Il nastro blu a frecce porta al prossimo waypoint."
+        },
+        "isochrones": {
+          "title": "Polare",
+          "text": "Dove vi porta ogni rotta in 5, 10, 15 e 20 minuti, in base alla polare, al vento e alla corrente: rosso la più lenta, verde la più veloce, tratteggiata controvento. La linea gialla è la rotta ideale verso il waypoint."
+        },
+        "laylines": {
+          "title": "Layline",
+          "text": "Le mure che raggiungono il waypoint: rosso mure a sinistra, verde mure a dritta."
+        },
+        "wake": {
+          "title": "Prestazioni",
+          "text": "Il colore della scia indica quanta velocità polare state facendo."
+        }
+      }
+    },
+    "traffic": {
+      "title": "Traffico e norme per evitare gli abbordi",
+      "intro": "Ogni bersaglio AIS è colorato secondo ciò che prevede il COLREG, e Ocearo vi avvisa quando dovete lasciare libera la rotta.",
+      "spots": {
+        "toggle": {
+          "title": "AIS",
+          "text": "Mostra o nasconde il traffico (anche all'ancora e in porto)."
+        },
+        "banner": {
+          "title": "Dovete dare la precedenza",
+          "text": "Il vostro scafo diventa arancione e questo banner indica la nave e la regola. Manovrate presto e in modo evidente."
+        },
+        "yields": {
+          "title": "Devono manovrare loro",
+          "text": "Viola: rischio di collisione, l'altra nave deve dare la precedenza; la freccia mostra la manovra che ci si attende da lei. Mantenete rotta e velocità, e sorvegliate."
+        },
+        "tags": {
+          "title": "Etichette",
+          "text": "Nome o tipo, chi deve manovrare e la regola (12, 13, 15, 18…)."
+        },
+        "danger": {
+          "title": "Dobbiamo manovrare noi",
+          "text": "Rosso: rischio di collisione e tocca a voi manovrare. Arancione: vicina ma senza rischio. Bianco: nessun rischio."
+        },
+        "advice": {
+          "title": "Consiglio",
+          "text": "Un cambio di rotta suggerito, o una riduzione di velocità quando nessuna accostata libera tutte le navi. Solo un consiglio: lo skipper restate voi."
+        }
+      }
+    },
+    "anchor": {
+      "title": "Guardia all'ancora",
+      "intro": "All'ancora, Ocearo disegna il cerchio di brandeggio e il raggio d'allarme attorno all'ancora e mostra la traccia della barca.",
+      "spots": {
+        "button": {
+          "title": "Modalità ancora",
+          "text": "Passa alla guardia all'ancora. La posizione dell'ancora e il raggio d'allarme vengono dal server (ocearo-core o il plugin di allarme ancora); senza, il cerchio resta grigio nel punto in cui avete premuto il pulsante e nessun allarme lo sorveglia."
+        },
+        "position": {
+          "title": "Posizione e ora",
+          "text": "Per il giornale di bordo o una chiamata alla radio."
+        },
+        "values": {
+          "title": "Vento, brandeggio, raggio d'allarme",
+          "text": "Velocità del vento reale, distanza dall'ancora e raggio oltre il quale suona l'allarme."
+        },
+        "alarm": {
+          "title": "Cerchio d'allarme",
+          "text": "Si colora quando la barca ne esce arando; l'allarme ancora del server suona e l'assistente vocale vi avvisa."
+        },
+        "swing": {
+          "title": "Cerchio di brandeggio",
+          "text": "Lo spazio che la barca spazza con il calumo filato."
+        },
+        "track": {
+          "title": "Traccia",
+          "text": "Dove è stata la barca da quando avete dato fondo: una traccia che si allarga indica che l'ancora ara."
+        },
+        "anchorPoint": {
+          "title": "Ancora",
+          "text": "La posizione dell'ancora e il calumo da prua."
+        }
+      }
+    },
+    "parking": {
+      "title": "Porto",
+      "intro": "Come la vista di parcheggio di un'auto: la traiettoria prevista, l'ormeggio a cui puntate e la guida per accostare.",
+      "spots": {
+        "button": {
+          "title": "Modalità porto",
+          "text": "Una vista dall'alto vicina alla barca, per manovrare in porto."
+        },
+        "berth": {
+          "title": "Ormeggio virtuale",
+          "text": "L'ormeggio a cui puntate, posto davanti alla barca."
+        },
+        "path": {
+          "title": "Traiettoria prevista",
+          "text": "Dove va la barca con il timone e la velocità attuali."
+        },
+        "wind": {
+          "title": "Vento",
+          "text": "Frecce del vento reale e apparente: ciò che vi allontana dal pontile o vi spinge contro."
+        },
+        "depth": {
+          "title": "Profondità",
+          "text": "Rossa su basso fondale."
+        },
+        "guidance": {
+          "title": "Guida",
+          "text": "Allineati, troppo a sinistra o a dritta, distanza dall'ingresso."
+        },
+        "types": {
+          "title": "Tipo di ormeggio",
+          "text": "Di prua, di poppa, all'inglese, al gavitello, oppure posizionate l'ormeggio davanti."
+        }
+      }
+    },
+    "bathymetry": {
+      "title": "Carta 3D",
+      "intro": "Il fondale in rilievo intorno a voi, colorato secondo la profondità, con la carta sopra: rilievi SHOM in Francia, EMODnet in Europa, griglie NOAA altrove e carte nautiche NOAA nelle acque statunitensi.",
+      "spots": {
+        "button": {
+          "title": "Sfondo",
+          "text": "Questo pulsante alterna lo sfondo della scena: il mare, una semplice griglia e la carta 3D."
+        },
+        "coast": {
+          "title": "Costa",
+          "text": "La terra in rilievo all'orizzonte."
+        },
+        "soundings": {
+          "title": "Sondaggi",
+          "text": "Profondità in metri con la marea attuale, dal rilievo più fine della zona (SHOM in Francia, scaricato da ocearo-core)."
+        },
+        "seabed": {
+          "title": "Fondale",
+          "text": "Rilievo e colore secondo la profondità: più è chiaro, più è basso. L'acqua troppo bassa per il vostro pescaggio è tratteggiata in arancione."
+        },
+        "keel": {
+          "title": "Sotto la chiglia",
+          "text": "La linea fino al fondo con la profondità esattamente sotto la barca."
+        }
+      }
+    },
+    "weather": {
+      "title": "Vento e correnti",
+      "intro": "La previsione a 48 ore del vento (Open-Meteo, con i colori di Windy) e delle correnti (Mercator, maree incluse), su qualsiasi sfondo. Scaricata con internet, conservata a bordo.",
+      "spots": {
+        "button": {
+          "title": "Livelli",
+          "text": "Attiva vento, correnti, traffico AIS, layline, polare e boe, su qualsiasi sfondo."
+        },
+        "slider": {
+          "title": "Previsione",
+          "text": "Scorrete le prossime 48 ore. Le curve danno il vento (verde) e la corrente (giallo) sulla barca, con accanto i valori all'ora scelta."
+        },
+        "wind": {
+          "title": "Il vento",
+          "text": "L'aria scorre con il vento; le raffiche la attraversano come veli più densi. Da più in alto, le frecce danno la velocità in nodi: bordo rosso, rinforza entro un'ora; blu, cala."
+        },
+        "current": {
+          "title": "Correnti",
+          "text": "L'acqua è colorata secondo la corrente, chiara nella stanca; le sue frecce danno direzione e velocità, e indicano «Stanca» quando si ferma."
+        }
+      }
+    },
+    "mob": {
+      "title": "Uomo a mare",
+      "intro": "Una pressione segna la posizione. Ocearo mostra la deriva stimata della persona e la via del ritorno.",
+      "spots": {
+        "button": {
+          "title": "Pulsante MOB",
+          "text": "Segna la posizione, dà l'allarme su tutti gli schermi e avvia il cronometro."
+        },
+        "alert": {
+          "title": "Allarme",
+          "text": "Tempo trascorso, distanza e rilevamento della persona. Conferma ferma il suono; Vai al MOB imposta la persona come destinazione quando il server offre la course API."
+        },
+        "marker": {
+          "title": "Posizione stimata",
+          "text": "Dove dovrebbe trovarsi ora la persona, con il tempo e la distanza."
+        },
+        "drift": {
+          "title": "Deriva",
+          "text": "Dal punto di caduta, trascinata dalla corrente e dal vento."
+        },
+        "return": {
+          "title": "Via del ritorno",
+          "text": "La rotta verso la posizione stimata."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Cruscotto",
+      "intro": "Accanto alla vista 3D: il traffico come un radar, il meteo e la rotta.",
+      "spots": {
+        "view": {
+          "title": "Vista 3D",
+          "text": "Resta attiva a sinistra nella vista divisa."
+        },
+        "radar": {
+          "title": "Radar AIS",
+          "text": "I bersagli intorno a voi, prima i più vicini, con i loro nomi."
+        },
+        "range": {
+          "title": "Portata",
+          "text": "Portata del radar in miglia nautiche."
+        },
+        "tactical": {
+          "title": "Navi più vicine",
+          "text": "Distanza e punto di massimo avvicinamento (CPA) di ciascuna."
+        },
+        "weather": {
+          "title": "Meteo",
+          "text": "Condizioni attuali e vento previsto."
+        },
+        "course": {
+          "title": "Rotta",
+          "text": "Distanza e rilevamento del waypoint, scostamento dalla rotta e VMG."
+        }
+      }
+    },
+    "logbook": {
+      "title": "Giornale di bordo",
+      "intro": "Il giornale di bordo conservato sul server della barca da ocearo-core: voci automatiche per gli allarmi e gli incontri AIS, le vostre voci e le navigazioni.",
+      "spots": {
+        "tabs": {
+          "title": "Schede",
+          "text": "Cronologia, voci, analisi del viaggio e viaggi passati (riproducibili nella vista 3D)."
+        },
+        "add": {
+          "title": "Nuova voce",
+          "text": "Aggiungete una voce a mano, o lasciate che l'assistente ne scriva una con i dati attuali."
+        },
+        "entries": {
+          "title": "Voci",
+          "text": "Ora, rotta, velocità, meteo, pressione, profondità, posizione, solcometro, ore motore e la nota."
+        }
+      }
+    },
+    "legend": {
+      "title": "Legenda",
+      "intro": "Il significato dei colori, dei nastri e delle bande della vista 3D."
+    }
+  },
+  "infoPanel": {
+    "ownBoat": "La nostra barca",
+    "heading": "Prua",
+    "range": "Distanza",
+    "callsign": "Nominativo",
+    "beam": "Baglio",
+    "state": "Stato",
+    "latitude": "Lat",
+    "longitude": "Lon",
+    "status": {
+      "giveWay": "Rischio di collisione",
+      "yields": "Deve manovrare l'altra nave",
+      "close": "Vicina, senza rischio di collisione"
+    },
+    "category": {
+      "power": "A propulsione meccanica",
+      "sail": "A vela",
+      "fishing": "In pesca",
+      "restricted": "Con manovrabilità limitata",
+      "distress": "Segnale di soccorso (SART, MOB, EPIRB)",
+      "unknown": "Tipo sconosciuto"
+    },
+    "navState": {
+      "motoring": "A motore",
+      "sailing": "A vela",
+      "fishing": "In pesca",
+      "anchored": "All'ancora",
+      "moored": "Ormeggiata",
+      "aground": "Incagliata",
+      "notUnderCommand": "Non governa",
+      "restrictedManouverability": "Con manovrabilità limitata",
+      "constrainedByDraft": "Condizionata dalla propria immersione"
+    }
+  },
   "sky": {
     "moon": "Luna",
     "venus": "Venere",
     "mars": "Marte",
     "jupiter": "Giove",
     "saturn": "Saturno"
+  },
+  "sceneScale": {
+    "help": "Scala del mondo intorno alla barca: − avvicina bersagli AIS, segnali e fondale; + li distanzia e approfondisce il fondale. Doppio clic: 1:1.",
+    "closer": "Più vicino",
+    "wider": "Più ampio"
+  },
+  "waypointPicker": {
+    "button": "Imposta destinazione",
+    "hint": "Toccate il mare per impostare la destinazione (il nastro di rotta e le layline la seguono).",
+    "set": "Destinazione {{name}} a {{distance}} NM",
+    "failed": "Destinazione non impostata: {{error}}",
+    "description": "Impostata dalla vista 3D",
+    "clear": "Cancella destinazione",
+    "cleared": "Destinazione cancellata",
+    "clearFailed": "Destinazione non cancellata: {{error}}"
+  },
+  "viewButtons": {
+    "recenter": "Ricentra sulla barca"
   },
   "bomea": {
     "intro": "Bomea è un'enciclopedia libera delle barche con modelli 3D e un giornale di bordo per gli armatori. Mostra il modello della tua barca nella vista 3D e conserva le navigazioni e i rifornimenti registrati a bordo nel giornale della tua barca.",

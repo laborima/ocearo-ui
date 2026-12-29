@@ -111,8 +111,8 @@
     "model": "Malli",
     "capabilities": "Ominaisuudet",
     "advanced": "Lisäasetukset",
-    "debugMode": "Virheenkorjaustila",
-    "debugModeDesc": "Järjestelmän yksityiskohtaisuus",
+    "debugMode": "Demotila",
+    "debugModeDesc": "Esimerkkiarvot kaikissa näkymissä: älä purjehdi niillä",
     "critical": "Kriittinen",
     "factoryReset": "Tehdaspalautus",
     "factoryResetDesc": "Palauta paikallinen tallennus oletusarvoihin",
@@ -321,6 +321,8 @@
     "failedToTack": "Vasta epäonnistui: {{message}}",
     "failedToGybe": "Jiippi epäonnistui: {{message}}",
     "failedToSaveConfig": "Ohjaimen asetusten tallennus epäonnistui: {{message}}",
+    "serverUnreachable": "Signal K -palvelin ei vastaa ({{url}}) — tarkista osoite asetuksista ja tarkista verkko. Näkymä on vain luku -tilassa.",
+    "accessDenied": "Signal K -palvelin ({{url}}) estää pääsyn autopilottiin — tarkista kirjautumistiedot asetuksista. Näkymä on vain luku -tilassa.",
     "providerMissing": "Signal K -palvelimelle ei ole asennettu autopilotin tarjoajaa — näkymä on vain luku -tilassa.",
     "providerMissingButDetected": "Autopilotti havaittu NMEA2000-väylällä, mutta Signal K -palvelimella ei ole tarjoajaa — ohjaimet poistettu käytöstä.",
     "noDeviceRegistered": "Autopilotin API vastaa, mutta laitetta ei ole rekisteröity — tarkista tarjoajalaajennuksen asetukset.",
@@ -547,7 +549,7 @@
     "cruiseTimeline": "Risteilyn aikajana",
     "aiAuto": "Tekoäly auto",
     "manual": "Manuaalinen",
-    "fleetIntelligence": "Laivastotiedustelu",
+    "fleetIntelligence": "Matka-analyysi",
     "aiPoweredAnalysis": "AI-pohjainen tehtäväanalyysi ja operatiivinen optimointi",
     "selectOperation": "Valitse operaatio",
     "neuralProcessing": "Neuraalinen käsittely käynnissä...",
@@ -812,6 +814,7 @@
   "laylines": {
     "tack": "Vastakäännös",
     "gybe": "Myötäkäännös",
+    "forecastWind": "ennustetuuli",
     "port": "Vasen halssi",
     "starboard": "Oikea halssi"
   },
@@ -848,9 +851,9 @@
     "giveWayTo_restricted": "Väistä alusta {{name}}, ohjailukyvyltään rajoitettu",
     "giveWayTo_power": "Väistä alusta {{name}}",
     "standOnFrom_power": "{{name}} on konealus ja sen on väistettävä sinua",
-    "standOnFrom_sail": "{{name}} on väistettävä sinua",
-    "standOnFrom_fishing": "{{name}} on väistettävä sinua",
-    "standOnFrom_restricted": "{{name}} on väistettävä sinua",
+    "standOnFrom_sail": "Aluksen {{name}} on väistettävä sinua",
+    "standOnFrom_fishing": "Aluksen {{name}} on väistettävä sinua",
+    "standOnFrom_restricted": "Aluksen {{name}} on väistettävä sinua",
     "youGiveWay": "Sinun on väistettävä",
     "sailWindUnknown": "{{name}}: purjeilla, tuulen suunta tuntematon. Väistä",
     "unknownVessel": "{{name}}: tyyppi tuntematon, voi olla etuoikeutettu. Väistä",
@@ -922,7 +925,9 @@
   },
   "manual": {
     "unavailable": "Käsikirjoja ei voi ladata.",
-    "none": "Ei asennettuja käsikirjoja."
+    "none": "Ei asennettuja käsikirjoja.",
+    "openNewTab": "Avaa uuteen välilehteen",
+    "online": "Verkkokäsikirja, aina uusinta versiota varten. Se avautuu uuteen välilehteen ja vaatii internetyhteyden."
   },
   "offline": {
     "title": "Offline-tiedot",
@@ -949,12 +954,411 @@
     "chartDepth": "kartta {{depth}} m",
     "levelFromSounder": "taso kaikuluotaimesta"
   },
+  "guide": {
+    "tab": "Ocearo-opas",
+    "previousSpot": "Edellinen",
+    "nextSpot": "Seuraava",
+    "start": {
+      "title": "Alkuun pääseminen",
+      "intro": "Ocearo näyttää veneesi, meren ja muun liikenteen reaaliaikaisena 3D-näkymänä Signal K -palvelimen tietojen perusteella. Viisi asiaa, jotka kannattaa tietää ennen köysien irrottamista.",
+      "steps": {
+        "connect": {
+          "title": "Yhdistä Signal K:hon",
+          "text": "Veneen Signal K -palvelimelle asennettuna Ocearo yhdistää siihen itsestään. Jos avaat sen muualta, syötä palvelimen osoite kohdassa Järjestelmä › Asetukset (esimerkiksi 192.168.1.10:3000, tai kokeiluun demo.signalk.org)."
+        },
+        "demo": {
+          "title": "Demotila",
+          "text": "Ilman palvelinta demotila (Järjestelmä › Asetukset) täyttää näytöt esimerkkiarvoilla. Poista se käytöstä heti, kun purjehdit oikeilla tiedoilla: esimerkkiarvot sekoittuisivat omiisi."
+        },
+        "views": {
+          "title": "Venenäkymä, jaettu näkymä, täysi näkymä",
+          "text": "Sovellukset-valikosta vaihdat pelkän 3D-näkymän, sivun (kojelauta, kartta, lokikirja…) viereen sijoitetun 3D-näkymän ja pelkän sivun välillä. Valintasi säilyy seuraavaan käynnistykseen."
+        },
+        "phone": {
+          "title": "Puhelimella",
+          "text": "3D-näkymä täyttää näytön. Painikkeista saat tilan, MOB:n, tasot, maapallon ja Sovellukset-valikon, jossa ovat kaikki sivut ja asetukset. Avaa vuorovesi tai ennuste napauttamalla sitä. Lisää iPhonessa Ocearo Koti-valikkoon, niin saat koko näytön."
+        },
+        "settings": {
+          "title": "Tee siitä omasi",
+          "text": "Asetuksissa: venemallisi ja sen polaarit, yksiköt, teema (päivä, tumma, punainen yö tai automaattinen auringon mukaan), HUD-tyyli, AIS-hälytysetäisyydet sekä linkit kartta- ja mittarisovelluksiisi."
+        }
+      }
+    },
+    "view": {
+      "title": "3D-näkymä",
+      "intro": "Päänäkymä: veneesi 3D:nä, juuri nyt tarvitsemasi arvot ja meri ympärilläsi. Napauta lukua nähdäksesi, mitä se näyttää.",
+      "spots": {
+        "toolbar": {
+          "title": "Tilat ja tasot",
+          "text": "Purjehdus-, ankkurivahti- ja satamatila, sitten teema, tausta (meri, ruudukko, 3D-kartta) ja tasot: AIS, tuuli, virtaukset, laylinet, polaari, poijut. Piste painikkeen alla tarkoittaa, että se on päällä."
+        },
+        "speed": {
+          "title": "Nopeus",
+          "text": "Suuri luku on nopeutesi. Napauta sitä vaihtaaksesi: nopeus pohjan suhteen (SOG), hyötynopeus (VMG), nopeus veden suhteen (STW) ja osuus polaarinopeudesta."
+        },
+        "values": {
+          "title": "Tilan arvot",
+          "text": "Purjehtiessa keulasuunta, tuuli, näennäinen tuulikulma ja etäisyys reittipisteeseen; ankkurissa sijainti, heilahdus ja hälytyssäde; satamassa rantautumisen arvot."
+        },
+        "legend": {
+          "title": "Selite",
+          "text": "Avaa näkymän kaikkien värien ja nauhojen merkitykset. Ne on lueteltu myös tämän oppaan viimeisessä osassa."
+        },
+        "sky": {
+          "title": "Aurinko, UV, aika, akku",
+          "text": "Seuraava auringonnousu tai -lasku, UV-indeksi, veneen aika (GPS) ja käyttöakku. Napauta akkua siirtyäksesi tankkeihin."
+        },
+        "sails": {
+          "title": "Purjeet ja säätö",
+          "text": "Purjeet seuraavat tuulikulmaa. Tuulilangat, pussi (”Pussi 11%”) ja vaunujen paikat auttavat säädössä; skuutit ja peräharus muuttuvat kuorman mukaan vihreästä punaiseksi."
+        },
+        "ais": {
+          "title": "AIS-liikenne",
+          "text": "Alukset ja veneet 5 km:n säteellä oikealla paikallaan ja suunnallaan. Napauta kohdetta nähdäksesi nimen, etäisyyden, lähimmän ohituksen (CPA, TCPA), nopeuden ja kurssin."
+        },
+        "compass": {
+          "title": "Kompassi ja tuuli",
+          "text": "Kompassiruusu kääntyy keulasuunnan mukana. Sen reunan nuolet näyttävät todellisen ja näennäisen tuulen nopeuksineen; merkit näyttävät laylinet ja suunnan reittipisteeseen."
+        },
+        "wake": {
+          "title": "Vanavesi",
+          "text": "Väri kertoo saavuttamasi osuuden polaarinopeudesta: vihreä vähintään 95 %, keltainen 80–95 %, punainen sen alle."
+        },
+        "depth": {
+          "title": "Syvyys",
+          "text": "Syvyys nyt ja viimeisten 10 minuutin ajalta, matalassa punainen, sekä madaltumisnopeus. Puhelimella se on mittari alareunassa."
+        },
+        "tide": {
+          "title": "Vuorovesi",
+          "text": "Korkeus nyt, nouseeko vai laskeeko, päivän käyrä, seuraava korkea- ja matalavesi sekä kerroin. Puhelimella se on mittari alareunassa."
+        },
+        "bottom": {
+          "title": "Järjestelmä, puhe, MOB",
+          "text": "Järjestelmä avaa asetukset. Puhe määrää, mitä Ocearo-avustaja saa sanoa (kaiken, vain turvallisuusasiat, ei mitään). Punainen rengas on mies yli laidan -painike."
+        },
+        "readings": {
+          "title": "Lukemat",
+          "text": "Lämpötilat, ilmanpaine, kosteus ja ilmanlaatu. Napauta lukemaa nähdäksesi seuraavan."
+        },
+        "shortcuts": {
+          "title": "Sivut",
+          "text": "Kartta, sää, Sovellukset-valikko, kojelauta ja tämä ohje. Puhelimella tai pienellä tabletilla ne ovat kaikki Sovellukset-valikossa."
+        }
+      }
+    },
+    "route": {
+      "title": "Reitti ja suorituskyky",
+      "intro": "Kun reittipiste ja polaarit on annettu, näkymä näyttää, minne olet menossa ja kuinka nopeasti voisit päästä sinne.",
+      "spots": {
+        "toggles": {
+          "title": "Polaari ja laylinet",
+          "text": "Tasot-painikkeella saat näkyviin polaarin ja parhaan suunnan sekä laylinet."
+        },
+        "waypoint": {
+          "title": "Etäisyys reittipisteeseen",
+          "text": "Karttaplotterin tai Signal K:n aktiiviselta reitiltä."
+        },
+        "route": {
+          "title": "Reitti",
+          "text": "Sininen väkäsnauha johtaa seuraavaan reittipisteeseen."
+        },
+        "isochrones": {
+          "title": "Polaari",
+          "text": "Minne kukin suunta vie sinut 5, 10, 15 ja 20 minuutissa polaarin, tuulen ja virtauksen perusteella: punainen hitain, vihreä nopein, vastatuulisektori viivoitettu. Keltainen viiva on paras suunta reittipisteeseen."
+        },
+        "laylines": {
+          "title": "Laylinet",
+          "text": "Luovit, joilla pääset reittipisteeseen: punainen vasemmalla halssilla, vihreä oikealla."
+        },
+        "wake": {
+          "title": "Suorituskyky",
+          "text": "Vanaveden väri kertoo, kuinka suuren osan polaarinopeudesta saavutat."
+        }
+      }
+    },
+    "traffic": {
+      "title": "Liikenne ja meriteiden säännöt",
+      "intro": "Jokainen AIS-kohde värjätään sen mukaan, mitä meriteiden säännöt edellyttävät, ja Ocearo kertoo, milloin sinun on väistettävä.",
+      "spots": {
+        "toggle": {
+          "title": "AIS",
+          "text": "Näyttää tai piilottaa liikenteen (myös ankkurissa ja satamassa)."
+        },
+        "banner": {
+          "title": "Sinun on väistettävä",
+          "text": "Runkosi muuttuu oranssiksi, ja tämä banneri nimeää aluksen ja säännön. Toimi ajoissa ja selvästi."
+        },
+        "yields": {
+          "title": "Toinen väistää",
+          "text": "Violetti: yhteentörmäyksen vaara, toisen aluksen on väistettävä; nuoli näyttää siltä odotetun ohjausliikkeen. Säilytä suuntasi ja nopeutesi ja tarkkaile."
+        },
+        "tags": {
+          "title": "Tunnistekyltit",
+          "text": "Nimi tai tyyppi, kumpi väistää ja sääntö (12, 13, 15, 18…)."
+        },
+        "danger": {
+          "title": "Me väistämme",
+          "text": "Punainen: yhteentörmäyksen vaara ja sinun on väistettävä. Oranssi: lähellä, mutta ei vaaraa. Valkoinen: ei vaaraa."
+        },
+        "advice": {
+          "title": "Neuvo",
+          "text": "Ehdotettu suunnanmuutos tai hidastaminen, kun mikään käännös ei vapauta kaikkia aluksia. Vain neuvo: sinä olet edelleen päällikkö."
+        }
+      }
+    },
+    "anchor": {
+      "title": "Ankkurivahti",
+      "intro": "Ankkurissa Ocearo piirtää heilahdusympyrän ja hälytyssäteen ankkurin ympärille ja näyttää veneen jäljen.",
+      "spots": {
+        "button": {
+          "title": "Ankkuritila",
+          "text": "Vaihtaa ankkurivahtiin. Ankkurin sijainti ja hälytyssäde tulevat palvelimelta (ocearo-core tai ankkurihälytyslaajennus); ilman sitä ympyrä pysyy harmaana kohdassa, jossa painoit painiketta, eikä mikään hälytys valvo sitä."
+        },
+        "position": {
+          "title": "Sijainti ja aika",
+          "text": "Lokikirjaan tai radiokutsua varten."
+        },
+        "values": {
+          "title": "Tuuli, heilahdus, hälytyssäde",
+          "text": "Todellisen tuulen nopeus, etäisyys ankkurista ja säde, jonka ulkopuolella hälytys soi."
+        },
+        "alarm": {
+          "title": "Hälytysympyrä",
+          "text": "Värittyy, kun vene laahaa sen ulkopuolelle; palvelimen ankkurihälytys soi ja puheavustaja varoittaa sinua."
+        },
+        "swing": {
+          "title": "Heilahdusympyrä",
+          "text": "Alue, jonka veneesi pyyhkii ulos annetulla ankkuriköydellä."
+        },
+        "track": {
+          "title": "Jälki",
+          "text": "Missä vene on ollut ankkuroinnin jälkeen: leviävä jälki tarkoittaa, että ankkuri laahaa."
+        },
+        "anchorPoint": {
+          "title": "Ankkuri",
+          "text": "Ankkurin sijainti ja ankkuriköysi keulasta."
+        }
+      }
+    },
+    "parking": {
+      "title": "Satama",
+      "intro": "Kuin auton pysäköintinäkymä: ennustettu kulkurata, tavoittelemasi paikka ja opastus rantautumiseen.",
+      "spots": {
+        "button": {
+          "title": "Satamatila",
+          "text": "Näkymä ylhäältä läheltä venettä, satamassa ohjailuun."
+        },
+        "berth": {
+          "title": "Virtuaalinen paikka",
+          "text": "Tavoittelemasi paikka, sijoitettuna veneen eteen."
+        },
+        "path": {
+          "title": "Ennustettu kulkurata",
+          "text": "Minne vene kulkee nykyisellä peräsinkulmalla ja nopeudella."
+        },
+        "wind": {
+          "title": "Tuuli",
+          "text": "Todellisen ja näennäisen tuulen nuolet: mikä työntää sinua irti laiturista tai sitä päin."
+        },
+        "depth": {
+          "title": "Syvyys",
+          "text": "Matalassa punainen."
+        },
+        "guidance": {
+          "title": "Opastus",
+          "text": "Linjassa, liian vasemmalla tai oikealla, etäisyys sisäänajoon."
+        },
+        "types": {
+          "title": "Paikan tyyppi",
+          "text": "Keula edellä, perä edellä, kylki laituriin, kiinnityspoiju tai aseta paikka eteen."
+        }
+      }
+    },
+    "bathymetry": {
+      "title": "3D-kartta",
+      "intro": "Merenpohja ympärilläsi korkokuvana, väritettynä syvyyden mukaan, ja kartta sen päällä: SHOM-mittaukset Ranskassa, EMODnet Euroopassa, NOAA-ruudukot muualla ja NOAA-merikartat Yhdysvaltain vesillä.",
+      "spots": {
+        "button": {
+          "title": "Tausta",
+          "text": "Tämä painike vaihtaa vuorotellen näkymän taustaa: meri, pelkkä ruudukko ja 3D-kartta."
+        },
+        "coast": {
+          "title": "Rannikko",
+          "text": "Maa korkokuvana horisontissa."
+        },
+        "soundings": {
+          "title": "Luotausluvut",
+          "text": "Syvyydet metreinä nykyisellä vuorovedellä alueen tarkimmasta mittauksesta (Ranskassa SHOM, ocearo-coren lataamana)."
+        },
+        "seabed": {
+          "title": "Merenpohja",
+          "text": "Korkokuva ja väri syvyyden mukaan: mitä vaaleampi, sitä matalampi. Syväyksellesi liian matala vesi on viivoitettu oranssilla."
+        },
+        "keel": {
+          "title": "Kölin alla",
+          "text": "Viiva pohjaan ja syvyys suoraan veneen alla."
+        }
+      }
+    },
+    "weather": {
+      "title": "Tuuli ja virtaukset",
+      "intro": "48 tunnin ennuste tuulesta (Open-Meteo, Windy-väreissä) ja virtauksista (Mercator, vuorovedet mukana) minkä tahansa taustan päällä. Ladataan internetin kautta, säilytetään veneessä.",
+      "spots": {
+        "button": {
+          "title": "Tasot",
+          "text": "Ottaa käyttöön tuulen, virtaukset, AIS-liikenteen, laylinet, polaarin ja poijut minkä tahansa taustan päällä."
+        },
+        "slider": {
+          "title": "Ennuste",
+          "text": "Selaa seuraavat 48 tuntia liukusäätimellä. Käyrät näyttävät tuulen (vihreä) ja virtauksen (keltainen) veneen kohdalla, vieressä valitun tunnin arvot."
+        },
+        "wind": {
+          "title": "Tuuli",
+          "text": "Ilma virtaa tuulen mukana; puuskat kulkevat siinä tiheämpinä vyöhykkeinä. Ylempää katsottuna nuolet näyttävät nopeuden solmuina: punainen reuna, voimistuu tunnin sisällä; sininen, heikkenee."
+        },
+        "current": {
+          "title": "Virtaukset",
+          "text": "Vesi on väritetty virtauksen mukaan, vaalea virtauksen käänteessä; nuolet näyttävät suunnan ja nopeuden, ja kun virtaus pysähtyy, lukee ”Virtauksen käänne”."
+        }
+      }
+    },
+    "mob": {
+      "title": "Mies yli laidan",
+      "intro": "Yksi painallus merkitsee sijainnin. Ocearo näyttää henkilön arvioidun ajautumisen ja paluureitin.",
+      "spots": {
+        "button": {
+          "title": "MOB-painike",
+          "text": "Merkitsee sijainnin, antaa hälytyksen kaikilla näytöillä ja käynnistää ajanoton."
+        },
+        "alert": {
+          "title": "Hälytys",
+          "text": "Kulunut aika sekä etäisyys ja suuntima henkilöön. Kuittaa lopettaa äänen; Mene MOB:iin asettaa henkilön määränpääksi, kun palvelin tarjoaa kurssirajapinnan (course API)."
+        },
+        "marker": {
+          "title": "Arvioitu sijainti",
+          "text": "Missä henkilön pitäisi nyt olla, sekä aika ja etäisyys."
+        },
+        "drift": {
+          "title": "Ajautuminen",
+          "text": "Putoamispaikasta virtauksen ja tuulen kuljettamana."
+        },
+        "return": {
+          "title": "Paluureitti",
+          "text": "Reitti arvioituun sijaintiin."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Kojelauta",
+      "intro": "3D-näkymän vieressä: liikenne tutkanäkymänä, sää ja kurssi.",
+      "spots": {
+        "view": {
+          "title": "3D-näkymä",
+          "text": "Pysyy jaetussa näkymässä toiminnassa vasemmalla."
+        },
+        "radar": {
+          "title": "AIS-tutka",
+          "text": "Kohteet ympärilläsi, lähimmät ensin, nimineen."
+        },
+        "range": {
+          "title": "Kantama",
+          "text": "Tutkan kantama meripeninkulmina."
+        },
+        "tactical": {
+          "title": "Lähimmät alukset",
+          "text": "Kunkin etäisyys ja lähimmän ohituksen piste (CPA)."
+        },
+        "weather": {
+          "title": "Sää",
+          "text": "Olosuhteet nyt ja ennustettu tuuli."
+        },
+        "course": {
+          "title": "Kurssi",
+          "text": "Etäisyys ja suuntima reittipisteeseen, poikkeama reitiltä ja VMG."
+        }
+      }
+    },
+    "logbook": {
+      "title": "Lokikirja",
+      "intro": "Lokikirja, jota ocearo-core pitää veneen palvelimella: automaattiset merkinnät hälytyksistä ja AIS-kohtaamisista, omat merkintäsi ja matkat.",
+      "spots": {
+        "tabs": {
+          "title": "Välilehdet",
+          "text": "Aikajana, merkinnät, matka-analyysi ja aiemmat matkat (toista matka 3D-näkymässä)."
+        },
+        "add": {
+          "title": "Uusi merkintä",
+          "text": "Lisää merkintä käsin tai anna avustajan kirjoittaa se nykyisten tietojen perusteella."
+        },
+        "entries": {
+          "title": "Merkinnät",
+          "text": "Aika, kurssi, nopeus, sää, ilmanpaine, syvyys, sijainti, loki, käyttötunnit ja muistiinpano."
+        }
+      }
+    },
+    "legend": {
+      "title": "Selite",
+      "intro": "Mitä 3D-näkymän värit, nauhat ja vyöhykkeet tarkoittavat."
+    }
+  },
+  "infoPanel": {
+    "ownBoat": "Oma vene",
+    "heading": "Keulasuunta",
+    "range": "Etäisyys",
+    "callsign": "Kutsutunnus",
+    "beam": "Leveys",
+    "state": "Tila",
+    "latitude": "Lev.",
+    "longitude": "Pit.",
+    "status": {
+      "giveWay": "Yhteentörmäyksen vaara",
+      "yields": "Se väistää",
+      "close": "Lähellä, ei yhteentörmäyksen vaaraa"
+    },
+    "category": {
+      "power": "Konealus",
+      "sail": "Purjealus",
+      "fishing": "Kalastava alus",
+      "restricted": "Ohjailukyvyltään rajoitettu",
+      "distress": "Hätälähetin (SART, MOB, EPIRB)",
+      "unknown": "Tyyppi tuntematon"
+    },
+    "navState": {
+      "motoring": "Konevoimalla",
+      "sailing": "Purjeilla",
+      "fishing": "Kalastaa",
+      "anchored": "Ankkurissa",
+      "moored": "Kiinnittyneenä",
+      "aground": "Karilla",
+      "notUnderCommand": "Ohjailukyvytön",
+      "restrictedManouverability": "Ohjailukyvyltään rajoitettu",
+      "constrainedByDraft": "Syväyksensä rajoittama"
+    }
+  },
   "sky": {
     "moon": "Kuu",
     "venus": "Venus",
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturnus"
+  },
+  "sceneScale": {
+    "help": "Veneen ympäristön mittakaava: − tuo AIS-kohteet, merkit ja merenpohjan lähemmäs; + levittää niitä ja syventää merenpohjaa. Kaksoisnapsautus: 1:1.",
+    "closer": "Lähemmäs",
+    "wider": "Laajemmalle"
+  },
+  "waypointPicker": {
+    "button": "Aseta määränpää",
+    "hint": "Napauta merta asettaaksesi määränpään (reittinauha ja laylinet seuraavat sitä).",
+    "set": "Määränpää {{name}}, etäisyys {{distance}} NM",
+    "failed": "Määränpäätä ei asetettu: {{error}}",
+    "description": "Asetettu 3D-näkymästä",
+    "clear": "Poista määränpää",
+    "cleared": "Määränpää poistettu",
+    "clearFailed": "Määränpäätä ei poistettu: {{error}}"
+  },
+  "viewButtons": {
+    "recenter": "Keskitä veneeseen"
   },
   "bomea": {
     "intro": "Bomea on vapaa venetietosanakirja 3D-malleineen ja lokikirja veneenomistajille. Näytä venemallisi 3D-näkymässä ja säilytä aluksella tallennetut matkat ja tankkaukset veneesi lokikirjassa.",

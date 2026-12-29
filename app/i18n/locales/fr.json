@@ -111,8 +111,8 @@
     "model": "Modèle",
     "capabilities": "Capacités",
     "advanced": "Avancé",
-    "debugMode": "Mode débogage",
-    "debugModeDesc": "Verbosité système",
+    "debugMode": "Mode démo",
+    "debugModeDesc": "Valeurs d'exemple sur tous les écrans : ne pas naviguer avec",
     "critical": "Critique",
     "factoryReset": "Réinitialisation usine",
     "factoryResetDesc": "Rétablir le stockage local par défaut",
@@ -1284,7 +1284,7 @@
       "spots": {
         "tabs": {
           "title": "Onglets",
-          "text": "Chronologie, entrées, flotte et voyages passés (à rejouer dans la vue 3D)."
+          "text": "Chronologie, entrées, analyse du bord et voyages passés (à rejouer dans la vue 3D)."
         },
         "add": {
           "title": "Nouvelle entrée",

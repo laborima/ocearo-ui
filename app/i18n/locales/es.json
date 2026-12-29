@@ -111,8 +111,8 @@
     "model": "Modelo",
     "capabilities": "Capacidades",
     "advanced": "Avanzado",
-    "debugMode": "Modo depuración",
-    "debugModeDesc": "Verbosidad del sistema",
+    "debugMode": "Modo demo",
+    "debugModeDesc": "Valores de ejemplo en todas las pantallas: no navegue con él",
     "critical": "Crítico",
     "factoryReset": "Restablecer de fábrica",
     "factoryResetDesc": "Restablecer almacenamiento local a valores predeterminados",
@@ -321,6 +321,8 @@
     "failedToTack": "Error en la virada: {{message}}",
     "failedToGybe": "Error en la trasluchada: {{message}}",
     "failedToSaveConfig": "Error al guardar configuración del mando: {{message}}",
+    "serverUnreachable": "El servidor Signal K no responde ({{url}}): compruebe la dirección en los ajustes y la red. Esta vista es de solo lectura.",
+    "accessDenied": "El servidor Signal K ({{url}}) deniega el acceso al piloto automático: compruebe el inicio de sesión en los ajustes. Esta vista es de solo lectura.",
     "providerMissing": "No hay proveedor de piloto automático instalado en el servidor Signal K — esta vista es de solo lectura.",
     "providerMissingButDetected": "Piloto detectado en el bus NMEA2000, pero no hay proveedor de piloto automático en el servidor Signal K — mandos desactivados.",
     "noDeviceRegistered": "La API del piloto responde pero no hay ningún dispositivo registrado — revise la configuración del plugin proveedor.",
@@ -547,7 +549,7 @@
     "cruiseTimeline": "Cronología del crucero",
     "aiAuto": "IA auto",
     "manual": "Manual",
-    "fleetIntelligence": "Inteligencia de flota",
+    "fleetIntelligence": "Análisis de la travesía",
     "aiPoweredAnalysis": "Análisis de misión y optimización operativa con IA",
     "selectOperation": "Seleccionar operación",
     "neuralProcessing": "Procesamiento neuronal en curso...",
@@ -812,6 +814,7 @@
   "laylines": {
     "tack": "Virada",
     "gybe": "Trasluchada",
+    "forecastWind": "viento previsto",
     "port": "Amurado a babor",
     "starboard": "Amurado a estribor"
   },
@@ -922,7 +925,9 @@
   },
   "manual": {
     "unavailable": "No se pueden cargar los manuales.",
-    "none": "No hay manuales instalados."
+    "none": "No hay manuales instalados.",
+    "openNewTab": "Abrir en una pestaña nueva",
+    "online": "El manual en línea, siempre de la última versión. Se abre en una pestaña nueva y necesita conexión a internet."
   },
   "offline": {
     "title": "Datos sin conexión",
@@ -949,12 +954,411 @@
     "chartDepth": "carta {{depth}} m",
     "levelFromSounder": "nivel según la sonda"
   },
+  "guide": {
+    "tab": "Guía de Ocearo",
+    "previousSpot": "Anterior",
+    "nextSpot": "Siguiente",
+    "start": {
+      "title": "Primeros pasos",
+      "intro": "Ocearo muestra en 3D y en directo su barco, el mar y el tráfico a partir de los datos de un servidor Signal K. Cinco cosas que conviene saber antes de soltar amarras.",
+      "steps": {
+        "connect": {
+          "title": "Conectar a Signal K",
+          "text": "Instalado en el servidor Signal K del barco, Ocearo se conecta solo. Si lo abre desde otro sitio, introduzca la dirección del servidor en Sistema › Ajustes (por ejemplo 192.168.1.10:3000, o demo.signalk.org para probar)."
+        },
+        "demo": {
+          "title": "Modo demo",
+          "text": "Sin servidor, el modo demo (Sistema › Ajustes) llena las pantallas con valores de ejemplo. Desactívelo en cuanto navegue con datos reales: los valores de ejemplo se mezclarían con los suyos."
+        },
+        "views": {
+          "title": "Vista del barco, vista dividida, vista completa",
+          "text": "El menú Apps alterna entre la vista 3D sola, la vista 3D junto a una página (panel de control, carta, cuaderno de bitácora…) y la página sola. Su elección se conserva en el próximo arranque."
+        },
+        "phone": {
+          "title": "En un teléfono",
+          "text": "La vista 3D ocupa la pantalla. Los botones dan acceso al modo, al MOB, a las capas, al globo y al menú Apps, que reúne todas las páginas y los ajustes. Toque la marea o la previsión para abrirlas. En un iPhone, añada Ocearo a la pantalla de inicio para verlo a pantalla completa."
+        },
+        "settings": {
+          "title": "Póngalo a su gusto",
+          "text": "En Ajustes: el modelo de su barco y sus polares, las unidades, el tema (día, oscuro, rojo nocturno o automático según el sol), el estilo del HUD, las distancias de alerta AIS y los enlaces a sus aplicaciones de carta e instrumentos."
+        }
+      }
+    },
+    "view": {
+      "title": "Vista 3D",
+      "intro": "La pantalla principal: su barco en 3D, los valores que necesita ahora y el mar a su alrededor. Toque un número para ver qué muestra.",
+      "spots": {
+        "toolbar": {
+          "title": "Modos y capas",
+          "text": "Modos navegación, vigilancia de ancla y puerto; después el tema, el fondo (mar, cuadrícula, carta 3D) y las capas: AIS, viento, corrientes, laylines, polar, boyas. Un punto bajo un botón indica que está activado."
+        },
+        "speed": {
+          "title": "Velocidad",
+          "text": "El número grande es su velocidad. Tóquelo para cambiar entre velocidad sobre el fondo (SOG), velocidad efectiva (VMG), velocidad en el agua (STW) y porcentaje de la velocidad polar."
+        },
+        "values": {
+          "title": "Valores del modo",
+          "text": "Navegando: rumbo, viento, ángulo aparente y distancia al waypoint; fondeado: posición, borneo y radio de alarma; en puerto: los valores de atraque."
+        },
+        "legend": {
+          "title": "Leyenda",
+          "text": "Abre el significado de cada color y cinta de la escena. La última sección de esta guía también los enumera."
+        },
+        "sky": {
+          "title": "Sol, UV, hora, batería",
+          "text": "Próximo amanecer u ocaso, el índice UV, la hora del barco (GPS) y la batería de servicio. Toque la batería para pasar a los depósitos."
+        },
+        "sails": {
+          "title": "Velas y trimado",
+          "text": "Las velas siguen el ángulo del viento. Los catavientos, la bolsa («Bolsa 11%») y las posiciones de los carros ayudan a trimar; las escotas y el backstay pasan de verde a rojo con la carga."
+        },
+        "ais": {
+          "title": "Tráfico AIS",
+          "text": "Barcos y embarcaciones a menos de 5 km, en su posición y rumbo reales. Toque uno para ver su nombre, distancia, punto de máxima aproximación (CPA, TCPA), velocidad y rumbo."
+        },
+        "compass": {
+          "title": "Compás y viento",
+          "text": "La rosa gira con el rumbo. Las flechas de su borde indican el viento real y el aparente con sus velocidades; las marcas señalan las laylines y el rumbo al waypoint."
+        },
+        "wake": {
+          "title": "Estela",
+          "text": "Su color indica el porcentaje de la velocidad polar que alcanza: verde 95 % o más, amarillo de 80 a 95 %, rojo por debajo."
+        },
+        "depth": {
+          "title": "Profundidad",
+          "text": "Profundidad actual y de los últimos 10 minutos, en rojo si hay poca agua, con el ritmo al que disminuye. En un teléfono es un indicador en la parte inferior."
+        },
+        "tide": {
+          "title": "Marea",
+          "text": "Altura actual, subiendo o bajando, la curva del día, la próxima pleamar y bajamar y el coeficiente. En un teléfono es un indicador en la parte inferior."
+        },
+        "bottom": {
+          "title": "Sistema, voz, MOB",
+          "text": "Sistema abre los ajustes. Voz define lo que puede decir el asistente Ocearo (todo, solo seguridad, silencio). El aro rojo es el botón de hombre al agua."
+        },
+        "readings": {
+          "title": "Lecturas",
+          "text": "Temperaturas, presión, humedad y calidad del aire. Toque una lectura para ver la siguiente."
+        },
+        "shortcuts": {
+          "title": "Páginas",
+          "text": "Carta, meteorología, menú Apps, panel de control y esta ayuda. En un teléfono o una tableta pequeña están todos en el menú Apps."
+        }
+      }
+    },
+    "route": {
+      "title": "Ruta y rendimiento",
+      "intro": "Con un waypoint y sus polares, la escena muestra hacia dónde va y lo rápido que podría llegar.",
+      "spots": {
+        "toggles": {
+          "title": "Polar y laylines",
+          "text": "El botón de capas activa la polar con el rumbo ideal y las laylines."
+        },
+        "waypoint": {
+          "title": "Distancia al waypoint",
+          "text": "De la ruta activa de su plotter o de Signal K."
+        },
+        "route": {
+          "title": "Ruta",
+          "text": "La cinta azul de galones lleva al siguiente waypoint."
+        },
+        "isochrones": {
+          "title": "Polar",
+          "text": "Adónde le lleva cada rumbo en 5, 10, 15 y 20 minutos, según su polar, el viento y la corriente: rojo el más lento, verde el más rápido, rayado contra el viento. La línea amarilla es el rumbo ideal hacia el waypoint."
+        },
+        "laylines": {
+          "title": "Laylines",
+          "text": "Los bordos que alcanzan el waypoint: rojo amurado a babor, verde amurado a estribor."
+        },
+        "wake": {
+          "title": "Rendimiento",
+          "text": "El color de la estela indica qué parte de la velocidad polar está consiguiendo."
+        }
+      }
+    },
+    "traffic": {
+      "title": "Tráfico y reglas de rumbo y gobierno",
+      "intro": "Cada blanco AIS se colorea según lo que exigen las reglas de rumbo y gobierno, y Ocearo le avisa cuando debe apartarse.",
+      "spots": {
+        "toggle": {
+          "title": "AIS",
+          "text": "Muestra u oculta el tráfico (también fondeado y en puerto)."
+        },
+        "banner": {
+          "title": "Debe ceder el paso",
+          "text": "Su casco se vuelve naranja y este banner nombra el buque y la regla. Maniobre pronto y con claridad."
+        },
+        "yields": {
+          "title": "Ellos se apartan",
+          "text": "Violeta: riesgo de abordaje, el otro buque debe apartarse; la flecha muestra la maniobra que se espera de él. Mantenga su rumbo y velocidad, y vigile."
+        },
+        "tags": {
+          "title": "Etiquetas",
+          "text": "Nombre o tipo, quién se aparta y la regla (12, 13, 15, 18…)."
+        },
+        "danger": {
+          "title": "Nos apartamos nosotros",
+          "text": "Rojo: riesgo de abordaje y le corresponde a usted apartarse. Naranja: cerca pero sin riesgo. Blanco: sin riesgo."
+        },
+        "advice": {
+          "title": "Consejo",
+          "text": "Un cambio de rumbo sugerido, o reducir la velocidad cuando ninguna caída libra a todos los buques. Solo un consejo: el patrón sigue siendo usted."
+        }
+      }
+    },
+    "anchor": {
+      "title": "Vigilancia de ancla",
+      "intro": "Fondeado, Ocearo dibuja el círculo de borneo y el radio de alarma alrededor del ancla, y muestra la traza del barco.",
+      "spots": {
+        "button": {
+          "title": "Modo fondeo",
+          "text": "Pasa a la vigilancia de ancla. La posición del ancla y el radio de alarma vienen del servidor (ocearo-core o el plugin de alarma de fondeo); sin él, el círculo se queda gris donde pulsó el botón y ninguna alarma lo vigila."
+        },
+        "position": {
+          "title": "Posición y hora",
+          "text": "Para el cuaderno de bitácora o una llamada por radio."
+        },
+        "values": {
+          "title": "Viento, borneo, radio de alarma",
+          "text": "Velocidad del viento real, distancia al ancla y el radio a partir del cual suena la alarma."
+        },
+        "alarm": {
+          "title": "Círculo de alarma",
+          "text": "Se colorea cuando el barco garrea y sale de él; suena la alarma de fondeo del servidor y el asistente de voz le avisa."
+        },
+        "swing": {
+          "title": "Círculo de borneo",
+          "text": "El espacio que barre su barco con la línea de fondeo largada."
+        },
+        "track": {
+          "title": "Traza",
+          "text": "Por dónde ha estado el barco desde que fondeó: una traza que se va abriendo indica que garrea."
+        },
+        "anchorPoint": {
+          "title": "Ancla",
+          "text": "La posición del ancla y la línea de fondeo desde la proa."
+        }
+      }
+    },
+    "parking": {
+      "title": "Puerto",
+      "intro": "Como la vista de aparcamiento de un coche: su trayectoria prevista, el amarre al que apunta y la guía para atracar.",
+      "spots": {
+        "button": {
+          "title": "Modo puerto",
+          "text": "Una vista cenital cercana al barco, para maniobrar en el puerto deportivo."
+        },
+        "berth": {
+          "title": "Amarre virtual",
+          "text": "El amarre al que apunta, colocado delante del barco."
+        },
+        "path": {
+          "title": "Trayectoria prevista",
+          "text": "Adónde va el barco con el timón y la velocidad actuales."
+        },
+        "wind": {
+          "title": "Viento",
+          "text": "Flechas de viento real y aparente: lo que le separa del pantalán o le empuja contra él."
+        },
+        "depth": {
+          "title": "Profundidad",
+          "text": "En rojo si hay poca agua."
+        },
+        "guidance": {
+          "title": "Guiado",
+          "text": "Alineado, demasiado a la izquierda o a la derecha, distancia a la entrada."
+        },
+        "types": {
+          "title": "Tipo de amarre",
+          "text": "De proa, de popa, abarloado, boya de amarre, o colocar el amarre delante."
+        }
+      }
+    },
+    "bathymetry": {
+      "title": "Carta 3D",
+      "intro": "El fondo marino en relieve a su alrededor, coloreado por profundidad, con la carta encima: levantamientos SHOM en Francia, EMODnet en Europa, mallas NOAA en el resto y cartas náuticas NOAA en aguas de EE. UU.",
+      "spots": {
+        "button": {
+          "title": "Fondo",
+          "text": "Este botón va cambiando el fondo de la escena: el mar, una cuadrícula simple y la carta 3D."
+        },
+        "coast": {
+          "title": "Costa",
+          "text": "La tierra en relieve en el horizonte."
+        },
+        "soundings": {
+          "title": "Sondas",
+          "text": "Profundidades en metros con la marea actual, del levantamiento más detallado de la zona (SHOM en Francia, descargado por ocearo-core)."
+        },
+        "seabed": {
+          "title": "Fondo marino",
+          "text": "Relieve y color según la profundidad: cuanto más claro, menos agua. El agua demasiado somera para su calado aparece rayada en naranja."
+        },
+        "keel": {
+          "title": "Bajo la quilla",
+          "text": "La línea hasta el fondo con la profundidad justo debajo del barco."
+        }
+      }
+    },
+    "weather": {
+      "title": "Viento y corrientes",
+      "intro": "La previsión a 48 horas del viento (Open-Meteo, con los colores de Windy) y de las corrientes (Mercator, mareas incluidas), sobre cualquier fondo. Se descarga con internet y se guarda a bordo.",
+      "spots": {
+        "button": {
+          "title": "Capas",
+          "text": "Activa el viento, las corrientes, el tráfico AIS, las laylines, la polar y las boyas, sobre cualquier fondo."
+        },
+        "slider": {
+          "title": "Previsión",
+          "text": "Deslícese por las próximas 48 horas. Las curvas dan el viento (verde) y la corriente (amarillo) en el barco, con los valores de la hora elegida al lado."
+        },
+        "wind": {
+          "title": "El viento",
+          "text": "El aire corre con el viento; las rachas lo atraviesan como capas más densas. Desde más alto, las flechas dan la velocidad en nudos: borde rojo, arrecia en la próxima hora; azul, amaina."
+        },
+        "current": {
+          "title": "Corrientes",
+          "text": "El agua se colorea según la corriente, clara en el repunte; sus flechas dan la dirección y la velocidad, e indican «Repunte» cuando se detiene."
+        }
+      }
+    },
+    "mob": {
+      "title": "Hombre al agua",
+      "intro": "Una pulsación marca la posición. Ocearo muestra la deriva estimada de la persona y el camino de vuelta.",
+      "spots": {
+        "button": {
+          "title": "Botón MOB",
+          "text": "Marca la posición, da la alarma en todas las pantallas y pone en marcha el cronómetro."
+        },
+        "alert": {
+          "title": "Alerta",
+          "text": "Tiempo transcurrido, distancia y demora hasta la persona. Reconocer detiene el sonido; Ir al MOB fija a la persona como destino cuando el servidor ofrece la API de rumbo (Course API)."
+        },
+        "marker": {
+          "title": "Posición estimada",
+          "text": "Dónde debería estar ahora la persona, con el tiempo y la distancia."
+        },
+        "drift": {
+          "title": "Deriva",
+          "text": "Desde el punto de caída, arrastrada por la corriente y el viento."
+        },
+        "return": {
+          "title": "Camino de vuelta",
+          "text": "La ruta hacia la posición estimada."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Panel de control",
+      "intro": "Junto a la vista 3D: el tráfico como radar, la meteorología y el rumbo.",
+      "spots": {
+        "view": {
+          "title": "Vista 3D",
+          "text": "Sigue en directo a la izquierda en vista dividida."
+        },
+        "radar": {
+          "title": "Radar AIS",
+          "text": "Los blancos a su alrededor, los más cercanos primero, con sus nombres."
+        },
+        "range": {
+          "title": "Alcance",
+          "text": "Alcance del radar en millas náuticas."
+        },
+        "tactical": {
+          "title": "Buques más cercanos",
+          "text": "Distancia y punto de máxima aproximación (CPA) de cada uno."
+        },
+        "weather": {
+          "title": "Meteorología",
+          "text": "Condiciones actuales y viento previsto."
+        },
+        "course": {
+          "title": "Rumbo",
+          "text": "Distancia y demora al waypoint, error transversal y VMG."
+        }
+      }
+    },
+    "logbook": {
+      "title": "Cuaderno de bitácora",
+      "intro": "El cuaderno de bitácora que ocearo-core guarda en el servidor del barco: entradas automáticas de alertas y cruces AIS, sus propias entradas y las travesías.",
+      "spots": {
+        "tabs": {
+          "title": "Pestañas",
+          "text": "Cronología, entradas, análisis de la travesía y travesías pasadas (reproduzca una en la vista 3D)."
+        },
+        "add": {
+          "title": "Nueva entrada",
+          "text": "Añada una entrada a mano o deje que el asistente redacte una con los datos actuales."
+        },
+        "entries": {
+          "title": "Entradas",
+          "text": "Hora, rumbo, velocidad, meteorología, presión, profundidad, posición, corredera, horas de motor y la nota."
+        }
+      }
+    },
+    "legend": {
+      "title": "Leyenda",
+      "intro": "Qué significan los colores, cintas y bandas de la vista 3D."
+    }
+  },
+  "infoPanel": {
+    "ownBoat": "Nuestro barco",
+    "heading": "Rumbo",
+    "range": "Distancia",
+    "callsign": "Indicativo",
+    "beam": "Manga",
+    "state": "Estado",
+    "latitude": "Lat",
+    "longitude": "Lon",
+    "status": {
+      "giveWay": "Riesgo de abordaje",
+      "yields": "Se aparta él",
+      "close": "Cerca, sin riesgo de abordaje"
+    },
+    "category": {
+      "power": "De propulsión mecánica",
+      "sail": "De vela",
+      "fishing": "Pesquero",
+      "restricted": "Capacidad de maniobra restringida",
+      "distress": "Radiobaliza de socorro (SART, MOB, EPIRB)",
+      "unknown": "Tipo desconocido"
+    },
+    "navState": {
+      "motoring": "A motor",
+      "sailing": "A vela",
+      "fishing": "Pescando",
+      "anchored": "Fondeado",
+      "moored": "Amarrado",
+      "aground": "Varado",
+      "notUnderCommand": "Sin gobierno",
+      "restrictedManouverability": "Capacidad de maniobra restringida",
+      "constrainedByDraft": "Restringido por su calado"
+    }
+  },
   "sky": {
     "moon": "Luna",
     "venus": "Venus",
     "mars": "Marte",
     "jupiter": "Júpiter",
     "saturn": "Saturno"
+  },
+  "sceneScale": {
+    "help": "Escala del mundo alrededor del barco: − acerca los blancos AIS, las balizas y el fondo marino; + los separa y da más profundidad al fondo. Doble clic: 1:1.",
+    "closer": "Más cerca",
+    "wider": "Más amplio"
+  },
+  "waypointPicker": {
+    "button": "Fijar destino",
+    "hint": "Toque el mar para fijar el destino (la cinta de ruta y las laylines lo siguen).",
+    "set": "Destino {{name}} a {{distance}} NM",
+    "failed": "Destino no fijado: {{error}}",
+    "description": "Fijado desde la vista 3D",
+    "clear": "Borrar el destino",
+    "cleared": "Destino borrado",
+    "clearFailed": "Destino no borrado: {{error}}"
+  },
+  "viewButtons": {
+    "recenter": "Volver a centrar en el barco"
   },
   "bomea": {
     "intro": "Bomea es una enciclopedia libre de barcos con modelos 3D y un cuaderno de bitácora para propietarios. Muestre su modelo de barco en la vista 3D y guarde las travesías y repostajes registrados a bordo en el cuaderno de su barco.",

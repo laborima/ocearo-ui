@@ -111,8 +111,8 @@
     "model": "Model",
     "capabilities": "Capabilities",
     "advanced": "Advanced",
-    "debugMode": "Debug Mode",
-    "debugModeDesc": "System-wide verbosity",
+    "debugMode": "Demo mode",
+    "debugModeDesc": "Example values on every screen: do not sail with it",
     "critical": "Critical",
     "factoryReset": "Factory Reset",
     "factoryResetDesc": "Revert all local storage to defaults",
@@ -1284,7 +1284,7 @@
       "spots": {
         "tabs": {
           "title": "Tabs",
-          "text": "Timeline, entries, fleet, and past voyages (replay one in the 3D view)."
+          "text": "Timeline, entries, voyage analysis, and past voyages (replay one in the 3D view)."
         },
         "add": {
           "title": "New entry",

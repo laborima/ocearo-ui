@@ -111,8 +111,8 @@
     "model": "Model",
     "capabilities": "Mogelijkheden",
     "advanced": "Geavanceerd",
-    "debugMode": "Debugmodus",
-    "debugModeDesc": "Systeembrede uitgebreidheid",
+    "debugMode": "Demomodus",
+    "debugModeDesc": "Voorbeeldwaarden op alle schermen: vaar er niet mee",
     "critical": "Kritiek",
     "factoryReset": "Fabrieksinstellingen",
     "factoryResetDesc": "Lokale opslag herstellen naar standaard",
@@ -321,6 +321,8 @@
     "failedToTack": "Overstag mislukt: {{message}}",
     "failedToGybe": "Gijpen mislukt: {{message}}",
     "failedToSaveConfig": "Controllerconfiguratie opslaan mislukt: {{message}}",
+    "serverUnreachable": "De Signal K-server antwoordt niet ({{url}}) — controleer het adres in de instellingen en het netwerk. Deze weergave is alleen-lezen.",
+    "accessDenied": "De Signal K-server ({{url}}) weigert de toegang tot de stuurautomaat — controleer de aanmelding in de instellingen. Deze weergave is alleen-lezen.",
     "providerMissing": "Geen stuurautomaat-provider geïnstalleerd op de Signal K server — deze weergave is alleen-lezen.",
     "providerMissingButDetected": "Stuurautomaat gevonden op de NMEA2000-bus, maar geen provider geïnstalleerd op de Signal K server — bediening uitgeschakeld.",
     "noDeviceRegistered": "De stuurautomaat-API antwoordt maar er is geen apparaat geregistreerd — controleer de configuratie van de provider-plugin.",
@@ -547,7 +549,7 @@
     "cruiseTimeline": "Vaartchronologie",
     "aiAuto": "AI auto",
     "manual": "Handmatig",
-    "fleetIntelligence": "Vlootintelligentie",
+    "fleetIntelligence": "Reisanalyse",
     "aiPoweredAnalysis": "AI-gestuurde missieanalyse en operationele optimalisatie",
     "selectOperation": "Selecteer operatie",
     "neuralProcessing": "Neurale verwerking bezig...",
@@ -812,6 +814,7 @@
   "laylines": {
     "tack": "Overstag",
     "gybe": "Gijpen",
+    "forecastWind": "verwachte wind",
     "port": "Over bakboord",
     "starboard": "Over stuurboord"
   },
@@ -922,7 +925,9 @@
   },
   "manual": {
     "unavailable": "De handleidingen kunnen niet worden geladen.",
-    "none": "Geen handleiding geïnstalleerd."
+    "none": "Geen handleiding geïnstalleerd.",
+    "openNewTab": "Openen in nieuw tabblad",
+    "online": "De online handleiding, altijd voor de nieuwste versie. Ze opent in een nieuw tabblad en heeft een internetverbinding nodig."
   },
   "offline": {
     "title": "Offline gegevens",
@@ -949,12 +954,411 @@
     "chartDepth": "kaart {{depth}} m",
     "levelFromSounder": "niveau volgens dieptemeter"
   },
+  "guide": {
+    "tab": "Ocearo-gids",
+    "previousSpot": "Vorige",
+    "nextSpot": "Volgende",
+    "start": {
+      "title": "Eerste stappen",
+      "intro": "Ocearo toont uw boot, de zee en het verkeer live in 3D met de gegevens van een Signal K-server. Vijf dingen om te weten voor u losgooit.",
+      "steps": {
+        "connect": {
+          "title": "Verbinden met Signal K",
+          "text": "Geïnstalleerd op de Signal K-server van de boot verbindt Ocearo vanzelf. Opent u het van elders, voer dan het serveradres in bij Systeem › Instellingen (bijvoorbeeld 192.168.1.10:3000, of demo.signalk.org om te proberen)."
+        },
+        "demo": {
+          "title": "Demomodus",
+          "text": "Zonder server vult de demomodus (Systeem › Instellingen) de schermen met voorbeeldwaarden. Zet hem uit zodra u met echte gegevens vaart: de voorbeeldwaarden zouden zich met de uwe vermengen."
+        },
+        "views": {
+          "title": "Bootweergave, gesplitste weergave, volledige weergave",
+          "text": "Het menu Apps schakelt tussen alleen de 3D-weergave, de 3D-weergave naast een pagina (dashboard, kaart, logboek…) en alleen de pagina. Uw keuze blijft bij de volgende start bewaard."
+        },
+        "phone": {
+          "title": "Op een telefoon",
+          "text": "De 3D-weergave vult het scherm. De knoppen geven de modus, MOB, de lagen, de wereldbol en het menu Apps, met alle pagina's en de instellingen. Tik op het getij of de verwachting om ze te openen. Zet Ocearo op een iPhone op het beginscherm voor volledig scherm."
+        },
+        "settings": {
+          "title": "Maak het u eigen",
+          "text": "In Instellingen: uw bootmodel en zijn polaire diagrammen, eenheden, thema (dag, donker, rode nacht of automatisch volgens de zon), de HUD-stijl, de AIS-alarmafstanden en de links naar uw kaart- en instrumentenapps."
+        }
+      }
+    },
+    "view": {
+      "title": "3D-weergave",
+      "intro": "Het hoofdscherm: uw boot in 3D, de waarden die u nu nodig hebt en de zee om u heen. Tik op een getal om te zien wat het toont.",
+      "spots": {
+        "toolbar": {
+          "title": "Modi en lagen",
+          "text": "Zeil-, ankerwacht- en havenmodus, dan het thema, de ondergrond (zee, raster, 3D-kaart) en de lagen: AIS, wind, stroming, laylines, polair, boeien. Een stip onder een knop betekent dat hij aan staat."
+        },
+        "speed": {
+          "title": "Snelheid",
+          "text": "Het grote getal is uw snelheid. Tik erop om te wisselen tussen vaart over de grond (SOG), nuttige snelheid (VMG), vaart door het water (STW) en het aandeel van de polaire snelheid."
+        },
+        "values": {
+          "title": "Waarden van de modus",
+          "text": "Onder zeil koers, wind, schijnbare hoek en afstand tot het waypoint; voor anker positie, zwaaien en alarmstraal; in de haven de aanlegwaarden."
+        },
+        "legend": {
+          "title": "Legenda",
+          "text": "Toont de betekenis van elke kleur en elk lint in het beeld. Het laatste deel van deze gids somt ze ook op."
+        },
+        "sky": {
+          "title": "Zon, UV, tijd, accu",
+          "text": "Volgende zonsopkomst of -ondergang, de UV-index, de boordtijd (GPS) en de boordaccu. Tik op de accu om naar de tanks te gaan."
+        },
+        "sails": {
+          "title": "Zeilen en trim",
+          "text": "De zeilen volgen de windhoek. Tell-tales, bolling („Bolling 11%“) en de stand van de leioogwagens helpen bij het trimmen; schoten en achterstag verkleuren met de belasting van groen naar rood."
+        },
+        "ais": {
+          "title": "AIS-verkeer",
+          "text": "Schepen en boten binnen 5 km, op hun echte plaats en met hun koers. Tik op een schip voor naam, afstand, dichtste nadering (CPA, TCPA), snelheid en koers."
+        },
+        "compass": {
+          "title": "Kompas en wind",
+          "text": "De roos draait mee met de koers. Pijlen aan de rand geven de ware en schijnbare wind met hun snelheid; de merktekens tonen de laylines en de koers naar het waypoint."
+        },
+        "wake": {
+          "title": "Zog",
+          "text": "Gekleurd naar het bereikte aandeel van de polaire snelheid: groen vanaf 95 %, geel 80 tot 95 %, rood daaronder."
+        },
+        "depth": {
+          "title": "Diepte",
+          "text": "Diepte nu en over de laatste 10 minuten, rood bij ondiep water, met de snelheid waarmee het ondieper wordt. Op een telefoon een meter onderaan."
+        },
+        "tide": {
+          "title": "Getij",
+          "text": "Huidige hoogte, stijgend of dalend, de dagcurve, volgend hoog- en laagwater en de coëfficiënt. Op een telefoon een meter onderaan."
+        },
+        "bottom": {
+          "title": "Systeem, spraak, MOB",
+          "text": "Systeem opent de instellingen. Spraak bepaalt wat de Ocearo-assistent mag zeggen (alles, alleen veiligheid, stilte). De rode ring is de man-over-boordknop."
+        },
+        "readings": {
+          "title": "Meetwaarden",
+          "text": "Temperaturen, druk, vochtigheid en luchtkwaliteit. Tik op een waarde om de volgende te zien."
+        },
+        "shortcuts": {
+          "title": "Pagina's",
+          "text": "Kaart, weer, menu Apps, dashboard en deze help. Op een telefoon of kleine tablet staan ze allemaal in het menu Apps."
+        }
+      }
+    },
+    "route": {
+      "title": "Route en prestaties",
+      "intro": "Met een waypoint en uw polaire diagrammen toont het beeld waar u heen gaat en hoe snel u er kunt zijn.",
+      "spots": {
+        "toggles": {
+          "title": "Polair en laylines",
+          "text": "De knop Lagen zet het polaire diagram met de beste koers en de laylines aan."
+        },
+        "waypoint": {
+          "title": "Afstand tot het waypoint",
+          "text": "Uit de actieve route van uw kaartplotter of van Signal K."
+        },
+        "route": {
+          "title": "Route",
+          "text": "Het blauwe pijlenlint leidt naar het volgende waypoint."
+        },
+        "isochrones": {
+          "title": "Polair",
+          "text": "Waar elke koers u brengt in 5, 10, 15 en 20 minuten, volgens uw polair diagram, de wind en de stroming: rood het traagst, groen het snelst, gearceerd recht tegen de wind in. De gele lijn is de beste koers naar het waypoint."
+        },
+        "laylines": {
+          "title": "Laylines",
+          "text": "De slagen die het waypoint halen: rood over bakboord, groen over stuurboord."
+        },
+        "wake": {
+          "title": "Prestaties",
+          "text": "De kleur van het zog toont hoeveel van de polaire snelheid u haalt."
+        }
+      }
+    },
+    "traffic": {
+      "title": "Verkeer en uitwijkregels",
+      "intro": "Elk AIS-doel is gekleurd naar wat de uitwijkregels verwachten, en Ocearo zegt wanneer u moet uitwijken.",
+      "spots": {
+        "toggle": {
+          "title": "AIS",
+          "text": "Toont of verbergt het verkeer (ook voor anker en in de haven)."
+        },
+        "banner": {
+          "title": "U moet uitwijken",
+          "text": "Uw romp wordt oranje en deze banner noemt het schip en de regel. Handel tijdig en duidelijk."
+        },
+        "yields": {
+          "title": "Zij wijken uit",
+          "text": "Paars: aanvaringsgevaar, het andere schip moet uitwijken; de pijl toont de manoeuvre die ervan verwacht wordt. Houd koers en vaart aan en blijf uitkijken."
+        },
+        "tags": {
+          "title": "Labels",
+          "text": "Naam of type, wie moet uitwijken en de regel (12, 13, 15, 18…)."
+        },
+        "danger": {
+          "title": "Wij wijken uit",
+          "text": "Rood: aanvaringsgevaar en het is aan u. Oranje: dichtbij maar geen gevaar. Wit: geen gevaar."
+        },
+        "advice": {
+          "title": "Advies",
+          "text": "Een voorgestelde koerswijziging, of vaart minderen als geen enkele draai alle schepen vrijmaakt. Alleen een advies: u blijft de schipper."
+        }
+      }
+    },
+    "anchor": {
+      "title": "Ankerwacht",
+      "intro": "Voor anker tekent Ocearo de zwaaicirkel en de alarmstraal rond het anker en toont het spoor van de boot.",
+      "spots": {
+        "button": {
+          "title": "Ankermodus",
+          "text": "Schakelt naar de ankerwacht. De ankerpositie en de alarmstraal komen van de server (ocearo-core of de ankeralarm-plugin); zonder server blijft de cirkel grijs op de plek waar u op de knop drukte, en geen enkel alarm bewaakt hem."
+        },
+        "position": {
+          "title": "Positie en tijd",
+          "text": "Voor het logboek of een oproep over de marifoon."
+        },
+        "values": {
+          "title": "Wind, zwaaien, alarmstraal",
+          "text": "Ware windsnelheid, afstand tot het anker en de straal waarbuiten het alarm klinkt."
+        },
+        "alarm": {
+          "title": "Alarmcirkel",
+          "text": "Krijgt kleur wanneer de boot er krabbend buiten raakt; het ankeralarm van de server klinkt en de spraakassistent waarschuwt u."
+        },
+        "swing": {
+          "title": "Zwaaicirkel",
+          "text": "De ruimte die uw boot bestrijkt met de uitgevierde ketting of lijn."
+        },
+        "track": {
+          "title": "Spoor",
+          "text": "Waar de boot sinds het ankeren is geweest: een uitwaaierend spoor betekent dat het anker krabt."
+        },
+        "anchorPoint": {
+          "title": "Anker",
+          "text": "De ankerpositie en de ankerlijn vanaf de boeg."
+        }
+      }
+    },
+    "parking": {
+      "title": "Haven",
+      "intro": "Zoals de parkeerweergave van een auto: uw voorspelde baan, de ligplaats waarop u mikt en begeleiding om aan te leggen.",
+      "spots": {
+        "button": {
+          "title": "Havenmodus",
+          "text": "Een bovenaanzicht dicht bij de boot, om in de jachthaven te manoeuvreren."
+        },
+        "berth": {
+          "title": "Virtuele ligplaats",
+          "text": "De ligplaats waarop u mikt, vóór de boot geplaatst."
+        },
+        "path": {
+          "title": "Voorspelde baan",
+          "text": "Waar de boot heen gaat met de huidige roerstand en snelheid."
+        },
+        "wind": {
+          "title": "Wind",
+          "text": "Pijlen voor ware en schijnbare wind: wat u van de steiger af of ertegenaan duwt."
+        },
+        "depth": {
+          "title": "Diepte",
+          "text": "Rood bij ondiep water."
+        },
+        "guidance": {
+          "title": "Begeleiding",
+          "text": "Uitgelijnd, te ver naar links of rechts, afstand tot de ingang."
+        },
+        "types": {
+          "title": "Type ligplaats",
+          "text": "Boeg naar de steiger, hek naar de steiger, langszij, meerboei, of de ligplaats vooruit plaatsen."
+        }
+      }
+    },
+    "bathymetry": {
+      "title": "3D-kaart",
+      "intro": "De zeebodem om u heen in reliëf, gekleurd naar diepte, met de kaart erover: SHOM-opnames in Frankrijk, EMODnet in Europa, NOAA-rasters elders, en NOAA-zeekaarten in wateren van de VS.",
+      "spots": {
+        "button": {
+          "title": "Ondergrond",
+          "text": "Deze knop wisselt de ondergrond van het beeld: de zee, een eenvoudig raster en de 3D-kaart."
+        },
+        "coast": {
+          "title": "Kust",
+          "text": "Het land in reliëf aan de horizon."
+        },
+        "soundings": {
+          "title": "Dieptecijfers",
+          "text": "Diepten in meters bij het huidige getij, uit de fijnste opname van het gebied (SHOM in Frankrijk, gedownload door ocearo-core)."
+        },
+        "seabed": {
+          "title": "Zeebodem",
+          "text": "Reliëf en kleur naar diepte: hoe lichter, hoe ondieper. Water dat te ondiep is voor uw diepgang is oranje gearceerd."
+        },
+        "keel": {
+          "title": "Onder de kiel",
+          "text": "De lijn tot de bodem met de diepte recht onder de boot."
+        }
+      }
+    },
+    "weather": {
+      "title": "Wind en stroming",
+      "intro": "De verwachting voor 48 uur van de wind (Open-Meteo, in de kleuren van Windy) en de stroming (Mercator, getij inbegrepen), over elke ondergrond. Gedownload met internet, aan boord bewaard.",
+      "spots": {
+        "button": {
+          "title": "Lagen",
+          "text": "Zet de wind, de stroming, het AIS-verkeer, de laylines, het polaire diagram en de boeien aan, over elke ondergrond."
+        },
+        "slider": {
+          "title": "Verwachting",
+          "text": "Schuif door de komende 48 uur. De curven geven de wind (groen) en de stroming (geel) bij de boot, met ernaast de waarden op het gekozen uur."
+        },
+        "wind": {
+          "title": "De wind",
+          "text": "De lucht beweegt met de wind mee; vlagen trekken erdoorheen als dichtere banen. Van hoger gezien geven pijlen de snelheid in knopen: rode rand, neemt binnen het uur toe; blauw, neemt af."
+        },
+        "current": {
+          "title": "Stroming",
+          "text": "Het water is gekleurd naar de stroming, licht bij kentering; de pijlen geven richting en snelheid en melden „Kentering“ als de stroom stilvalt."
+        }
+      }
+    },
+    "mob": {
+      "title": "Man over boord",
+      "intro": "Eén druk markeert de positie. Ocearo toont de geschatte drift van de persoon en de weg terug.",
+      "spots": {
+        "button": {
+          "title": "MOB-knop",
+          "text": "Markeert de positie, slaat alarm op alle schermen en start de tijdmeting."
+        },
+        "alert": {
+          "title": "Alarm",
+          "text": "Verstreken tijd, afstand en peiling naar de persoon. Bevestigen stopt het geluid; Naar MOB stelt de persoon in als bestemming als de server de koers-API biedt."
+        },
+        "marker": {
+          "title": "Geschatte positie",
+          "text": "Waar de persoon nu zou moeten zijn, met tijd en afstand."
+        },
+        "drift": {
+          "title": "Drift",
+          "text": "Vanaf de plek van de val, meegevoerd door stroming en wind."
+        },
+        "return": {
+          "title": "Weg terug",
+          "text": "De route naar de geschatte positie."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "intro": "Naast de 3D-weergave: het verkeer als radar, het weer en de koers.",
+      "spots": {
+        "view": {
+          "title": "3D-weergave",
+          "text": "Blijft in de gesplitste weergave links live."
+        },
+        "radar": {
+          "title": "AIS-radar",
+          "text": "Doelen om u heen, de dichtstbijzijnde eerst, met hun naam."
+        },
+        "range": {
+          "title": "Bereik",
+          "text": "Radarbereik in zeemijlen."
+        },
+        "tactical": {
+          "title": "Dichtstbijzijnde schepen",
+          "text": "Afstand en dichtste nadering (CPA) van elk schip."
+        },
+        "weather": {
+          "title": "Weer",
+          "text": "Huidige omstandigheden en de verwachte wind."
+        },
+        "course": {
+          "title": "Koers",
+          "text": "Afstand en peiling naar het waypoint, dwarsafwijking van de koerslijn en VMG."
+        }
+      }
+    },
+    "logbook": {
+      "title": "Logboek",
+      "intro": "Het logboek dat ocearo-core op de boordserver bijhoudt: automatische vermeldingen voor alarmen en AIS-ontmoetingen, uw eigen vermeldingen en de tochten.",
+      "spots": {
+        "tabs": {
+          "title": "Tabbladen",
+          "text": "Tijdlijn, notities, reisanalyse en eerdere reizen (speel er een af in de 3D-weergave)."
+        },
+        "add": {
+          "title": "Nieuwe vermelding",
+          "text": "Voeg met de hand een vermelding toe, of laat de assistent er een schrijven op basis van de huidige gegevens."
+        },
+        "entries": {
+          "title": "Vermeldingen",
+          "text": "Tijd, koers, snelheid, weer, druk, diepte, positie, log, motoruren en de notitie."
+        }
+      }
+    },
+    "legend": {
+      "title": "Legenda",
+      "intro": "Wat de kleuren, linten en banden van de 3D-weergave betekenen."
+    }
+  },
+  "infoPanel": {
+    "ownBoat": "Onze boot",
+    "heading": "Koers",
+    "range": "Afstand",
+    "callsign": "Roepnaam",
+    "beam": "Breedte",
+    "state": "Status",
+    "latitude": "Lat",
+    "longitude": "Lon",
+    "status": {
+      "giveWay": "Aanvaringsgevaar",
+      "yields": "Het wijkt uit",
+      "close": "Dichtbij, geen aanvaringsgevaar"
+    },
+    "category": {
+      "power": "Motorschip",
+      "sail": "Zeilschip",
+      "fishing": "Vissersschip",
+      "restricted": "Beperkt manoeuvreerbaar",
+      "distress": "Noodbaken (SART, MOB, EPIRB)",
+      "unknown": "Type onbekend"
+    },
+    "navState": {
+      "motoring": "Op de motor",
+      "sailing": "Onder zeil",
+      "fishing": "Vissend",
+      "anchored": "Voor anker",
+      "moored": "Afgemeerd",
+      "aground": "Aan de grond",
+      "notUnderCommand": "Onmanoeuvreerbaar",
+      "restrictedManouverability": "Beperkt manoeuvreerbaar",
+      "constrainedByDraft": "Door zijn diepgang beperkt"
+    }
+  },
   "sky": {
     "moon": "Maan",
     "venus": "Venus",
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturnus"
+  },
+  "sceneScale": {
+    "help": "Schaal van de wereld rond de boot: − brengt AIS-doelen, markeringen en de zeebodem dichterbij; + spreidt ze uit en verdiept de zeebodem. Dubbelklik: 1:1.",
+    "closer": "Dichterbij",
+    "wider": "Ruimer"
+  },
+  "waypointPicker": {
+    "button": "Bestemming instellen",
+    "hint": "Tik op de zee om de bestemming in te stellen (het routelint en de laylines volgen).",
+    "set": "Bestemming {{name}} op {{distance}} NM",
+    "failed": "Bestemming niet ingesteld: {{error}}",
+    "description": "Ingesteld vanuit de 3D-weergave",
+    "clear": "Bestemming wissen",
+    "cleared": "Bestemming gewist",
+    "clearFailed": "Bestemming niet gewist: {{error}}"
+  },
+  "viewButtons": {
+    "recenter": "Centreren op de boot"
   },
   "bomea": {
     "intro": "Bomea is een vrije encyclopedie van boten met 3D-modellen, en een logboek voor eigenaren. Toon uw bootmodel in de 3D-weergave en bewaar de tochten en tankbeurten die aan boord zijn vastgelegd in het logboek van uw boot.",

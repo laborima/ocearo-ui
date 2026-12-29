@@ -111,8 +111,8 @@
     "model": "Model",
     "capabilities": "Możliwości",
     "advanced": "Zaawansowane",
-    "debugMode": "Tryb debugowania",
-    "debugModeDesc": "Szczegółowość systemu",
+    "debugMode": "Tryb demo",
+    "debugModeDesc": "Przykładowe wartości na wszystkich ekranach: nie pływaj z nim",
     "critical": "Krytyczny",
     "factoryReset": "Przywróć ustawienia fabryczne",
     "factoryResetDesc": "Przywróć pamięć lokalną do wartości domyślnych",
@@ -321,6 +321,8 @@
     "failedToTack": "Zwrot przez sztag nie powiódł się: {{message}}",
     "failedToGybe": "Zwrot przez rufę nie powiódł się: {{message}}",
     "failedToSaveConfig": "Nie udało się zapisać konfiguracji kontrolera: {{message}}",
+    "serverUnreachable": "Serwer Signal K nie odpowiada ({{url}}) — sprawdź adres w ustawieniach oraz sieć. Ten widok jest tylko do odczytu.",
+    "accessDenied": "Serwer Signal K ({{url}}) odmawia dostępu do autopilota — sprawdź dane logowania w ustawieniach. Ten widok jest tylko do odczytu.",
     "providerMissing": "Na serwerze Signal K nie zainstalowano dostawcy autopilota — widok tylko do odczytu.",
     "providerMissingButDetected": "Wykryto autopilota na magistrali NMEA2000, ale na serwerze Signal K brak dostawcy — sterowanie wyłączone.",
     "noDeviceRegistered": "API autopilota odpowiada, ale nie zarejestrowano żadnego urządzenia — sprawdź konfigurację wtyczki dostawcy.",
@@ -547,7 +549,7 @@
     "cruiseTimeline": "Chronologia rejsu",
     "aiAuto": "AI auto",
     "manual": "Ręcznie",
-    "fleetIntelligence": "Wywiad flotowy",
+    "fleetIntelligence": "Analiza rejsu",
     "aiPoweredAnalysis": "Analiza misji i optymalizacja operacyjna z AI",
     "selectOperation": "Wybierz operację",
     "neuralProcessing": "Przetwarzanie neuronowe w toku...",
@@ -812,6 +814,7 @@
   "laylines": {
     "tack": "Zwrot przez sztag",
     "gybe": "Zwrot przez rufę",
+    "forecastWind": "wiatr z prognozy",
     "port": "Lewy hals",
     "starboard": "Prawy hals"
   },
@@ -922,7 +925,9 @@
   },
   "manual": {
     "unavailable": "Nie można wczytać instrukcji.",
-    "none": "Brak zainstalowanych instrukcji."
+    "none": "Brak zainstalowanych instrukcji.",
+    "openNewTab": "Otwórz w nowej karcie",
+    "online": "Instrukcja online, zawsze w najnowszej wersji. Otwiera się w nowej karcie i wymaga połączenia z internetem."
   },
   "offline": {
     "title": "Dane offline",
@@ -949,12 +954,411 @@
     "chartDepth": "mapa {{depth}} m",
     "levelFromSounder": "poziom z echosondy"
   },
+  "guide": {
+    "tab": "Przewodnik Ocearo",
+    "previousSpot": "Poprzedni",
+    "nextSpot": "Następny",
+    "start": {
+      "title": "Pierwsze kroki",
+      "intro": "Ocearo pokazuje twój jacht, morze i ruch statków na żywo w 3D na podstawie danych z serwera Signal K. Pięć rzeczy, które warto wiedzieć przed oddaniem cum.",
+      "steps": {
+        "connect": {
+          "title": "Połącz z Signal K",
+          "text": "Zainstalowane na serwerze Signal K jachtu, Ocearo łączy się z nim samo. Jeśli otwierasz je z innego miejsca, wpisz adres serwera w System › Ustawienia (na przykład 192.168.1.10:3000 albo demo.signalk.org na próbę)."
+        },
+        "demo": {
+          "title": "Tryb demo",
+          "text": "Bez serwera tryb demo (System › Ustawienia) wypełnia ekrany przykładowymi wartościami. Wyłącz go, gdy tylko płyniesz z prawdziwymi danymi: przykładowe wartości mieszałyby się z twoimi."
+        },
+        "views": {
+          "title": "Widok łodzi, widok podzielony, pełny widok",
+          "text": "Menu Aplikacje przełącza między samym widokiem 3D, widokiem 3D obok strony (pulpit, mapa, dziennik pokładowy…) i samą stroną. Wybór zostaje zachowany po ponownym uruchomieniu."
+        },
+        "phone": {
+          "title": "Na telefonie",
+          "text": "Widok 3D wypełnia ekran. Przyciski dają dostęp do trybu, MOB, warstw, globusa i menu Aplikacje, w którym są wszystkie strony i ustawienia. Dotknij pływu lub prognozy, aby je otworzyć. Na iPhonie dodaj Ocearo do ekranu początkowego, aby mieć pełny ekran."
+        },
+        "settings": {
+          "title": "Dostosuj do siebie",
+          "text": "W Ustawieniach: model twojego jachtu i jego biegunowe, jednostki, motyw (dzienny, ciemny, nocny czerwony lub automatyczny według słońca), styl HUD, odległości alarmów AIS oraz linki do aplikacji mapy i instrumentów."
+        }
+      }
+    },
+    "view": {
+      "title": "Widok 3D",
+      "intro": "Główny ekran: twój jacht w 3D, wartości potrzebne teraz i morze wokół ciebie. Dotknij numeru, aby zobaczyć, co oznacza.",
+      "spots": {
+        "toolbar": {
+          "title": "Tryby i warstwy",
+          "text": "Tryby żeglugi, wachty kotwicznej i portowy, dalej motyw, podkład (morze, siatka, mapa 3D) i warstwy: AIS, wiatr, prądy, laylines, biegunowa, boje. Kropka pod przyciskiem oznacza, że jest włączony."
+        },
+        "speed": {
+          "title": "Prędkość",
+          "text": "Duża liczba to twoja prędkość. Dotknij jej, aby przełączać: prędkość nad dnem (SOG), prędkość efektywną (VMG), prędkość po wodzie (STW) i udział prędkości z biegunowej."
+        },
+        "values": {
+          "title": "Wartości trybu",
+          "text": "W żegludze: kurs, wiatr, kąt wiatru pozornego i odległość do waypointu; na kotwicy: pozycja, zakres obrotu i promień alarmu; w porcie: wartości do cumowania."
+        },
+        "legend": {
+          "title": "Legenda",
+          "text": "Otwiera znaczenie wszystkich kolorów i wstęg sceny. Wymienia je też ostatni rozdział tego przewodnika."
+        },
+        "sky": {
+          "title": "Słońce, UV, czas, akumulator",
+          "text": "Najbliższy wschód lub zachód słońca, indeks UV, czas jachtu (GPS) i akumulator pokładowy. Dotknij akumulatora, aby przejść do zbiorników."
+        },
+        "sails": {
+          "title": "Żagle i trym",
+          "text": "Żagle podążają za kątem wiatru. Icki, wybrzuszenie („Wybrzuszenie 11%”) i położenie wózków pomagają w trymowaniu; szoty i achtersztag zmieniają kolor od zielonego do czerwonego wraz z obciążeniem."
+        },
+        "ais": {
+          "title": "Ruch AIS",
+          "text": "Statki i łodzie w promieniu 5 km, w ich rzeczywistym miejscu i kursie. Dotknij jednostki, aby zobaczyć nazwę, odległość, punkt największego zbliżenia (CPA, TCPA), prędkość i kurs."
+        },
+        "compass": {
+          "title": "Kompas i wiatr",
+          "text": "Róża obraca się wraz z kursem. Strzałki na jej krawędzi pokazują wiatr rzeczywisty i pozorny z ich prędkościami; znaczniki pokazują laylines i kurs na waypoint."
+        },
+        "wake": {
+          "title": "Kilwater",
+          "text": "Kolor zależy od osiąganego udziału prędkości z biegunowej: zielony 95 % i więcej, żółty od 80 do 95 %, czerwony poniżej."
+        },
+        "depth": {
+          "title": "Głębokość",
+          "text": "Głębokość teraz i z ostatnich 10 minut, czerwona na płyciźnie, z tempem, w jakim się zmniejsza. Na telefonie to wskaźnik na dole."
+        },
+        "tide": {
+          "title": "Pływ",
+          "text": "Wysokość teraz, przypływ lub odpływ, krzywa dnia, najbliższa wysoka i niska woda oraz współczynnik. Na telefonie to wskaźnik na dole."
+        },
+        "bottom": {
+          "title": "System, głos, MOB",
+          "text": "System otwiera ustawienia. Głos określa, co może mówić asystent Ocearo (wszystko, tylko bezpieczeństwo, nic). Czerwony pierścień to przycisk „człowiek za burtą”."
+        },
+        "readings": {
+          "title": "Odczyty",
+          "text": "Temperatury, ciśnienie, wilgotność i jakość powietrza. Dotknij odczytu, aby zobaczyć następny."
+        },
+        "shortcuts": {
+          "title": "Strony",
+          "text": "Mapa, pogoda, menu Aplikacje, pulpit i ta pomoc. Na telefonie lub małym tablecie wszystkie są w menu Aplikacje."
+        }
+      }
+    },
+    "route": {
+      "title": "Trasa i osiągi",
+      "intro": "Mając waypoint i twoje biegunowe, scena pokazuje, dokąd płyniesz i jak szybko możesz tam dotrzeć.",
+      "spots": {
+        "toggles": {
+          "title": "Biegunowa i laylines",
+          "text": "Przycisk warstw włącza biegunową z najlepszym kursem oraz laylines."
+        },
+        "waypoint": {
+          "title": "Odległość do waypointu",
+          "text": "Z aktywnej trasy twojego plotera map lub Signal K."
+        },
+        "route": {
+          "title": "Trasa",
+          "text": "Niebieska wstęga ze strzałkami prowadzi do następnego waypointu."
+        },
+        "isochrones": {
+          "title": "Biegunowa",
+          "text": "Dokąd zaprowadzi cię każdy kurs za 5, 10, 15 i 20 minut, na podstawie biegunowej, wiatru i prądu: czerwony najwolniejszy, zielony najszybszy, kreskowanie pod wiatr. Żółta linia to najlepszy kurs na waypoint."
+        },
+        "laylines": {
+          "title": "Laylines",
+          "text": "Halsy prowadzące do waypointu: czerwony na lewym halsie, zielony na prawym."
+        },
+        "wake": {
+          "title": "Osiągi",
+          "text": "Kolor kilwateru pokazuje, jaki udział prędkości z biegunowej osiągasz."
+        }
+      }
+    },
+    "traffic": {
+      "title": "Ruch statków i prawo drogi (MPDM)",
+      "intro": "Każdy cel AIS ma kolor zależny od tego, czego wymagają MPDM, a Ocearo mówi ci, kiedy musisz ustąpić z drogi.",
+      "spots": {
+        "toggle": {
+          "title": "AIS",
+          "text": "Pokazuje lub ukrywa ruch statków (także na kotwicy i w porcie)."
+        },
+        "banner": {
+          "title": "Musisz ustąpić",
+          "text": "Twój kadłub robi się pomarańczowy, a ten baner podaje statek i prawidło. Działaj wcześnie i zdecydowanie."
+        },
+        "yields": {
+          "title": "Oni ustępują",
+          "text": "Fioletowy: ryzyko zderzenia, drugi statek musi ustąpić z drogi; strzałka pokazuje oczekiwany od niego manewr. Zachowaj kurs i prędkość i obserwuj."
+        },
+        "tags": {
+          "title": "Etykiety",
+          "text": "Nazwa lub typ, kto ustępuje i prawidło (12, 13, 15, 18…)."
+        },
+        "danger": {
+          "title": "My ustępujemy",
+          "text": "Czerwony: ryzyko zderzenia i to ty musisz ustąpić. Pomarańczowy: blisko, ale bez ryzyka. Biały: bez ryzyka."
+        },
+        "advice": {
+          "title": "Porada",
+          "text": "Proponowana zmiana kursu lub zwolnienie, gdy żaden zwrot nie omija wszystkich statków. To tylko porada: nadal ty jesteś skipperem."
+        }
+      }
+    },
+    "anchor": {
+      "title": "Wachta kotwiczna",
+      "intro": "Na kotwicy Ocearo rysuje wokół kotwicy okrąg obrotu i promień alarmu oraz pokazuje ślad jachtu.",
+      "spots": {
+        "button": {
+          "title": "Tryb kotwiczny",
+          "text": "Przełącza na wachtę kotwiczną. Pozycja kotwicy i promień alarmu pochodzą z serwera (ocearo-core lub wtyczka alarmu kotwicznego); bez tego okrąg pozostaje szary w miejscu, w którym naciśnięto przycisk, i żaden alarm go nie pilnuje."
+        },
+        "position": {
+          "title": "Pozycja i czas",
+          "text": "Do dziennika pokładowego lub wywołania przez radio."
+        },
+        "values": {
+          "title": "Wiatr, obrót, promień alarmu",
+          "text": "Prędkość wiatru rzeczywistego, odległość od kotwicy i promień, po którego przekroczeniu włącza się alarm."
+        },
+        "alarm": {
+          "title": "Okrąg alarmu",
+          "text": "Zabarwia się, gdy wleczona kotwica wyprowadzi jacht poza niego; włącza się alarm kotwiczny serwera, a asystent głosowy cię ostrzega."
+        },
+        "swing": {
+          "title": "Okrąg obrotu",
+          "text": "Obszar, który zatacza twój jacht na wydanej linie kotwicznej."
+        },
+        "track": {
+          "title": "Ślad",
+          "text": "Gdzie jacht był od zakotwiczenia: rozchodzący się ślad oznacza, że kotwica wlecze."
+        },
+        "anchorPoint": {
+          "title": "Kotwica",
+          "text": "Pozycja kotwicy i lina kotwiczna od dziobu."
+        }
+      }
+    },
+    "parking": {
+      "title": "Port",
+      "intro": "Jak widok parkowania w samochodzie: przewidywany tor, miejsce, do którego celujesz, i wskazówki przy podchodzeniu do kei.",
+      "spots": {
+        "button": {
+          "title": "Tryb portowy",
+          "text": "Widok z góry blisko jachtu, do manewrów w marinie."
+        },
+        "berth": {
+          "title": "Wirtualne miejsce",
+          "text": "Miejsce, do którego celujesz, ustawione przed dziobem."
+        },
+        "path": {
+          "title": "Przewidywany tor",
+          "text": "Dokąd popłynie jacht przy obecnym wychyleniu steru i prędkości."
+        },
+        "wind": {
+          "title": "Wiatr",
+          "text": "Strzałki wiatru rzeczywistego i pozornego: co odpycha cię od kei lub dopycha do niej."
+        },
+        "depth": {
+          "title": "Głębokość",
+          "text": "Czerwona na płyciźnie."
+        },
+        "guidance": {
+          "title": "Naprowadzanie",
+          "text": "W osi, za bardzo w lewo lub w prawo, odległość do wejścia."
+        },
+        "types": {
+          "title": "Rodzaj cumowania",
+          "text": "Dziobem do kei, rufą do kei, burtą do kei, boja cumownicza lub ustawienie miejsca przed dziobem."
+        }
+      }
+    },
+    "bathymetry": {
+      "title": "Mapa 3D",
+      "intro": "Rzeźba dna wokół ciebie, pokolorowana według głębokości, z mapą na wierzchu: pomiary SHOM we Francji, EMODnet w Europie, siatki NOAA gdzie indziej oraz mapy morskie NOAA na wodach USA.",
+      "spots": {
+        "button": {
+          "title": "Podkład",
+          "text": "Ten przycisk przełącza kolejno podkład sceny: morze, zwykła siatka i mapa 3D."
+        },
+        "coast": {
+          "title": "Wybrzeże",
+          "text": "Rzeźba lądu na horyzoncie."
+        },
+        "soundings": {
+          "title": "Sondowania",
+          "text": "Głębokości w metrach przy obecnym stanie pływu, z najdokładniejszych pomiarów obszaru (we Francji SHOM, pobierane przez ocearo-core)."
+        },
+        "seabed": {
+          "title": "Dno",
+          "text": "Rzeźba i kolor według głębokości: im jaśniej, tym płycej. Woda zbyt płytka dla twojego zanurzenia jest zakreskowana na pomarańczowo."
+        },
+        "keel": {
+          "title": "Pod kilem",
+          "text": "Linia do dna z głębokością bezpośrednio pod jachtem."
+        }
+      }
+    },
+    "weather": {
+      "title": "Wiatr i prądy",
+      "intro": "48-godzinna prognoza wiatru (Open-Meteo, w kolorach Windy) i prądów (Mercator, z pływami), na dowolnym podkładzie. Pobierana przez internet, przechowywana na pokładzie.",
+      "spots": {
+        "button": {
+          "title": "Warstwy",
+          "text": "Włącza wiatr, prądy, ruch AIS, laylines, biegunową i boje na dowolnym podkładzie."
+        },
+        "slider": {
+          "title": "Prognoza",
+          "text": "Przesuwaj przez najbliższe 48 godzin. Krzywe pokazują wiatr (zielony) i prąd (żółty) w miejscu jachtu, obok wartości dla wybranej godziny."
+        },
+        "wind": {
+          "title": "Wiatr",
+          "text": "Powietrze płynie z wiatrem; porywy przemieszczają się w nim jako gęstsze pasma. Z większej wysokości strzałki pokazują prędkość w węzłach: czerwona obwódka – wzmaga się w ciągu godziny; niebieska – słabnie."
+        },
+        "current": {
+          "title": "Prądy",
+          "text": "Woda jest pokolorowana według prądu, jasna przy martwej wodzie; strzałki pokazują kierunek i prędkość, a gdy prąd ustaje, pojawia się napis „Martwa woda”."
+        }
+      }
+    },
+    "mob": {
+      "title": "Człowiek za burtą",
+      "intro": "Jedno naciśnięcie zaznacza pozycję. Ocearo pokazuje szacowany dryf osoby i drogę powrotną.",
+      "spots": {
+        "button": {
+          "title": "Przycisk MOB",
+          "text": "Zaznacza pozycję, ogłasza alarm na wszystkich ekranach i uruchamia stoper."
+        },
+        "alert": {
+          "title": "Alarm",
+          "text": "Czas, który upłynął, odległość i namiar na osobę. Potwierdź wyłącza dźwięk; Płyń do MOB ustawia osobę jako cel, jeśli serwer udostępnia API kursu."
+        },
+        "marker": {
+          "title": "Szacowana pozycja",
+          "text": "Gdzie osoba powinna być teraz, z czasem i odległością."
+        },
+        "drift": {
+          "title": "Dryf",
+          "text": "Od miejsca wypadnięcia, niesiona przez prąd i wiatr."
+        },
+        "return": {
+          "title": "Droga powrotna",
+          "text": "Trasa do szacowanej pozycji."
+        }
+      }
+    },
+    "dashboard": {
+      "title": "Pulpit",
+      "intro": "Obok widoku 3D: ruch statków jako radar, pogoda i kurs.",
+      "spots": {
+        "view": {
+          "title": "Widok 3D",
+          "text": "W widoku podzielonym pozostaje aktywny po lewej."
+        },
+        "radar": {
+          "title": "Radar AIS",
+          "text": "Cele wokół ciebie, najbliższe najpierw, z nazwami."
+        },
+        "range": {
+          "title": "Zasięg",
+          "text": "Zasięg radaru w milach morskich."
+        },
+        "tactical": {
+          "title": "Najbliższe statki",
+          "text": "Odległość i punkt największego zbliżenia (CPA) każdego z nich."
+        },
+        "weather": {
+          "title": "Pogoda",
+          "text": "Warunki teraz i prognozowany wiatr."
+        },
+        "course": {
+          "title": "Kurs",
+          "text": "Odległość i namiar na waypoint, odchylenie od trasy i VMG."
+        }
+      }
+    },
+    "logbook": {
+      "title": "Dziennik pokładowy",
+      "intro": "Dziennik prowadzony przez ocearo-core na serwerze jachtu: automatyczne wpisy o alarmach i spotkaniach AIS, twoje własne wpisy oraz rejsy.",
+      "spots": {
+        "tabs": {
+          "title": "Zakładki",
+          "text": "Oś czasu, wpisy, analiza rejsu i dawne rejsy (odtwórz jeden w widoku 3D)."
+        },
+        "add": {
+          "title": "Nowy wpis",
+          "text": "Dodaj wpis ręcznie albo pozwól asystentowi napisać go na podstawie bieżących danych."
+        },
+        "entries": {
+          "title": "Wpisy",
+          "text": "Czas, kurs, prędkość, pogoda, ciśnienie, głębokość, pozycja, log, motogodziny i notatka."
+        }
+      }
+    },
+    "legend": {
+      "title": "Legenda",
+      "intro": "Co oznaczają kolory, wstęgi i pasma w widoku 3D."
+    }
+  },
+  "infoPanel": {
+    "ownBoat": "Nasz jacht",
+    "heading": "Kurs",
+    "range": "Odległość",
+    "callsign": "Sygnał wywoławczy",
+    "beam": "Szerokość",
+    "state": "Status",
+    "latitude": "Szer.",
+    "longitude": "Dług.",
+    "status": {
+      "giveWay": "Ryzyko zderzenia",
+      "yields": "Ustępuje z drogi",
+      "close": "Blisko, bez ryzyka zderzenia"
+    },
+    "category": {
+      "power": "O napędzie mechanicznym",
+      "sail": "Żaglowy",
+      "fishing": "Zajęty połowem",
+      "restricted": "O ograniczonej zdolności manewrowej",
+      "distress": "Nadajnik ratunkowy (SART, MOB, EPIRB)",
+      "unknown": "Typ nieznany"
+    },
+    "navState": {
+      "motoring": "Na silniku",
+      "sailing": "Pod żaglami",
+      "fishing": "Zajęty połowem",
+      "anchored": "Na kotwicy",
+      "moored": "Zacumowany",
+      "aground": "Na mieliźnie",
+      "notUnderCommand": "Nie odpowiada za swoje ruchy",
+      "restrictedManouverability": "O ograniczonej zdolności manewrowej",
+      "constrainedByDraft": "Ograniczony swoim zanurzeniem"
+    }
+  },
   "sky": {
     "moon": "Księżyc",
     "venus": "Wenus",
     "mars": "Mars",
     "jupiter": "Jowisz",
     "saturn": "Saturn"
+  },
+  "sceneScale": {
+    "help": "Skala świata wokół jachtu: − przybliża cele AIS, znaki i dno; + rozsuwa je i pogłębia dno. Dwukrotne kliknięcie: 1:1.",
+    "closer": "Bliżej",
+    "wider": "Szerzej"
+  },
+  "waypointPicker": {
+    "button": "Ustaw cel",
+    "hint": "Dotknij morza, aby ustawić cel (wstęga trasy i laylines podążają za nim).",
+    "set": "Cel {{name}}, odległość {{distance}} NM",
+    "failed": "Nie ustawiono celu: {{error}}",
+    "description": "Ustawiony z widoku 3D",
+    "clear": "Usuń cel",
+    "cleared": "Cel usunięty",
+    "clearFailed": "Nie usunięto celu: {{error}}"
+  },
+  "viewButtons": {
+    "recenter": "Wyśrodkuj na jachcie"
   },
   "bomea": {
     "intro": "Bomea to wolna encyklopedia łodzi z modelami 3D i dziennik pokładowy dla armatorów. Pokaż model swojej łodzi w widoku 3D i zachowaj rejsy oraz tankowania zapisane na pokładzie w dzienniku swojej łodzi.",
