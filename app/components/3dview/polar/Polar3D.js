@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next';
 import useTheme from '../../theme/useTheme';
 import configService from '../../settings/ConfigService';
 import { useSignalKPaths } from '../../hooks/useSignalK';
-import { optimalUpwind, polarSpeedSi } from '../../utils/Polar';
+import { KN_PER_MS, polarSpeedSi } from '../../utils/Polar';
+import { useBoat } from '../../boat/boatStore';
 import { convertDistanceUnit, getDistanceUnitLabel } from '../../utils/UnitConversions';
 import { vesselNow } from '../../utils/VesselClock';
 import useGroundMotion from '../fsd/useGroundMotion';
@@ -18,7 +19,6 @@ import usePolarPerformance from '../../hooks/usePolarPerformance';
 import Line from '../Line';
 import { HOLD_MS, HORIZON_S, MINUTES, STOPPED, fanSize, idealCourse, makeFan, pointAhead, progress, staleReason } from './timeFan';
 
-const KN_PER_MS = 1.943844;
 const DEG = Math.PI / 180;
 const RINGS = 40;          // steps in time of the mesh
 const FADE_S = 0.7;        // the old curves leave, the new ones come
@@ -143,6 +143,10 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
     const scale = configService.get('aisLengthScalingFactor') || 0.7;
     const [fan, setFan] = useState(null);
     const [clock, setClock] = useState(0);
+    const { boat: profile, polar } = useBoat();
+    // Another polar, or none: the drawn one is not this boat's any more
+    const [drawnFrom, setDrawnFrom] = useState(polar);
+    if (drawnFrom !== polar) { setDrawnFrom(polar); setFan(null); }
 
     // Switched on by the crew, the layer climbs to its lookout and comes back
     // down with it, unless they have put the view somewhere else
@@ -158,9 +162,9 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
         const hdg = v['navigation.headingTrue'] ?? heading;
         const sog = v['navigation.speedOverGround'] ?? 0;
         const twd = v['environment.wind.directionTrue'] ?? (Number.isFinite(v['environment.wind.angleTrueWater']) ? hdg + v['environment.wind.angleTrueWater'] : undefined);
-        live.current = hasFix && Number.isFinite(tws) && tws > 0.3 && Number.isFinite(twd)
+        live.current = polar && hasFix && Number.isFinite(tws) && tws > 0.3 && Number.isFinite(twd)
             ? { tws, twd, sog, course: sog >= STOPPED ? v['navigation.courseOverGroundTrue'] ?? hdg : hdg } : null;
-    }, [v, heading, hasFix]);
+    }, [v, heading, hasFix, polar]);
 
     const group = useRef();
     const rays = useRef();
@@ -169,6 +173,7 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
     const boat = useRef({ east: 0, north: 0 });
     const held = useRef({ reason: null, since: 0, tick: 0 });
     const fade = useRef({ value: 0, next: null });
+    useEffect(() => { fade.current.next = null; }, [polar]);
 
     const material = useMemo(() => new THREE.ShaderMaterial({
         uniforms: {
@@ -203,8 +208,8 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
             const now = performance.now();
             if (reason !== h.reason) { h.reason = reason; h.since = now; }
             if (reason && (reason === 'first' || reason === 'reached' || reason === 'moved' || now - h.since > HOLD_MS)) {
-                const beat = (optimalUpwind(s.tws * KN_PER_MS)?.twa ?? 42) * DEG;
-                f.next = makeFan(s, (a) => polarSpeedSi(s.tws, a) ?? 0, beat);
+                const beat = (polar?.upwind(s.tws * KN_PER_MS)?.twa ?? 42) * DEG;
+                f.next = makeFan(s, (a) => polarSpeedSi(polar, s.tws, a) ?? 0, beat);
                 h.reason = null;
             }
         }
@@ -257,7 +262,7 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
                     {timesWritten && <TimeLabels items={labels} t={t} left={(ideal?.turn ?? -1) > 0} />}
                 </group>
             </group>
-            <group ref={rays}>{ideal && <IdealCourse {...ideal} color={scene.target} t={t} />}</group>
+            <group ref={rays}>{ideal && <IdealCourse {...ideal} estimated={!!profile?.polar?.estimated} color={scene.target} t={t} />}</group>
         </group>
     );
 };
@@ -271,7 +276,7 @@ const LABEL_MARGIN = 8;
 const labelPoint = new THREE.Vector3();
 
 /** The course to steer: a ray from the boat past the last curve, and the turn to make */
-const IdealCourse = ({ heading, turn, kind, color, t }) => {
+const IdealCourse = ({ heading, turn, kind, estimated, color, t }) => {
     const ref = useRef(null);
     useHudClearance(ref);
     const end = [Math.sin(heading) * 1.1, 0.002, -Math.cos(heading) * 1.1];
@@ -297,7 +302,7 @@ const IdealCourse = ({ heading, turn, kind, color, t }) => {
                     style={{ color: '#111418', background: color }}>
                     <div className="text-label font-bold leading-tight">{t('timeFan.ideal')} {degrees(heading)}</div>
                     <div className="text-caption leading-tight">
-                        {there ? t('timeFan.onCourse') : t(turn > 0 ? 'timeFan.toStarboard' : 'timeFan.toPort', { deg: Math.round(Math.abs(turn) / DEG) })} · {t(`timeFan.${kind}`)}
+                        {there ? t('timeFan.onCourse') : t(turn > 0 ? 'timeFan.toStarboard' : 'timeFan.toPort', { deg: Math.round(Math.abs(turn) / DEG) })} · {t(`timeFan.${kind}`)}{estimated && ` · ${t('boat.estimated')}`}
                     </div>
                 </div>
             </Html>}

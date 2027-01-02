@@ -74,7 +74,7 @@ export const useHudItems = () => {
                         value: Number.isFinite(perf.ratio) ? Math.round(perf.ratio * 100) : '--',
                         unit: '%',
                         // e.g. −0.4 kn: what is missing to reach the polar
-                        sub: Number.isFinite(perf.deltaKn) ? `${perf.deltaKn >= 0 ? '+' : '−'}${Math.abs(perf.deltaKn).toFixed(1)} kn` : null,
+                        sub: Number.isFinite(perf.deltaKn) ? `${perf.deltaKn >= 0 ? '+' : '−'}${Math.abs(perf.deltaKn).toFixed(1)} kn${perf.estimated ? ` · ${t('boat.estimated')}` : ''}` : null,
                         warn: Number.isFinite(perf.ratio) && perf.ratio < 0.8,
                     },
                     { label: t('hud.vmg'), value: fmt(convertSpeedUnit(v['performance.velocityMadeGood'])), unit: getSpeedUnitLabel() },

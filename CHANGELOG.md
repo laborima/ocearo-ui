@@ -2,6 +2,9 @@
 
 ### Added
 
+- **My boat**: model, type, dimensions, keel, draft and polar are entered once, for all the screens and the voice of ocearo-core (its next version is needed; otherwise each screen keeps its own). By hand, from Signal K or from the Bomea catalogue (experimental), which is never needed: without an answer, or without this boat in it, everything can be entered by hand. The boat drawn in 3D is a separate choice.
+- **Your own polar**: import a polar file (table or Expedition format). A polar calculated by Bomea is marked "estimated".
+- **Complete Bomea**: the data it does not have can be given to it, only when the crew asks, after seeing what is sent.
 - **AIS vessels once zoomed out**: bigger marks, coloured by right of way, with their names. A tap on one opens her card, as in the boat view.
 - **Courses and collisions on the zoomed out map**: where every vessel and our boat will be in the next minutes (6 to 60, by the height of the view) and, for a collision course, the closest point.
 
@@ -9,6 +12,11 @@
 
 - **The zoomed out view only shows what was chosen**: the forecast wind follows the wind layer of the boat view, the rain and the recorded voyages are off until asked for, and the AIS vessels follow the AIS layer.
 - **Distant AIS vessels are drawn bigger** in the boat view, to be seen and tapped.
+- **No boat by default**: every boat got the polar of a Dufour 310 and a draft of 2 m. Until yours is entered, laylines and performance are hidden, and the danger zones too when Signal K does not give the draft. A reminder says so. The Dufour 310 can be chosen in My boat.
+
+### Fixed
+
+- **Bomea that does not answer** no longer leaves the settings waiting.
 
 ## [2.3.1] - 2026-12-29
 

@@ -2,7 +2,7 @@
  * Bomea (the free encyclopedia of boats and owners' logbook, https://bomea.app)
  * seen from Ocearo:
  *  - the catalogue: find a boat model and import its 3D model, dimensions,
- *    rig and polar as the boat shown in the 3D view (no account needed once
+ *    rig as the boat shown in the 3D view (no account needed once
  *    Bomea is public);
  *  - the owner's boat: connect once (OAuth 2.1 with PKCE: the owner signs in
  *    on Bomea, with Google for example, and approves Ocearo), then send the
@@ -31,8 +31,13 @@ const lang = () => bomeaLang(configService.get('language'));
 /** An error the settings show in Ocearo's language (bomea.errors.<key>) */
 const failure = (key, message) => Object.assign(new Error(message), { bomea: key });
 
-/** fetch, with a clear error when Bomea cannot be reached */
-const reach = (...args) => fetch(...args).catch(() => { throw failure('offline', 'Bomea cannot be reached'); });
+// Bomea is optional: a server or a connection that hangs must not hold the crew up
+const ANSWER_MS = 10000;
+const SEND_MS = 60000;
+
+/** fetch, with a clear error when Bomea cannot be reached or does not answer */
+const reach = (url, options = {}, ms = ANSWER_MS) => fetch(url, { ...options, signal: AbortSignal.timeout(ms) })
+    .catch(() => { throw failure('offline', 'Bomea cannot be reached'); });
 
 // ---------- Session (tokens) ----------
 
@@ -170,13 +175,13 @@ const refreshToken = async () => {
 };
 
 /** Calls the Bomea API for Ocearo, with the session's token when there is one (renewed once on 401). */
-export const api = async (path, { method = 'GET', body } = {}) => {
+export const api = async (path, { method = 'GET', body, ms } = {}) => {
     let auth = session();
     if (auth?.access_token && auth.expires_at && auth.expires_at < Date.now() + 30000) auth = await refreshToken();
     const call = (a) => reach(`${bomeaUrl()}/api/ocearo${path}`, {
         method, headers: { ...(a?.access_token ? { authorization: `Bearer ${a.access_token}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
-    });
+    }, ms);
     let r = await call(auth);
     if (r.status === 401 && auth?.refresh_token) { auth = await refreshToken(); if (auth) r = await call(auth); }
     const data = await r.json().catch(() => ({}));
@@ -184,13 +189,20 @@ export const api = async (path, { method = 'GET', body } = {}) => {
     return data;
 };
 
-// ---------- Catalogue: boats for the 3D view ----------
+// ---------- Catalogue ----------
+
+/** One model: dimensions, polar, and the address of its 3D model when there is one */
+export const model = (slug) => api(`/models/${encodeURIComponent(slug)}`);
+
+/** Gives Bomea what it does not have of this model (boat/boatForm.js, contribution): a member's proposal, checked there before it is published */
+export const contribute = (data) => api('/contributions', { method: 'POST', body: data })
+    .catch((e) => { throw e.status === 404 ? failure('noSharing', 'This Bomea server does not take boat data yet') : e; });
 
 export const searchModels = async (q) => (await api(`/models?q=${encodeURIComponent(q)}`)).models || [];
 
 /** Imports a catalogue model as an Ocearo boat (kept in the settings, its glTF in the cache) and selects it. */
 export const importModel = async (slug) => {
-    const m = await api(`/models/${encodeURIComponent(slug)}`);
+    const m = await model(slug);
     if (!m.model?.url) throw failure('no3d', 'This boat has no 3D model on Bomea yet');
     const url = onBomea(m.model.url, bomeaUrl());
     const glb = await fetchModelFile(url, m.model.version, true);
@@ -200,7 +212,6 @@ export const importModel = async (slug) => {
         name: m.name, modelPath: 'bomea', source: 'bomea',
         capabilities: ['navigation', 'rudder', ...(m.type === 'motor' ? [] : ['sail']), 'color'],
         bomea: { slug: m.slug, code: m.code, page: onBomea(m.page, bomeaUrl()), url, version: m.model.version, dimensions: m.dimensions, rig: m.rig, engine: m.engine, multihull: !!m.rig?.multihull },
-        polar: m.polar?.vpp || null,
     };
     const list = (configService.get('bomeaBoats') || []).filter((b) => b.name !== boat.name);
     configService.set('bomeaBoats', [...list, boat]);
@@ -220,7 +231,7 @@ export const fetchModelFile = async (url, version, refresh = false) => {
         // Boats imported with an older version may carry the server's internal address
         const at = onBomea(url, bomeaUrl());
         const auth = new URL(at, bomeaUrl()).origin === new URL(bomeaUrl()).origin ? session() : null;
-        res = await fetch(at, { headers: auth?.access_token ? { authorization: `Bearer ${auth.access_token}` } : {} }).catch(() => null);
+        res = await fetch(at, { headers: auth?.access_token ? { authorization: `Bearer ${auth.access_token}` } : {}, signal: AbortSignal.timeout(SEND_MS) }).catch(() => null);
         if (!res?.ok) return null;
         await cache?.put(key, res.clone()).catch(() => { /* storage full: shown, not kept */ });
     }
@@ -276,7 +287,7 @@ export const syncNow = async ({ engineSeconds = null } = {}) => {
     const trips = [];
     for (const v of voyages.slice(0, 100)) trips.push(await tripOf(v));
     const fuel = (await fetchFuelLogEntries().catch(() => [])).map(fuelOf).filter(Boolean);
-    const res = await api(`/boats/${boat.id}/sync`, { method: 'POST', body: {
+    const res = await api(`/boats/${boat.id}/sync`, { method: 'POST', ms: SEND_MS, body: {
         trips, fuel, engine_hours: Number.isFinite(engineSeconds) ? r2(engineSeconds / 3600) : null, ocearo_url: redirectUri(),
     } });
     configService.set('bomeaLastSync', new Date().toISOString());
@@ -299,5 +310,5 @@ export const addBoat = () => window.open(addBoatUrl(bomeaUrl(), lang(), chosenMo
  */
 export const openInBomea = (tab = '') => window.open(logbookUrl(bomeaUrl(), lang(), configService.get('bomeaBoatId'), tab), '_blank', 'noopener');
 
-const BomeaService = { bomeaUrl, isConnected, connect, disconnect, handleCallback, takeSignInError, api, searchModels, importModel, fetchModelFile, me, linkedBoat, syncNow, logbook, addBoat, openInBomea };
+const BomeaService = { bomeaUrl, isConnected, connect, disconnect, handleCallback, takeSignInError, api, searchModels, model, contribute, importModel, fetchModelFile, me, linkedBoat, syncNow, logbook, addBoat, openInBomea };
 export default BomeaService;
