@@ -14,6 +14,7 @@ import SceneScaleControl, { DEFAULT_SCENE_SCALE } from './hud/SceneScaleControl'
 import PanelSwitcher, { useHudPanels } from './hud/PanelSwitcher';
 import ViewButtons from './hud/ViewButtons';
 import PhoneHud from '../phone/PhoneHud';
+import useCanvasStart from '../hooks/useCanvasStart';
 import GlobeHud, { GlobeZoom, useGlobeActive, useGlobeLayers } from './hud/GlobeHud';
 
 // Heavy 3D components loaded dynamically
@@ -102,6 +103,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
     const limited = renderProfile.fps < 60;
     const { states, theme } = useOcearoContext(); // Access global context
     const replaying = useReplay().active;
+    const [canvasBox, canvasKey] = useCanvasStart();
     // The tapped vessel: null, { kind: 'own' } or { kind: 'ais', mmsi }
     const [selection, setSelection] = useState(null);
     // World scale around the boat: the 3D components read it from the config
@@ -275,8 +277,9 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
             <div className="hud-scrim absolute inset-0 z-10 pointer-events-none" />
 
             {/* 3D Canvas — always visible; chart/meteo rendered as 3D planes inside the scene */}
-            <div className="absolute left-1/2 transform -translate-x-1/2 w-full h-full">
+            <div ref={canvasBox} className="absolute left-1/2 transform -translate-x-1/2 w-full h-full">
                 <Canvas
+                key={canvasKey}
                 style={{ width: '100%', height: '100%' }}
                 shadows={false}
                 frameloop={active ? (limited ? 'demand' : 'always') : 'never'}

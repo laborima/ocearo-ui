@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- **The 3D view that stayed empty** now and then on a Raspberry Pi, most often as its browser opened, comes by itself.
 - **Bomea that does not answer** no longer leaves the settings waiting.
 
 ## [2.3.1] - 2026-12-29

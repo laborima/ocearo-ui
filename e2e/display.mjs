@@ -179,6 +179,27 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
     // The page itself has come: what it asks for next is lost
     const FIRST = existsSync(PAGE) ? readFileSync(PAGE, 'utf8') : '';
     const later = (path) => /\.(js|wasm|glb)$/.test(path) && !FIRST.includes(path.split('/').pop());
+    test('the 3D library does not start, as now and then on a Raspberry Pi: the view is made again', async (t) => {
+        const boat = await startBoat();
+        t.after(boat.stop);
+        boat.set(MOORED);
+        // The first canvas never learns its size, which the library waits for
+        const screen = await browser.open(boat.url, { language: 'en', viewMode: 'boat', selectedBoat: 'Sailboat', uiStates: LAYERS }, undefined, `
+            window.__missed = 0;
+            let first = null;
+            const { observe } = ResizeObserver.prototype;
+            ResizeObserver.prototype.observe = function (box, ...options) {
+                const canvas = box.querySelector?.('canvas');
+                first ??= canvas;
+                if (canvas && canvas === first) window.__missed += 1;
+                else observe.call(this, box, ...options);
+            };`);
+        t.after(screen.close);
+        await screen.sees(/SOG/, 30000);
+        await screen.until('a 3D view that did not start', () => screen.run('window.__missed > 0'));
+        await screen.until('our boat in 3D', async () => (await screen.run(OWN_BOAT)).own > 1000, 30000);
+    });
+
     test('a network cut while the 3D view loads: it comes by itself once the network is back', async (t) => {
         let down = true;
         const lost = new Set();
