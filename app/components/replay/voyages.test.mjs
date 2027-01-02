@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REPLAY_PATHS, buildSamples, findVoyages, historySamples, mergeVoyages } from './voyages.js';
+import { REPLAY_PATHS, buildSamples, findVoyages, historySamples, mergeVoyages, tripReplay, voyageAround } from './voyages.js';
 
 const MIN = 60000;
 const M = 1 / 111195; // a metre of latitude, in degrees
@@ -75,4 +75,22 @@ test('history rows: the keel depth first, the roll out of the attitude', () => {
     row[at('navigation.attitude')] = { roll: 0.2, pitch: 0 };
     assert.deepEqual(historySamples([['2026-07-01T10:00:00Z', ...row]]), [{ t: Date.UTC(2026, 6, 1, 10), depth: 7, roll: 0.2 }]);
     assert.deepEqual(historySamples(null), []);
+});
+
+test('a link names a voyage by its start, to the minute', () => {
+    const voyages = [{ start: T0 + 300 * MIN, end: T0 + 400 * MIN }, { start: T0, end: T0 + 100 * MIN }];
+    assert.equal(voyageAround(voyages, T0 - 30000), voyages[1]);
+    assert.equal(voyageAround(voyages, T0 + 350 * MIN), voyages[0]);
+    assert.equal(voyageAround(voyages, T0 + 200 * MIN), null);
+});
+
+test("Bomea's copy of a voyage replays with a speed and a course", () => {
+    const track = Array.from({ length: 20 }, (_, i) => [-1.2, 46 + 150 * i * M, T0 / 1000 + 60 * i]);
+    const trips = [{ id: '7', started_at: new Date(T0).toISOString(), ended_at: new Date(T0 + 19 * MIN).toISOString(), track }];
+    const { voyage, samples } = tripReplay(trips, T0);
+    assert.deepEqual([voyage.start, voyage.end, samples.length], [T0, T0 + 19 * MIN, 20]);
+    assert.ok(Math.abs(samples[10].sog - 2.5) < 0.05);
+    assert.ok(Math.abs(samples[10].hdg) < 0.01);
+    assert.equal(tripReplay(trips, T0 + 90 * MIN), null);
+    assert.deepEqual(tripReplay([{ ...trips[0], track: null }], T0).samples, []);
 });

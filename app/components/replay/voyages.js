@@ -161,3 +161,22 @@ export const buildSamples = (points, sources) => {
         return sample;
     });
 };
+
+const LINK_TOLERANCE_MS = 60000;
+
+/** The voyage under way at a time, a minute early or late: the recorders do not all start at the same point */
+export const voyageAround = (voyages, time) => voyages.find((v) => time >= v.start - LINK_TOLERANCE_MS && time <= v.end + LINK_TOLERANCE_MS) ?? null;
+
+/**
+ * Bomea's copy of the voyage that started then, ready to replay.
+ *
+ * @param {Array<{id, started_at, ended_at, track: Array<[lon, lat, s]>}>} trips - of its /boats/<id>/sync
+ */
+export const tripReplay = (trips, time) => {
+    const voyages = trips.map((trip) => ({ id: `bomea:${trip.id}`, start: Date.parse(trip.started_at), end: Date.parse(trip.ended_at), source: 'bomea', track: trip.track }));
+    const found = voyageAround(voyages, time);
+    if (!found) return null;
+    const { track, ...voyage } = found;
+    const points = (track ?? []).filter((p) => p.length >= 3 && p.every(Number.isFinite)).map(([lon, lat, s]) => ({ t: s * 1000, lat, lon }));
+    return { voyage, samples: buildSamples(points, []) };
+};

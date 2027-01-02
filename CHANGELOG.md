@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Added
+
+- **Open a voyage from Bomea**: "Open in Ocearo" on a voyage of the logbook replays it in the 3D view, from the server's or this display's recording, or else from the track Bomea keeps.
+
 ## [2.4.0] - 2027-01-02
 
 ### Added

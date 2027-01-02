@@ -13,6 +13,7 @@ import PaneBoundary from './PaneBoundary';
 import I18nProvider from './i18n/I18nProvider';
 import VoyageRecorder from './components/replay/VoyageRecorder';
 import { subscribeReplay } from './components/replay/replayEngine';
+import { openVoyage, takeVoyageLink } from './components/replay/openVoyage';
 import configService from './components/settings/ConfigService';
 import { usePhoneHud } from './components/utils/phone';
 import { toggleFullscreen } from './components/utils/fullscreen';
@@ -173,6 +174,18 @@ export default function Home() {
                 setTimeout(() => document.getElementById('bomea')?.scrollIntoView({ block: 'start' }), 600);
             })
             .catch((e) => console.error('Bomea sign-in:', e.message));
+    }, []);
+
+    // A link to a voyage, from Bomea's logbook: replay it, or show the ones there are
+    useEffect(() => {
+        const start = takeVoyageLink();
+        if (start === null) return;
+        openVoyage(start).then((opened) => {
+            if (opened) return;
+            setRightView('logbook');
+            configService.setCurrentView('logbook');
+            setCurrentViewMode((mode) => (isNarrowScreen() ? VIEW_MODES.APP : mode === VIEW_MODES.BOAT ? VIEW_MODES.SPLIT : mode));
+        });
     }, []);
 
     // A voyage replay plays in the 3D view: bring it on screen
