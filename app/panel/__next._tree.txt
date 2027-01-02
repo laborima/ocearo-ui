@@ -1,0 +1,5 @@
+:HL["/ocearo-ui/_next/static/chunks/374xargntpfjz.css","style"]
+:HC["/",""]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"panel","h":96,"c":"$Q2"}]]
+0:{"b":"s7J_czP76KOHRhrWkQv08","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
