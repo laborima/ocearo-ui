@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } fro
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import { isPhone } from '../../utils/phone';
 import { getRenderProfile } from '../../utils/RenderProfile';
@@ -274,7 +274,7 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000, selection = null, onSelect
     const [phone] = useState(isPhone);
     const position = values['navigation.position'];
     const next = values['navigation.course.nextPoint']?.position ?? values['navigation.courseGreatCircle.nextPoint.position'];
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
 
     const live = useRef({});
     useEffect(() => {

@@ -11,7 +11,7 @@
 
 ### Changed
 
-- **Boats at the size of the chart**: once zoomed out (÷), ours and the AIS vessels kept their size and looked up to 2.8 times too big for their berths. Far away they are still drawn bigger.
+- **The chart at the scale of the boat**: − and + moved the vessels and the chart closer without their size, and boats looked up to 2.8 times too big for their berths. They now move the view away or closer, up to the globe, and everything stays true. The setting "AIS length scaling" is gone. Far away, AIS vessels are still drawn bigger.
 - **Nicer 3D view on a Raspberry Pi**: smooth masts, rigging and hulls, and the sand and light of the seabed, which only the other computers had. Depths written on the chart are easier to read.
 - **The forecast bar of a large screen** is smaller and over the tide, out of the way of the boat.
 - **The zoomed out view only shows what was chosen**: the forecast wind follows the wind layer of the boat view, the rain and the recorded voyages are off until asked for, and the AIS vessels follow the AIS layer.

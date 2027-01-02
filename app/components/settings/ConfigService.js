@@ -18,7 +18,6 @@ class ConfigService {
       selectedBoat: 'Racer 10.8',
       primaryColor: null,
       metallicEffect: false,
-      aisLengthScalingFactor: 0.7, // Default value for AIS boat scaling
       compassNorthUp: false, // Default: North at bottom (standard marine compass)
       hide3DCompass: false,
       hideTrueWind: false,

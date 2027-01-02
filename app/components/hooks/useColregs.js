@@ -7,6 +7,7 @@ import { encounterRole, isDistressBeacon, targetCategory } from '../utils/Colreg
 import { courseOf } from '../utils/collision.cjs';
 import { isEngineRunning } from '../utils/engine';
 import configService from '../settings/ConfigService';
+import { SCENE_SCALE } from '../utils/sceneScale';
 import { useOcearoContext } from '../context/OcearoContext';
 import { isReplaying, subscribeReplay } from '../replay/replayEngine';
 
@@ -59,7 +60,7 @@ const useColregs = ({ always = false } = {}) => {
     const { twd, heading } = usePolarPerformance();
     const v = useSignalKPaths(PATHS);
     const ownCategory = useOwnCategory();
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
 
     return useMemo(() => {
         const speed = v['navigation.speedOverGround'];

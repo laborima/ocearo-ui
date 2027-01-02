@@ -3,7 +3,7 @@ import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSignalKPath } from '../../hooks/useSignalK';
 import signalKService from '../../services/SignalKService';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import useOwnTrack from '../fsd/useOwnTrack';
 import { cachedImage, tileUrl } from '../../utils/offlineCache';
 import useTheme from '../../theme/useTheme';
@@ -63,7 +63,7 @@ const BASE_MAP_FILTERS = {
 const CHART_FILTERS = { day: 'none', dark: 'brightness(0.62)', night: 'brightness(0.4) sepia(1) hue-rotate(-38deg) saturate(2)' };
 const SEAMARK_FILTERS = { day: 'none', dark: 'brightness(0.9)', night: 'sepia(1) hue-rotate(-38deg) saturate(2.4) brightness(0.7)' };
 
-// The scene is linear "meters × aisLengthScalingFactor" (see AISContext), the
+// The scene is linear "meters × SCENE_SCALE" (see AISContext), the
 // camera far plane is 500 units, so only ~700 m around the boat is ever visible.
 
 // ── Tile math ─────────────────────────────────────────────────────────────────
@@ -267,7 +267,7 @@ export default function MapPlane3D({ mode = 'chart', opacity = 1 }) {
     const { gl } = useThree();
 
     // Same meters → scene-units factor as the AIS layer, so the map is to scale
-    const sceneScale = configService.get('aisLengthScalingFactor') || 0.7;
+    const sceneScale = SCENE_SCALE;
 
     // Zoom level adapts to the camera distance (LOD): harbor detail when close,
     // wide area when zoomed out.

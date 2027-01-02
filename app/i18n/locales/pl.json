@@ -144,8 +144,6 @@
     "rigging": "Olinowanie",
     "visible": "Widoczny",
     "hidden": "Ukryty",
-    "aisLengthScaling": "Skalowanie długości AIS",
-    "mapTargetVisibility": "Widoczność celów na mapie",
     "externalLinks": "Linki zewnętrzne",
     "customToolUrls": "Niestandardowe adresy URL",
     "customToolUrlsDesc": "Zastąp domyślne linki",
@@ -1355,11 +1353,6 @@
     "mars": "Mars",
     "jupiter": "Jowisz",
     "saturn": "Saturn"
-  },
-  "sceneScale": {
-    "help": "Skala świata wokół jachtu: − przybliża cele AIS, znaki i dno; + rozsuwa je i pogłębia dno. Dwukrotne kliknięcie: 1:1.",
-    "closer": "Bliżej",
-    "wider": "Szerzej"
   },
   "waypointPicker": {
     "button": "Ustaw cel",

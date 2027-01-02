@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import session from '../../services/session';
 import signalKService from '../../services/SignalKService';
 import { useOcearoContext } from '../../context/OcearoContext';
@@ -231,7 +231,7 @@ export const AISProvider = ({ children }) => {
             return;
         }
 
-        const scalingFactor = configService.get('aisLengthScalingFactor') || 0.7;
+        const scalingFactor = SCENE_SCALE;
         const { x, y } = convertLatLonToXY(
             { lat: target.latitude, lon: target.longitude },
             { lat: own.latitude, lon: own.longitude }
@@ -294,7 +294,7 @@ export const AISProvider = ({ children }) => {
             vx: Number.isFinite(mySog) && Number.isFinite(ownCourse) ? mySog * Math.sin(ownCourse) : 0,
             vy: Number.isFinite(mySog) && Number.isFinite(ownCourse) ? mySog * Math.cos(ownCourse) : 0,
             fixAt: Date.now(),
-            scale: configService.get('aisLengthScalingFactor') || 0.7,
+            scale: SCENE_SCALE,
         };
         Object.values(targetsRef.current).forEach(updateSpatial);
         Object.values(atonsRef.current).forEach(updateAtonSpatial);

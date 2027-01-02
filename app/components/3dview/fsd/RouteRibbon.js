@@ -2,7 +2,7 @@ import React, { useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import useOwnTrack from './useOwnTrack';
 import { coursePaths, courseValue } from '../../utils/coursePaths';
@@ -69,7 +69,7 @@ const RouteRibbon = ({ y = -0.2 }) => {
     const bearing = courseValue(values, 'bearingTrue');
     const distance = courseValue(values, 'distance');
 
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
     const length = Number.isFinite(distance) ? Math.min(distance * scale, MAX_LENGTH) : 0;
     const reachesWaypoint = Number.isFinite(distance) && distance * scale <= MAX_LENGTH;
 

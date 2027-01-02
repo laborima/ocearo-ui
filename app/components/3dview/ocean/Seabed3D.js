@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import Line from '../Line';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import { useBoat } from '../../boat/boatStore';
 import useOwnTrack from '../fsd/useOwnTrack';
@@ -500,7 +500,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     const { heading, offset } = useOwnTrack();
     const { step } = useGroundMotion();
     const [data, setData] = useState(null);
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
     // Keel down for a lifting one: the most cautious. Null while nobody gave it:
     // the seabed is drawn, without danger zones
     const { boat } = useBoat();

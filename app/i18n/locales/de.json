@@ -144,8 +144,6 @@
     "rigging": "Rigg",
     "visible": "Sichtbar",
     "hidden": "Verborgen",
-    "aisLengthScaling": "AIS-Längenskalierung",
-    "mapTargetVisibility": "Kartenziel-Sichtbarkeit",
     "externalLinks": "Externe Links",
     "customToolUrls": "Benutzerdefinierte URLs",
     "customToolUrlsDesc": "Standard-Links überschreiben",
@@ -1355,11 +1353,6 @@
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturn"
-  },
-  "sceneScale": {
-    "help": "Maßstab der Welt um das Boot: − rückt AIS-Ziele, Seezeichen und Meeresgrund näher; + zieht sie auseinander und vertieft den Meeresgrund. Doppelklick: 1:1.",
-    "closer": "Näher",
-    "wider": "Weiter"
   },
   "waypointPicker": {
     "button": "Ziel setzen",

@@ -144,8 +144,6 @@
     "rigging": "Rigning",
     "visible": "Synlig",
     "hidden": "Skjult",
-    "aisLengthScaling": "AIS-længdeskalering",
-    "mapTargetVisibility": "Kortmålsynlighed",
     "externalLinks": "Eksterne links",
     "customToolUrls": "Brugerdefinerede URL'er",
     "customToolUrlsDesc": "Tilsidesæt standardlinks",
@@ -1355,11 +1353,6 @@
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturn"
-  },
-  "sceneScale": {
-    "help": "Skalaen for verden omkring båden: − bringer AIS-mål, mærker og havbunden tættere på; + spreder dem og gør havbunden dybere. Dobbeltklik: 1:1.",
-    "closer": "Tættere på",
-    "wider": "Længere ud"
   },
   "waypointPicker": {
     "button": "Angiv destination",

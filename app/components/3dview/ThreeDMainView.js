@@ -10,12 +10,12 @@ import configService from '../settings/ConfigService';
 // Basic UI components loaded synchronously
 import ThreeDBoatToolbar from './ThreeDBoatToolbar';
 import ThreeDBoatThanksIndicator from './ThreeDBoatThanksIndicator';
-import SceneScaleControl, { DEFAULT_SCENE_SCALE } from './hud/SceneScaleControl';
+import ViewZoom from './hud/ViewZoom';
 import PanelSwitcher, { useHudPanels } from './hud/PanelSwitcher';
 import ViewButtons from './hud/ViewButtons';
 import PhoneHud from '../phone/PhoneHud';
 import useCanvasStart from '../hooks/useCanvasStart';
-import GlobeHud, { GlobeZoom, useGlobeActive, useGlobeLayers } from './hud/GlobeHud';
+import GlobeHud, { useGlobeActive, useGlobeLayers } from './hud/GlobeHud';
 
 // Heavy 3D components loaded dynamically
 const ThreeDBoatView = dynamic(() => patiently(() => import('./ThreeDBoatView')), { ssr: false });
@@ -106,13 +106,6 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
     const [canvasBox, canvasKey] = useCanvasStart();
     // The tapped vessel: null, { kind: 'own' } or { kind: 'ais', mmsi }
     const [selection, setSelection] = useState(null);
-    // World scale around the boat: the 3D components read it from the config
-    // when they mount, so the scene is mounted again (key) when it changes
-    const [sceneScale, setSceneScale] = useState(() => configService.get('aisLengthScalingFactor') || DEFAULT_SCENE_SCALE);
-    const changeSceneScale = (scale) => {
-        configService.set('aisLengthScalingFactor', scale);
-        setSceneScale(scale);
-    };
     const [showAttitudeIndicator] = useState(() => configService.get('showAttitudeIndicator') !== false);
     // 'minimal' (FSD-like: speed + four values per mode) or 'classic' gauges
     const [hudStyle] = useState(() => configService.get('hudStyle') || 'minimal');
@@ -198,8 +191,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
                 the taps through to the scene; `data-hud-solid` marks what the
                 labels of the scene must keep clear of. */}
             {phoneHud ? (
-                <PhoneHud onApps={onApps} card={card} replaying={replaying} showMeteo={showMeteo} showAdvice={showAdvice}
-                    sceneScale={sceneScale} onSceneScale={changeSceneScale} />
+                <PhoneHud onApps={onApps} card={card} replaying={replaying} showMeteo={showMeteo} showAdvice={showAdvice} />
             ) : <div className="absolute inset-0 z-20 flex flex-col gap-1 p-2 pointer-events-none">
                 {/* Above the rest: its menus (layers) open over the values */}
                 <div className={`relative z-40 flex items-center justify-between shrink-0 ${SOLID}`} data-hud-solid>
@@ -238,7 +230,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
                             {classic && showAttitudeIndicator && <div className={SOLID} data-hud-solid><ThreeDBoatAttitudeIndicator /></div>}
                             {/* Phones: no room over the boat, but the globe needs its way back */}
                             <div className={`shrink-0 max-h-full overflow-hidden gap-2 ${short ? 'flex-row-reverse items-start' : 'flex-col items-end'} ${globe ? 'flex' : 'hidden sm:flex'} ${SOLID}`} data-hud-solid>
-                                {globe ? <GlobeZoom /> : <SceneScaleControl value={sceneScale} onChange={changeSceneScale} />}
+                                <ViewZoom />
                                 <ViewButtons row={short} canPlace={!states.parkingMode && !states.anchorWatch} />
                             </div>
                         </div>
@@ -300,11 +292,11 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
                     <RendererExposer />
                     {active && limited && <FrameLimiter fps={renderProfile.fps} />}
                     {states.parkingMode ? (
-                        <ThreeDParkAssistBoat key={sceneScale} onUpdateInfoPanel={setSelection} />
+                        <ThreeDParkAssistBoat onUpdateInfoPanel={setSelection} />
                     ) : states.anchorWatch ? (
-                        <ThreeDAnchoredBoat key={sceneScale} onUpdateInfoPanel={setSelection} />
+                        <ThreeDAnchoredBoat onUpdateInfoPanel={setSelection} />
                     ) : (
-                        <ThreeDBoatView key={sceneScale} onUpdateInfoPanel={setSelection} selection={selection} />
+                        <ThreeDBoatView onUpdateInfoPanel={setSelection} selection={selection} />
                     )}
                 </Canvas>
             </div>

@@ -144,8 +144,6 @@
     "rigging": "Gréement",
     "visible": "Visible",
     "hidden": "Masqué",
-    "aisLengthScaling": "Échelle AIS",
-    "mapTargetVisibility": "Contrôle de visibilité des cibles",
     "externalLinks": "Liens externes",
     "customToolUrls": "URLs personnalisées",
     "customToolUrlsDesc": "Remplacer les liens par défaut",
@@ -1355,11 +1353,6 @@
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturne"
-  },
-  "sceneScale": {
-    "help": "Échelle du monde autour du bateau : − rapproche les cibles AIS, les marques et le fond ; + les éloigne et creuse le fond. Double-clic : 1:1.",
-    "closer": "Rapprocher",
-    "wider": "Éloigner"
   },
   "waypointPicker": {
     "button": "Poser la destination",

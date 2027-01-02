@@ -144,8 +144,6 @@
     "rigging": "Manovre",
     "visible": "Visibile",
     "hidden": "Nascosto",
-    "aisLengthScaling": "Scala lunghezza AIS",
-    "mapTargetVisibility": "Visibilità obiettivi mappa",
     "externalLinks": "Link esterni",
     "customToolUrls": "URL personalizzati",
     "customToolUrlsDesc": "Sostituisci i link predefiniti",
@@ -1355,11 +1353,6 @@
     "mars": "Marte",
     "jupiter": "Giove",
     "saturn": "Saturno"
-  },
-  "sceneScale": {
-    "help": "Scala del mondo intorno alla barca: − avvicina bersagli AIS, segnali e fondale; + li distanzia e approfondisce il fondale. Doppio clic: 1:1.",
-    "closer": "Più vicino",
-    "wider": "Più ampio"
   },
   "waypointPicker": {
     "button": "Imposta destinazione",

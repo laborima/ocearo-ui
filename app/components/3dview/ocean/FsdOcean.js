@@ -10,20 +10,19 @@ import { getRenderProfile } from '../../utils/RenderProfile';
 import NightSky from './NightSky';
 import { NOISE_PERIOD, seaNoise } from './seaNoise';
 import useHeave from '../../hooks/useHeave';
-import { ownBoatScale } from '../boatScale';
-import { DEFAULT_SCENE_SCALE } from '../hud/SceneScaleControl';
 
 // The sea is drawn at the own boat's scale (scene units per metre, see
 // ThreeDBoatView): wavelengths, wake and speed past the hull read true
-// against the hull.
+// against the hull, whatever the AIS scale.
+const BOAT_SCALE = 0.7;
 const RADIUS = 2400;
 const SEGMENTS = getRenderProfile().id === 'pi' ? 200 : 320;
 const SKY_RADIUS = 3800;
 // Wake: a point every ~1.5 scene units of track, the last TRAIL kept
 const TRAIL = 32;
 const TRAIL_STEP = 1.5;
-// Hull footprint at the waterline (semi-length, semi-beam), metres
-const HULL = [4.0, 1.35].map((size) => size / DEFAULT_SCENE_SCALE);
+// Hull footprint at the waterline (semi-length, semi-beam), scene units
+const HULL = [4.0, 1.35];
 
 // Shader budget: the Raspberry Pi profile halves the noise octaves, the
 // ripples and the wake history (a Pi 4 GPU is fill-rate bound)
@@ -53,7 +52,6 @@ const common = `
     uniform float uChop;
     uniform vec2 uOffset;
     uniform float uHeave;
-    uniform float uBoatScale;
 `;
 
 // Wave field: a spectrum of Gerstner trains spread around the downwind
@@ -84,7 +82,7 @@ const seaVertex = `
         a *= 1.0 - smoothstep(0.3, 0.6, gSpacing / L);
         vec2 d = vec2(sin(angle), cos(angle));
         float k = 6.2831853 / L;
-        float c = sqrt(9.81 * uBoatScale / k);
+        float c = sqrt(9.81 * ${BOAT_SCALE.toFixed(2)} / k);
         float f = k * (dot(d, p) - c * uTime) + phase;
         float q = clamp(steep / (k * a * float(NW) + 1e-4), 0.0, 1.0);
         float s = sin(f);
@@ -111,7 +109,7 @@ const seaVertex = `
             wave(sea, uDir + WD[i], uWaveLength * WL[i], uAmp * WA[i], uChop, WP[i], disp, dDx, dDy);
         }
         // Long swell, from a little off the wind
-        wave(sea, uDir + 0.55, 70.0 * uBoatScale, 0.16 * uBoatScale, 0.2, 0.0, disp, dDx, dDy);
+        wave(sea, uDir + 0.55, 70.0 * ${BOAT_SCALE.toFixed(2)}, 0.16 * ${BOAT_SCALE.toFixed(2)}, 0.2, 0.0, disp, dDx, dDy);
         disp *= fade;
         dDx *= fade;
         dDy *= fade;
@@ -252,7 +250,7 @@ const seaFragment = `
             vec2 d = vec2(sin(ang), cos(ang));
             float L = uWaveLength * (0.22 - fi * 0.028);
             float k = 6.2831853 / L;
-            float f = k * (dot(d, vSea) - sqrt(9.81 * uBoatScale / k) * uTime) + fi * 1.9;
+            float f = k * (dot(d, vSea) - sqrt(9.81 * ${BOAT_SCALE.toFixed(2)} / k) * uTime) + fi * 1.9;
             grad += d * cos(f) * 0.07 * (1.0 - smoothstep(0.15, 0.4, footprint / L));
         }
         // Capillary texture: soft noise drifting downwind (wide finite
@@ -423,7 +421,6 @@ export const SkyDome = () => {
  * and a small one for the hull's waterline: light enough for a Raspberry Pi.
  */
 const FsdOcean = ({ y = -0.3 }) => {
-    const [boatScale] = useState(ownBoatScale);
     const { scene, id: themeId } = useTheme();
     const { heading, offset } = useOwnTrack();
     const v = useSignalKPaths(PATHS);
@@ -459,12 +456,11 @@ const FsdOcean = ({ y = -0.3 }) => {
         uTrailReach: { value: 0 },
         uBow: { value: new THREE.Vector2(0, 1) },
         uSpeed: { value: 0 },
-        uBoatScale: { value: boatScale },
-        uHull: { value: new THREE.Vector2(...HULL).multiplyScalar(boatScale) },
+        uHull: { value: new THREE.Vector2(...HULL) },
         uOcclude: { value: 0 },
         uNoise: { value: seaNoise() },
         uTrailBox: { value: new THREE.Vector4() },
-    }), [boatScale]);
+    }), []);
 
     const defines = useMemo(() => shaderDefines(getRenderProfile().id === 'pi'), []);
 
@@ -514,13 +510,13 @@ const FsdOcean = ({ y = -0.3 }) => {
         const length = measuredPeriod
             ? 9.81 / (2 * Math.PI * heaveFreq * heaveFreq)
             : 0.5 * u * u;
-        uniforms.uAmp.value = Math.max(0.15, hs) * boatScale;
+        uniforms.uAmp.value = Math.max(0.15, hs) * BOAT_SCALE;
         uniforms.uChop.value = 0.4 + 0.5 * THREE.MathUtils.smoothstep(u, 3, 13);
-        uniforms.uWaveLength.value = Math.min(measuredPeriod ? 150 : 55, Math.max(6, length)) * boatScale;
+        uniforms.uWaveLength.value = Math.min(measuredPeriod ? 150 : 55, Math.max(6, length)) * BOAT_SCALE;
         uniforms.uWind.value = THREE.MathUtils.smoothstep(u, 3.5, 13);
         // Waves travel downwind; the plane is in the north-up layer (+Y north)
         uniforms.uDir.value = Number.isFinite(twd) ? twd + Math.PI : Math.PI;
-    }, [uniforms, tws, twd, heaveRange, heaveFreq, boatScale]);
+    }, [uniforms, tws, twd, heaveRange, heaveFreq]);
 
     // Position between fixes: the GPS gives one a second, the waves must
     // not jump with it. Dead-reckon at our speed and heading, easing onto
@@ -528,8 +524,8 @@ const FsdOcean = ({ y = -0.3 }) => {
     const fix = useRef({ x: 0, y: 0, at: 0, init: false });
     const smooth = useRef({ x: 0, y: 0 });
     useEffect(() => {
-        fix.current = { x: offset.x * boatScale, y: offset.y * boatScale, at: performance.now() / 1000, init: true };
-    }, [offset, boatScale]);
+        fix.current = { x: offset.x * BOAT_SCALE, y: offset.y * BOAT_SCALE, at: performance.now() / 1000, init: true };
+    }, [offset]);
 
     useFrame((state, delta) => {
         const mesh = seaRef.current;
@@ -538,8 +534,8 @@ const FsdOcean = ({ y = -0.3 }) => {
         uniforms.uTime.value += dt;
 
         const ms = Number.isFinite(speed) ? speed : 0;
-        const vx = Math.sin(heading) * ms * boatScale;
-        const vy = Math.cos(heading) * ms * boatScale;
+        const vx = Math.sin(heading) * ms * BOAT_SCALE;
+        const vy = Math.cos(heading) * ms * BOAT_SCALE;
         const f = fix.current;
         const sm = smooth.current;
         if (f.init) {
@@ -551,7 +547,7 @@ const FsdOcean = ({ y = -0.3 }) => {
             sm.y += vy * dt + (ty - sm.y - vy * dt) * Math.min(1, dt * 3);
         }
         uniforms.uOffset.value.set(sm.x, sm.y);
-        uniforms.uHeave.value = heave.current * boatScale;
+        uniforms.uHeave.value = heave.current * BOAT_SCALE;
 
         // Camera in the sea's frame (east, north, up), for reflections
         mesh.updateWorldMatrix(true, false);
@@ -571,7 +567,7 @@ const FsdOcean = ({ y = -0.3 }) => {
         uniforms.uSpeed.value = ms;
         uniforms.uBow.value.set(Math.sin(heading), Math.cos(heading));
         // From the stern aft: track points still under the hull are skipped
-        const stern = HULL[0] * boatScale * 0.85;
+        const stern = HULL[0] * 0.85;
         const out = uniforms.uTrail.value;
         out[0].set(-Math.sin(heading) * stern, -Math.cos(heading) * stern, 0, 0);
         let n = 1;
@@ -590,7 +586,7 @@ const FsdOcean = ({ y = -0.3 }) => {
         const box = uniforms.uTrailBox.value.set(Infinity, Infinity, -Infinity, -Infinity);
         for (const p of out) {
             if (p.z < 0) break;
-            const w = HULL[1] * boatScale * 0.55 + p.z * 0.12 + 0.5;
+            const w = HULL[1] * 0.55 + p.z * 0.12 + 0.5;
             box.set(Math.min(box.x, p.x - w), Math.min(box.y, p.y - w), Math.max(box.z, p.x + w), Math.max(box.w, p.y + w));
         }
     });
@@ -610,7 +606,7 @@ const FsdOcean = ({ y = -0.3 }) => {
         return g;
     }, []);
     // Just the hull's footprint for the waterline pass
-    const hullGrid = useMemo(() => new THREE.PlaneGeometry(HULL[0] * boatScale * 2.4, HULL[0] * boatScale * 2.4, 48, 48), [boatScale]);
+    const hullGrid = useMemo(() => new THREE.PlaneGeometry(HULL[0] * 2.4, HULL[0] * 2.4, 48, 48), []);
     useEffect(() => () => { grid.dispose(); hullGrid.dispose(); }, [grid, hullGrid]);
 
     return (

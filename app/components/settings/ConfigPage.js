@@ -682,29 +682,6 @@ const ConfigPage = ({ onSave }) => {
                                     </label>
                                 </div>
                             </div>
-
-                            <div className="space-y-4 pt-2">
-                                <div className="flex justify-between items-end">
-                                    <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">
-                                        {t('settings.aisLengthScaling')}
-                                        <span className="block text-caption text-hud-muted font-medium mt-1 uppercase">{t('settings.mapTargetVisibility')}</span>
-                                    </label>
-                                    <span className="text-value font-semibold text-oBlue bg-oBlue/10 px-3 py-1 rounded-lg">
-                                        {config.aisLengthScalingFactor || 0.7}
-                                    </span>
-                                </div>
-                                <input
-                                    type="range"
-                                    className="w-full h-1.5 bg-hud-track rounded-lg appearance-none cursor-pointer accent-oBlue"
-                                    min="0.1"
-                                    max="2.0"
-                                    step="0.1"
-                                    value={config.aisLengthScalingFactor || 0.7}
-                                    onChange={(e) => updateConfig({
-                                        aisLengthScalingFactor: parseFloat(e.target.value)
-                                    })}
-                                />
-                            </div>
                         </section>
 
                         {/* Units & Values Settings */}

@@ -7,7 +7,7 @@ import useHudClearance from '../hud/useHudClearance';
 import * as THREE from 'three';
 import { useTranslation } from 'react-i18next';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import { KN_PER_MS, polarSpeedSi } from '../../utils/Polar';
 import { useBoat } from '../../boat/boatStore';
@@ -140,7 +140,7 @@ const PolarProjection = ({ y = 0.1, climb = false }) => {
     const { t, i18n } = useTranslation();
     const v = useSignalKPaths(PATHS);
     const { heading, hasFix, step } = useGroundMotion();
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
     const [fan, setFan] = useState(null);
     const [clock, setClock] = useState(0);
     const { boat: profile, polar } = useBoat();

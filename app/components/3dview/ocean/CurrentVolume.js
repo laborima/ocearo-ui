@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { colorMapTexture } from '../meteo/colorMaps';
 import FlowMarkers from '../meteo/FlowMarkers';
 import { uncrowd } from './gridSample';
@@ -98,7 +99,7 @@ const fragmentShader = `
  */
 const CurrentVolume = ({ geometry, drift }) => {
     const { field, hour, top, lat, lon } = useCurrentField();
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
     const mapName = configService.get('currentColorMap') || DEFAULT_CURRENT_MAP;
 
     const fieldTexture = useFieldTexture(field, hour, CURRENT_RANGE);

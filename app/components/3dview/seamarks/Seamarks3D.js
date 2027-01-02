@@ -6,6 +6,7 @@ import { useOcearoContext } from '../../context/OcearoContext';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import useWrites from '../useTextDetail';
 import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import useTheme from '../../theme/useTheme';
 import useOwnTrack, { getSessionOrigin } from '../fsd/useOwnTrack';
 import { cellsAround, loadCells } from './seamarkData';
@@ -110,7 +111,7 @@ const Seamarks3D = ({ waterLevel = -0.3 }) => {
     const enabled = configService.get('showSeamarks3D') !== false;
     // OpenSeaMap download; the AIS marks come from Signal K either way
     const overpass = configService.get('seamarksOverpass') !== false;
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
     const { convertLatLonToXY } = useOcearoContext();
     const { id: themeId, scene } = useTheme();
     const night = themeId === 'night';

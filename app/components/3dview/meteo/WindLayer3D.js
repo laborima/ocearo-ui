@@ -5,6 +5,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import useGroundMotion from '../fsd/useGroundMotion';
 import { getRenderProfile } from '../../utils/RenderProfile';
@@ -117,7 +118,7 @@ const WindLayer3D = ({ y = 0.05, sheet = true }) => {
     const { id: themeId } = useTheme();
     const shade = themeId === 'day' ? SHADE_DAY : SHADE_NIGHT;
     const layerRef = useRef();
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
 
     const lat = position?.latitude;
     const lon = position?.longitude;

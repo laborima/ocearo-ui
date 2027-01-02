@@ -4,7 +4,7 @@ import { Billboard, Text } from '@react-three/drei';
 import Line from '../3dview/Line';
 import { useTranslation } from 'react-i18next';
 import useTheme from '../theme/useTheme';
-import configService from '../settings/ConfigService';
+import { SCENE_SCALE } from '../utils/sceneScale';
 import { useSignalKPath } from '../hooks/useSignalK';
 import { useActiveMobs } from './useMob';
 import { useMobDrift } from './driftStore';
@@ -64,7 +64,7 @@ const MobMarker3D = () => {
         const id = setInterval(() => setNow(vesselNow().getTime()), 1000);
         return () => clearInterval(id);
     }, []);
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
     const { heading } = useOwnTrack();
 
     if (!mobs.length || !Number.isFinite(own?.latitude)) return null;

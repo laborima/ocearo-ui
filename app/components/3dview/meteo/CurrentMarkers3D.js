@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import useOwnTrack from '../fsd/useOwnTrack';
 import FlowMarkers from './FlowMarkers';
 import CurrentVeil from './CurrentVeil';
@@ -20,7 +21,7 @@ const R = 6371000;
 const CurrentMarkers3D = ({ y = 0 }) => {
     const { field, hour, top, lat, lon } = useCurrentField();
     const { heading } = useOwnTrack();
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
     const mapName = configService.get('currentColorMap') || DEFAULT_CURRENT_MAP;
     const layerRef = useRef();
     const cam = useMemo(() => new THREE.Vector3(), []);

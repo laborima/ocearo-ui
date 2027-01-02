@@ -2,32 +2,14 @@
 import React, { useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCloudRain, faMinus, faPlus, faRoute, faWind } from '@fortawesome/free-solid-svg-icons';
+import { faCloudRain, faRoute, faWind } from '@fortawesome/free-solid-svg-icons';
 import { convertDistanceUnit, getDistanceUnitLabel } from '../../utils/UnitConversions';
 import { useOcearoContext } from '../../context/OcearoContext';
 import { ATTRIBUTION } from '../globe/globeSources';
-import { getGlobeForecast, getGlobeLayers, getGlobeState, requestGlobe, subscribeView, toggleGlobeLayer } from './viewStore';
-
-const ZOOM_STEP = 2.2;
+import { getGlobeForecast, getGlobeLayers, getGlobeState, subscribeView, toggleGlobeLayer } from './viewStore';
 
 export const useGlobe = () => useSyncExternalStore(subscribeView, getGlobeState, getGlobeState);
 export const useGlobeActive = () => useSyncExternalStore(subscribeView, () => getGlobeState().active, () => false);
-
-/** Zoom of the globe, where the boat view has its scene scale */
-export const GlobeZoom = () => {
-    const { t } = useTranslation();
-    const button = 'w-11 h-11 flex items-center justify-center rounded-lg text-hud-main hover:bg-hud-elevated/60';
-    return (
-        <div className="flex items-center gap-1 rounded-xl hud-gauge backdrop-blur-sm px-1 py-1">
-            <button type="button" className={button} onClick={() => requestGlobe({ type: 'zoom', factor: ZOOM_STEP })} aria-label={t('globe.zoomOut')} title={t('globe.zoomOut')}>
-                <FontAwesomeIcon icon={faMinus} />
-            </button>
-            <button type="button" className={button} onClick={() => requestGlobe({ type: 'zoom', factor: 1 / ZOOM_STEP })} aria-label={t('globe.zoomIn')} title={t('globe.zoomIn')}>
-                <FontAwesomeIcon icon={faPlus} />
-            </button>
-        </div>
-    );
-};
 
 const LAYERS = [['wind', faWind], ['rain', faCloudRain], ['voyages', faRoute]];
 const serverLayers = {};

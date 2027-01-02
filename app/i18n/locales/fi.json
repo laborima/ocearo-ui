@@ -144,8 +144,6 @@
     "rigging": "Köydet",
     "visible": "Näkyvä",
     "hidden": "Piilotettu",
-    "aisLengthScaling": "AIS-pituusskaalaus",
-    "mapTargetVisibility": "Karttakohteen näkyvyys",
     "externalLinks": "Ulkoiset linkit",
     "customToolUrls": "Mukautetut URL-osoitteet",
     "customToolUrlsDesc": "Korvaa oletuslinkit",
@@ -1355,11 +1353,6 @@
     "mars": "Mars",
     "jupiter": "Jupiter",
     "saturn": "Saturnus"
-  },
-  "sceneScale": {
-    "help": "Veneen ympäristön mittakaava: − tuo AIS-kohteet, merkit ja merenpohjan lähemmäs; + levittää niitä ja syventää merenpohjaa. Kaksoisnapsautus: 1:1.",
-    "closer": "Lähemmäs",
-    "wider": "Laajemmalle"
   },
   "waypointPicker": {
     "button": "Aseta määränpää",

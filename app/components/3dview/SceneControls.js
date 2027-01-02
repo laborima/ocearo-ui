@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { MathUtils, Vector3 } from 'three';
 import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { onCameraRequest, onRecenter, setCameraMoved } from './hud/viewStore';
+import { onCameraRequest, onRecenter, onZoomRequest, setCameraMoved } from './hud/viewStore';
 
 /**
  * OrbitControls that tell the HUD when the crew moves the view (so the
@@ -18,6 +18,9 @@ const ORIGIN = [0, 0, 0];
 const FAST_ZOOM = 3.5;
 
 const GLIDE_S = 1.6;
+const ZOOM_S = 0.35;
+// Closer, the view would be inside the boat
+const NEAREST = 9;
 
 const SceneControls = ({ home, homeTarget, zoomSpeed = 0.5, ...props }) => {
     const ref = useRef();
@@ -32,6 +35,20 @@ const SceneControls = ({ home, homeTarget, zoomSpeed = 0.5, ...props }) => {
         glide.current = {
             t: 0, duration: still ? 0.01 : GLIDE_S, from: camera.position.clone(), to: new Vector3(...position),
             fromTarget: ref.current?.target.clone() ?? new Vector3(), toTarget: new Vector3(...target),
+        };
+        invalidate();
+    }), [camera, invalidate]);
+
+    // Several taps in a row add up
+    useEffect(() => onZoomRequest((factor) => {
+        const controls = ref.current;
+        if (!controls?.enabled) return;
+        const { to = camera.position, toTarget = controls.target } = glide.current ?? {};
+        const away = to.clone().sub(toTarget);
+        away.setLength(Math.max(Math.min(NEAREST, away.length()), away.length() * factor));
+        glide.current = {
+            t: 0, duration: ZOOM_S, from: camera.position.clone(), to: away.add(toTarget),
+            fromTarget: controls.target.clone(), toTarget: toTarget.clone(),
         };
         invalidate();
     }), [camera, invalidate]);

@@ -144,8 +144,6 @@
     "rigging": "Jarcia",
     "visible": "Visible",
     "hidden": "Oculto",
-    "aisLengthScaling": "Escala de longitud AIS",
-    "mapTargetVisibility": "Visibilidad de objetivos en mapa",
     "externalLinks": "Enlaces externos",
     "customToolUrls": "URLs personalizadas",
     "customToolUrlsDesc": "Reemplazar enlaces predeterminados",
@@ -1355,11 +1353,6 @@
     "mars": "Marte",
     "jupiter": "Júpiter",
     "saturn": "Saturno"
-  },
-  "sceneScale": {
-    "help": "Escala del mundo alrededor del barco: − acerca los blancos AIS, las balizas y el fondo marino; + los separa y da más profundidad al fondo. Doble clic: 1:1.",
-    "closer": "Más cerca",
-    "wider": "Más amplio"
   },
   "waypointPicker": {
     "button": "Fijar destino",

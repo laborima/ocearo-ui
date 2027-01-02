@@ -8,7 +8,7 @@ import useLaylines from '../../hooks/useLaylines';
 import useOwnTrack from '../fsd/useOwnTrack';
 import useHudClearance from '../hud/useHudClearance';
 import useWrites from '../useTextDetail';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { convertDistanceUnit, getDistanceUnitLabel } from '../../utils/UnitConversions';
 import { tackingRoutes } from './tacking';
 
@@ -79,7 +79,7 @@ const LayLines3D = ({ y = 0.15 }) => {
     const { scene } = useTheme();
     const { heading } = useOwnTrack();
     const laylines = useLaylines();
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
 
     if (!laylines) return null;
     const { waypoint, port, starboard, upwind, onTack, speed, forecastWind, estimated } = laylines;

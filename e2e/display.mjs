@@ -104,8 +104,8 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         await screen.sees(/227000001/);
     });
 
-    test('in a harbour seen from above, every boat at the size of the chart, ours included', async (t) => {
-        const { boat, screen } = await board(t, { aisLengthScalingFactor: 0.25, selectedBoat: 'Sailboat' });
+    test('in a harbour, every boat at the size of the chart, ours included, from near or far', async (t) => {
+        const { boat, screen } = await board(t, { selectedBoat: 'Sailboat' });
         await screen.sees(/SOG/, 30000);
         const send = () => boat.vessel('227000001', { name: 'NEIGHBOUR', position: at(60, 20), speedOverGround: 0, design: { type: 36, length: 12, beam: 4 } });
         send();
@@ -114,8 +114,19 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         await drawn(screen, 1);
         await screen.until('our boat in 3D', async () => (await screen.run(OWN_BOAT)).own > 1000, 30000);
         const { own, vessel } = await screen.run(scales('227000001', 12));
-        assert.ok(Math.abs(own - 0.25) < 0.01, `our boat drawn at ${own} units per metre`);
-        assert.ok(Math.abs(vessel - 0.25) < 0.02, `the neighbour drawn at ${vessel} units per metre`);
+        // The positions are 0.7 scene units per metre
+        const near = (await screen.run(FLEET))['227000001'];
+        assert.ok(Math.abs(Math.hypot(...near) / Math.hypot(60, 20) - 0.7) < 0.05, `her position: ${near}`);
+        assert.ok(Math.abs(own - 0.7) < 0.01, `our boat drawn at ${own} units per metre`);
+        assert.ok(Math.abs(vessel - 0.7) < 0.05, `the neighbour drawn at ${vessel} units per metre`);
+        // Further away: the view moves, not the vessels
+        const press = (label) => screen.run(`document.querySelector('[aria-label="${label}"]').click()`);
+        await press('Zoom out');
+        await press('Zoom out');
+        await wait(1500);
+        assert.deepEqual(await screen.run(FLEET).then((fleet) => fleet['227000001'].map(Math.round)), near.map(Math.round));
+        const sized = await screen.run(scales('227000001', 12));
+        assert.ok(Math.abs(sized.own - 0.7) < 0.01, `our boat drawn at ${sized.own} units per metre`);
     });
 
     test('the second screen: what the chart table wants to know, without any 3D, alarms included', async (t) => {

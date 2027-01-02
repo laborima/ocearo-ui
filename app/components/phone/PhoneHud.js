@@ -117,7 +117,7 @@ const GlobeHeight = () => {
  * are a column on the right (phone on its side) or a bar at the bottom.
  * Tablets and computers keep the layout of ThreeDMainView.
  */
-const PhoneHud = ({ onApps, card, replaying, showMeteo, showAdvice, sceneScale, onSceneScale }) => {
+const PhoneHud = ({ onApps, card, replaying, showMeteo, showAdvice }) => {
     const { t } = useTranslation();
     const { states } = useOcearoContext();
     const landscape = useMediaQuery('(orientation: landscape)');
@@ -227,7 +227,7 @@ const PhoneHud = ({ onApps, card, replaying, showMeteo, showAdvice, sceneScale, 
                     <div data-hud-solid role={menu === 'install' ? 'dialog' : 'menu'}
                         className={`${SOLID} absolute z-10 bg-hud-menu border border-hud rounded-2xl shadow-2xl p-2 overflow-y-auto ${landscape ? `right-[4.25rem] top-1/2 -translate-y-1/2 max-h-[calc(100%-1.5rem)] ${menu === 'layers' ? 'w-[30rem]' : 'w-72'}` : 'inset-x-3 bottom-[4.25rem] max-h-[70%]'}`}>
                         {menu === 'mode' && <ModeMenu onClose={() => setMenu(null)} />}
-                        {menu === 'layers' && <LayersMenu onClose={() => setMenu(null)} onLegend={() => { setMenu(null); setOpen('legend'); }} canPlace={sailing} sceneScale={sceneScale} onSceneScale={onSceneScale} />}
+                        {menu === 'layers' && <LayersMenu onClose={() => setMenu(null)} onLegend={() => { setMenu(null); setOpen('legend'); }} canPlace={sailing} />}
                         {menu === 'install' && <InstallSteps onClose={() => setMenu(null)} />}
                     </div>
                 </>

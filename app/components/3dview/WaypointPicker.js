@@ -2,7 +2,7 @@
 import React, { useRef, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { useTranslation } from 'react-i18next';
-import configService from '../settings/ConfigService';
+import { SCENE_SCALE } from '../utils/sceneScale';
 import signalKService from '../services/SignalKService';
 import { useSignalKPath } from '../hooks/useSignalK';
 import useOwnTrack from './fsd/useOwnTrack';
@@ -29,7 +29,7 @@ const WaypointPicker = ({ y = -0.3 }) => {
     const { heading } = useOwnTrack();
     // A ref, not state: a quick double tap must not create two waypoints
     const busy = useRef(false);
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
 
     if (!placingWaypoint || !Number.isFinite(position?.latitude)) return null;
 
