@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.4.0] - 2027-01-02
 
 ### Added
 
@@ -7,12 +7,16 @@
 - **Complete Bomea**: the data it does not have can be given to it, only when the crew asks, after seeing what is sent.
 - **AIS vessels once zoomed out**: bigger marks, coloured by right of way, with their names. A tap on one opens her card, as in the boat view.
 - **Courses and collisions on the zoomed out map**: where every vessel and our boat will be in the next minutes (6 to 60, by the height of the view) and, for a collision course, the closest point.
+- **A page for a second screen** (`/ocearo-ui/panel.html`): a still picture of the boat with the time, position, depth, speed, heading, wind, pressure, battery, tide and alarms. No 3D nor animation: the computer stays free for the main screen. `?lang=fr&theme=auto` sets its language and theme.
 
 ### Changed
 
+- **Boats at the size of the chart**: once zoomed out (÷), ours and the AIS vessels kept their size and looked up to 2.8 times too big for their berths. Far away they are still drawn bigger.
+- **Nicer 3D view on a Raspberry Pi**: smooth masts, rigging and hulls, and the sand and light of the seabed, which only the other computers had. Depths written on the chart are easier to read.
+- **The forecast bar of a large screen** is smaller and over the tide, out of the way of the boat.
 - **The zoomed out view only shows what was chosen**: the forecast wind follows the wind layer of the boat view, the rain and the recorded voyages are off until asked for, and the AIS vessels follow the AIS layer.
 - **Distant AIS vessels are drawn bigger** in the boat view, to be seen and tapped.
-- **No boat by default**: every boat got the polar of a Dufour 310 and a draft of 2 m. Until yours is entered, laylines and performance are hidden, and the danger zones too when Signal K does not give the draft. A reminder says so. The Dufour 310 can be chosen in My boat.
+- **No boat by default**: every boat got the polar of a Dufour 310 and a draft of 2 m. Until yours is entered, laylines and performance are hidden, and the danger zones too when Signal K does not give the draft. A reminder says so. The Dufour 310 can be chosen in My boat; its lifting keel draws 2.10 m, not 1.90 m.
 
 ### Fixed
 
