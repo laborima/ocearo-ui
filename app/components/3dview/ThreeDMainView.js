@@ -148,16 +148,19 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
     const card = selection && <InfoPanel content={selection} onClose={() => setSelection(null)} />;
     const showMeteo = globe ? globeLayers.wind || globeLayers.rain : states.showWind || states.showCurrent;
 
-    // What we must do first, then the forecast hour and its legends
+    const forecast = showMeteo && (
+        <div data-hud-solid className={`${rich ? 'w-[19rem]' : 'w-full max-w-[30rem]'} ${SOLID}`}>
+            <MeteoBar compact={short || stacked} narrow={rich} wind={globe ? !!globeLayers.wind : !!states.showWind} current={!globe && !!states.showCurrent} />
+        </div>
+    );
+
+    // What we must do first, then the forecast hour and its legends. A large
+    // screen has them over the tide, out of the way of the boat
     const notices = (
         <div className={`flex flex-col items-center gap-2 min-w-0 ${stacked ? 'shrink-0' : 'flex-1'}`}>
             {/* We must keep clear: unmistakable banner (the hull turns the same colour) */}
             {!replaying && <div className={`empty:hidden max-w-full ${SOLID}`} data-hud-solid><GiveWayBanner /></div>}
-            {showMeteo && (
-                <div data-hud-solid className={`w-full max-w-[30rem] ${SOLID}`}>
-                    <MeteoBar compact={short || stacked} wind={globe ? !!globeLayers.wind : !!states.showWind} current={!globe && !!states.showCurrent} />
-                </div>
-            )}
+            {!rich && forecast}
         </div>
     );
 
@@ -184,7 +187,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
             <PanelSwitcher side={side} panels={HUD_PANELS} defaults={HUD_PANEL_DEFAULTS} shown={hudPanels} onChange={setHudPanel} />
         </div>
     );
-    const corners = rich ? { left: panel('left'), right: panel('right') } : { left: gauges.depth, right: gauges.tide };
+    const corners = rich ? { left: panel('left'), right: <div className="flex flex-col items-end gap-2">{forecast}{panel('right')}</div> } : { left: gauges.depth, right: gauges.tide };
 
     return (
         <div className="w-full h-full relative overflow-hidden" data-scene={sceneTone} data-globe={globe || undefined}>

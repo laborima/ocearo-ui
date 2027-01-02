@@ -31,10 +31,10 @@ const MAX_CPA_LINES = 5;
 // Names on the closest vessels
 const MAX_LABELS = 10;
 // Drawn at least this long, as a share of the distance to the camera: a yacht
-// half a mile away was a few pixels, not to be seen nor tapped. Never more than
-// MAX_GROWTH times its size
-const MIN_APPARENT = 0.045;
-const MAX_GROWTH = 15;
+// half a mile away was a few pixels, not to be seen nor tapped. In a harbour the
+// neighbours keep their true size. Never longer than MAX_GROWN scene units
+const MIN_APPARENT = 0.03;
+const MAX_GROWN = 125;
 // Under this share of the distance to the camera (some 60 px on a 1000 px high
 // screen) a vessel is drawn with its light model. Back to the full one a little
 // above, so that it does not flicker between the two
@@ -168,8 +168,9 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
             }
             boat.visible = true;
             updateBoatTransform(boat, data, alpha, motion, now);
-            const apparent = aisTargetSceneLength(data.length) / Math.max(1, boat.getWorldPosition(_scratchVec).distanceTo(camera.position));
-            const growth = Math.min(MAX_GROWTH, Math.max(1, MIN_APPARENT / apparent));
+            const sceneLength = aisTargetSceneLength(data.length);
+            const apparent = sceneLength / Math.max(1, boat.getWorldPosition(_scratchVec).distanceTo(camera.position));
+            const growth = Math.max(1, Math.min(MAX_GROWN / sceneLength, MIN_APPARENT / apparent));
             boat.scale.setScalar(growth);
 
             // Colour by what the target means for us: red we must keep clear,

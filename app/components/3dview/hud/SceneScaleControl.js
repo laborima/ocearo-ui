@@ -5,8 +5,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
 
 // Scene units per metre around the boat (AIS positions, seamarks, seabed,
-// charts). The boat and the AIS models keep their size: a smaller scale brings
-// the world closer, a larger one spreads it out and deepens the seabed.
+// charts, vessels; see boatScale for our own boat): a smaller scale brings the
+// world closer, a larger one spreads it out and deepens the seabed.
 export const DEFAULT_SCENE_SCALE = 0.7;
 export const SCENE_SCALES = [0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0];
 

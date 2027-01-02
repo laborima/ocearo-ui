@@ -186,7 +186,7 @@ Ocearo reads standard Signal K paths; when a path is missing, its display is emp
 | [`@meri-imperiumi/signalk-history-sqlite`](https://www.npmjs.com/package/@meri-imperiumi/signalk-history-sqlite) (optional) | Past values: wind, depth, speed, pressure | Curves filled at opening, wind and depth in replays; without it, they fill as time goes by |
 | [`ocearo-core`](https://github.com/laborima/ocearo-core) | Logbook, anchor, bathymetry, system metrics, AI copilot | Logbook, anchor watch, bathymetry, Raspberry Pi tab |
 
-Hardware: a Raspberry Pi 4 or 5 runs the server and a display comfortably; select the *Raspberry Pi* 3D quality on the Pi's own screen. Any recent browser works as a remote display.
+Hardware: a Raspberry Pi 4 or 5 runs the server and a display comfortably; select the *Raspberry Pi* 3D quality on the Pi's own screen. For a second screen on the same Pi, `/ocearo-ui/panel.html?lang=fr&theme=auto` shows the essentials over a still picture and leaves the graphics to the first one. Any recent browser works as a remote display.
 
 ---
 

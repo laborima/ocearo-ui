@@ -197,7 +197,7 @@
     "renderQuality_auto": "Auto",
     "renderQuality_high": "Qualité",
     "renderQuality_pi": "Raspberry Pi",
-    "renderQualityHint": "Raspberry Pi : 30 i/s, sans anticrénelage, eau plate. Appliqué au rechargement.",
+    "renderQualityHint": "Raspberry Pi : 30 i/s, 75 %. Appliqué au rechargement.",
     "hudStyle": "HUD 3D",
     "hudStyle_minimal": "Épuré",
     "hudStyle_classic": "Classique",

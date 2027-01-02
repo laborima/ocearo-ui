@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { HERE, startBoat } from './boat.mjs';
 import { findBrowser, openBrowser } from './browser.mjs';
-import { brokenTexts, drawn, FLEET, OWN_BOAT, WRITTEN_IN_3D } from './reading.mjs';
+import { brokenTexts, drawn, FLEET, OWN_BOAT, scales, WRITTEN_IN_3D } from './reading.mjs';
 
 const PAGE = new URL('../out/index.html', import.meta.url);
 const command = findBrowser();
@@ -102,6 +102,35 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         })()`);
         await tap();
         await screen.sees(/227000001/);
+    });
+
+    test('in a harbour seen from above, every boat at the size of the chart, ours included', async (t) => {
+        const { boat, screen } = await board(t, { aisLengthScalingFactor: 0.25, selectedBoat: 'Sailboat' });
+        await screen.sees(/SOG/, 30000);
+        const send = () => boat.vessel('227000001', { name: 'NEIGHBOUR', position: at(60, 20), speedOverGround: 0, design: { type: 36, length: 12, beam: 4 } });
+        send();
+        const timer = setInterval(send, 1000);
+        t.after(() => clearInterval(timer));
+        await drawn(screen, 1);
+        await screen.until('our boat in 3D', async () => (await screen.run(OWN_BOAT)).own > 1000, 30000);
+        const { own, vessel } = await screen.run(scales('227000001', 12));
+        assert.ok(Math.abs(own - 0.25) < 0.01, `our boat drawn at ${own} units per metre`);
+        assert.ok(Math.abs(vessel - 0.25) < 0.02, `the neighbour drawn at ${vessel} units per metre`);
+    });
+
+    test('the second screen: what the chart table wants to know, without any 3D, alarms included', async (t) => {
+        const boat = await startBoat();
+        t.after(boat.stop);
+        boat.set({ ...MOORED, 'navigation.headingTrue': 0.2443, 'environment.outside.pressure': 100650, 'electrical.batteries.1.voltage': 13.3 });
+        const screen = await browser.open(`${boat.url}panel.html?lang=fr&theme=day`, undefined, { width: 1067, height: 600 });
+        t.after(screen.close);
+        for (const text of [/46°06\.000' N/, /001°24\.000' W/, /12\.0/, /014°/, /100[67]/, /13\.3/]) await screen.sees(text);
+        assert.deepEqual((await brokenTexts(screen, 'fr')).filter((text) => text !== 'hPa'), []);
+        assert.equal(await screen.run('document.querySelectorAll("canvas").length'), 0);
+        assert.ok(await screen.run('document.documentElement.scrollHeight <= innerHeight'), 'nothing cut at the bottom');
+        boat.set({ 'notifications.bilge': { state: 'alarm', method: ['visual', 'sound'], message: 'Water in the bilge' } });
+        await screen.sees(/Water in the bilge/);
+        assert.deepEqual(screen.crashes(), []);
     });
 
     test('a feed five minutes late neither sends the vessels across the screen nor back', async (t) => {

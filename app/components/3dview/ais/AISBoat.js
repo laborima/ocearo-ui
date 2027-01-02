@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
+import configService from '../../settings/ConfigService';
 import useHudClearance from '../hud/useHudClearance';
 import { convertSpeedUnit, getSpeedUnitLabel } from '../../utils/UnitConversions';
 import { fleetModel, FLEET_LENGTH, sailingModelCode } from './fleetGeometry';
@@ -10,18 +11,10 @@ import { fleetModel, FLEET_LENGTH, sailingModelCode } from './fleetGeometry';
 const BASE_MODEL_LENGTH = FLEET_LENGTH;
 const MIN_BOAT_LENGTH = 4; // floor so tiny craft stay visible
 
-// How large a target is drawn, per metre of real vessel length.
-//
-// Deliberately NOT aisLengthScalingFactor. That setting scales scene *positions*
-// (AISContext), so using it here too made one slider do two jobs: turning it down
-// to bring targets closer shrank them by the same amount, which is not a zoom.
-// Targets keep a constant size and only their spacing follows the setting — which
-// is what the control calls itself ("map target visibility"). The value is the old
-// default of that setting, so the default view is unchanged.
-//
-// Trade-off: vessels are no longer to scale against distances. They are symbols
-// whose relative sizes still reflect real length, like a chart plotter.
-const TARGET_SIZE_PER_METRE = 0.7;
+// Scene units per metre: the scale of the positions and of the chart, so that a
+// moored boat fits her berth whatever the zoom. Far away, AISView draws her
+// larger, to be seen and tapped.
+const unitsPerMetre = () => configService.get('aisLengthScalingFactor') || 0.7;
 
 // AIS ship type (ITU-R M.1371 tens digit) -> fleet model code (see fleetGeometry)
 // Unknown types (0, WIG, 90-99 — very common on class B transponders) are
@@ -84,11 +77,11 @@ function AISModel({ code, scaleFactor, beamRatio }) {
  * Target length in scene units for a vessel, given its AIS length in metres.
  */
 export const aisTargetSceneLength = (lengthMeters) =>
-    Math.max(lengthMeters || BASE_MODEL_LENGTH, MIN_BOAT_LENGTH) * TARGET_SIZE_PER_METRE;
+    Math.max(lengthMeters || BASE_MODEL_LENGTH, MIN_BOAT_LENGTH) * unitsPerMetre();
 
 // The tap zone: found by a tap, never sent to the GPU
 const HIT_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
-const MIN_HIT_SIZE = 8; // scene units
+const MIN_HIT_SIZE = 4; // scene units
 
 /** Name and speed over a vessel, the nearest ones first where they meet */
 export const VesselLabel = ({ name, sog, rank, color = null }) => {

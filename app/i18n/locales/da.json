@@ -197,7 +197,7 @@
     "renderQuality_auto": "Auto",
     "renderQuality_high": "Kvalitet",
     "renderQuality_pi": "Raspberry Pi",
-    "renderQualityHint": "Raspberry Pi: 30 fps, ingen kantudjævning, fladt vand. Træder i kraft efter genindlæsning.",
+    "renderQualityHint": "Raspberry Pi: 30 fps, 75 %. Træder i kraft efter genindlæsning.",
     "hudStyle": "3D-HUD",
     "hudStyle_minimal": "Minimal",
     "hudStyle_classic": "Klassisk",

@@ -15,7 +15,6 @@ import CurrentVolume from './CurrentVolume';
 import { crowd, sampleGrid, soundingSpots } from './gridSample';
 import useGroundMotion from '../fsd/useGroundMotion';
 import useHudClearance from '../hud/useHudClearance';
-import { getRenderProfile } from '../../utils/RenderProfile';
 import { loadRegionalSeabed, regionalHeightAt } from './regionalBathymetry';
 
 /**
@@ -285,7 +284,6 @@ const fragmentShader = `
         c *= 0.42 + 0.78 * light;
         c = mix(c, uShallow, 0.16 * smoothstep(0.82, 1.0, light) * step(0.0, vDepth));
         float dist = length(vWorld.xz);
-    #ifdef BED_TEXTURE
         // Sand under the boat: a texture that shows the ground going by, not a
         // measured relief. Gone before it could be taken for one
         float near = 1.0 - smoothstep(70.0, 320.0, dist);
@@ -302,7 +300,6 @@ const fragmentShader = `
                 c += uShallow * pow(1.0 - net, 7.0) * 0.2 * near * fine * exp(-vDepth / 9.0);
             }
         }
-    #endif
         // Too shallow for us: orange hatching (not a fill, which reads as land)
         if (vDepth > 0.0 && vDepth < uDanger) {
             float hatch = step(0.55, fract((vGround.x + vGround.y) / 14.0));
@@ -373,7 +370,7 @@ const soundingVertex = `
         // Far fewer than the screen could hold: a hint of the depth, the
         // isobaths say the rest
         vFade *= smoothstep(0.15, 0.22, aRank.x / d * mix(0.5, 1.0, clamp(grazing * 1.4, 0.0, 1.0)));
-        vFade *= mix(0.6, 1.0, aRank.y);
+        vFade *= mix(0.85, 1.0, aRank.y);
         gl_Position = projectionMatrix * mv;
         // None under the column of values, at the left of the view
         vec4 at = projectionMatrix * modelViewMatrix * vec4(aCenter, 1.0);
@@ -699,8 +696,6 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
             uTime: { value: 0 },
             uAround: { value: new THREE.Vector2(0, 50) },
         },
-        // One fill of the screen with noise is too much for a Pi
-        defines: getRenderProfile().id === 'pi' ? {} : { BED_TEXTURE: 1 },
         vertexShader,
         fragmentShader,
     }), []);

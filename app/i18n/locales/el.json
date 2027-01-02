@@ -197,7 +197,7 @@
     "renderQuality_auto": "Αυτόματο",
     "renderQuality_high": "Ποιότητα",
     "renderQuality_pi": "Raspberry Pi",
-    "renderQualityHint": "Raspberry Pi: 30 fps, χωρίς εξομάλυνση, επίπεδο νερό. Ισχύει μετά την επαναφόρτωση.",
+    "renderQualityHint": "Raspberry Pi: 30 fps, 75 %. Ισχύει μετά την επαναφόρτωση.",
     "hudStyle": "HUD 3D",
     "hudStyle_minimal": "Ελάχιστο",
     "hudStyle_classic": "Κλασικό",

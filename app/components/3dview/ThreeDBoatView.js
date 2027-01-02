@@ -22,6 +22,8 @@ import Seabed3D from './ocean/Seabed3D';
 import MobMarker3D from '../mob/MobMarker3D';
 import { useReplay } from '../replay/ReplayBar';
 import SceneSetup from './SceneSetup';
+import { ownBoatScale } from './boatScale';
+import { DEFAULT_SCENE_SCALE } from './hud/SceneScaleControl';
 import DepthRange from './DepthRange';
 import useTheme from '../theme/useTheme';
 import SeaGround from './fsd/SeaGround';
@@ -39,6 +41,9 @@ import i18n from '../../i18n/i18n';
 const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
     const { states } = useOcearoContext(); // Application state from context
     const { scene, id: themeId } = useTheme();
+    const [boatScale] = useState(ownBoatScale);
+    // Smaller, she sits lower: her waterline stays on the water (0.3 under her origin)
+    const waterline = -0.3 * (1 - boatScale / DEFAULT_SCENE_SCALE);
     const isCompassLayerVisible = true; // Compass visibility
     const sailBoatRef = useRef();
     // The boat scene, no longer drawn once the globe covers it
@@ -104,8 +109,8 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
                     plane (-0.3), so lift the hull by the same amount in map
                     modes or it floats visibly below the chart surface */}
                 <SailBoat3D
-                    position={[0, states.oceanMode === 'depth' ? 0.2 : 0, 0]}
-                    scale={[0.7, 0.7, 0.7]} 
+                    position={[0, waterline + (states.oceanMode === 'depth' ? 0.2 : 0), 0]}
+                    scale={boatScale}
                     ref={sailBoatRef} 
                     showSail={true} 
                     onUpdateInfoPanel={onUpdateInfoPanel}
@@ -115,7 +120,7 @@ const ThreeDBoatView = ({ onUpdateInfoPanel, selection = null }) => {
 
                 {/* Boat sailing at the polar speed: ahead of us = we are under the polar */}
                 {configService.get('showGhostBoat') !== false && (
-                    <Suspense fallback={null}><GhostBoat scale={0.7} /></Suspense>
+                    <Suspense fallback={null}><GhostBoat scale={boatScale} /></Suspense>
                 )}
 
                 {/* Base: the sea, the plain grid, or the 3D chart */}
