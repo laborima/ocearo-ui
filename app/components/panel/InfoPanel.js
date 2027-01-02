@@ -101,7 +101,7 @@ const InfoPanel = () => {
                         {positionLines(values['navigation.position']).map((line) => <div key={line}>{line}</div>)}
                     </div>
                 </div>
-                <div className="grid grid-cols-3 gap-x-[2.4vw] gap-y-[2.6vw] tabular-nums">
+                <div className="grid grid-cols-[1fr_1.15fr_0.85fr] gap-x-[2.4vw] gap-y-[2.6vw] tabular-nums">
                     <Value label={t('hud.depth')} value={convertDepthUnit(depth)?.toFixed(1)} unit={getDepthUnitLabel()} />
                     <Value label={t('hud.speed')} value={convertSpeedUnit(values['navigation.speedOverGround'])?.toFixed(1)} unit={getSpeedUnitLabel()} />
                     <Value label={t('hud.heading')} value={bearing(toDegrees(firstNumber(values, COURSES)))} />
