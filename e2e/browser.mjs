@@ -64,8 +64,9 @@ export const openBrowser = async (command, { kiosk }) => {
      * A page of its own: no setting or answer left by another trial.
      * @param {Object} [config] - settings of the display (see ConfigService)
      * @param {{width, height, mobile}} [size] - of the screen
+     * @param {string} [before] - program run in the page before the display's own
      */
-    const open = async (url, config, size) => {
+    const open = async (url, config, size, before) => {
         const { browserContextId } = await call('Target.createBrowserContext');
         const { targetId } = await call('Target.createTarget', { url: 'about:blank', browserContextId });
         const { sessionId } = await call('Target.attachToTarget', { targetId, flatten: true });
@@ -79,6 +80,7 @@ export const openBrowser = async (command, { kiosk }) => {
         if (config) {
             await page('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('ocearoConfig', ${JSON.stringify(JSON.stringify(config))}); localStorage.setItem('ocearo-language', ${JSON.stringify(config.language ?? 'en')})` });
         }
+        if (before) await page('Page.addScriptToEvaluateOnNewDocument', { source: before });
         await page('Page.navigate', { url });
         const run = async (expression) => {
             const { result, exceptionDetails } = await page('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });

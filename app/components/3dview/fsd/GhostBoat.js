@@ -4,7 +4,7 @@ import useModel from '../useModel';
 import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
 import usePolarPerformance from '../../hooks/usePolarPerformance';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 
 const ASSET_PREFIX = process.env.ASSET_PREFIX || './';
 const MODEL = `${ASSET_PREFIX}/boats/default/assets/scene-transformed.glb`;
@@ -26,7 +26,7 @@ const GhostBoat = ({ scale = 0.7 }) => {
     const groupRef = useRef();
     const leadRef = useRef(0);
     const speedsRef = useRef({ polarSpeed, boatSpeed });
-    const sceneScale = configService.get('aisLengthScalingFactor') || 0.7;
+    const sceneScale = SCENE_SCALE;
 
     useEffect(() => { speedsRef.current = { polarSpeed, boatSpeed }; }, [polarSpeed, boatSpeed]);
 

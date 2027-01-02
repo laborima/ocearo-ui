@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import usePolarPerformance from '../../hooks/usePolarPerformance';
 import useOwnTrack from './useOwnTrack';
 
@@ -34,7 +34,7 @@ const PerformanceWake = ({ y = -0.25 }) => {
     const { ratio } = usePolarPerformance();
     const samplesRef = useRef([]);   // { x, y (m, East/North), ratio }
     const lastSampleRef = useRef(0);
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
 
     const palette = useMemo(() => ({
         good: new THREE.Color(scene.wakeGood),

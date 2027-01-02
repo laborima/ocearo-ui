@@ -10,11 +10,12 @@ import configService from '../settings/ConfigService';
 // Basic UI components loaded synchronously
 import ThreeDBoatToolbar from './ThreeDBoatToolbar';
 import ThreeDBoatThanksIndicator from './ThreeDBoatThanksIndicator';
-import SceneScaleControl, { DEFAULT_SCENE_SCALE } from './hud/SceneScaleControl';
+import ViewZoom from './hud/ViewZoom';
 import PanelSwitcher, { useHudPanels } from './hud/PanelSwitcher';
 import ViewButtons from './hud/ViewButtons';
 import PhoneHud from '../phone/PhoneHud';
-import GlobeHud, { GlobeZoom, useGlobeActive, useGlobeLayers } from './hud/GlobeHud';
+import useCanvasStart from '../hooks/useCanvasStart';
+import GlobeHud, { useGlobeActive, useGlobeLayers } from './hud/GlobeHud';
 
 // Heavy 3D components loaded dynamically
 const ThreeDBoatView = dynamic(() => patiently(() => import('./ThreeDBoatView')), { ssr: false });
@@ -102,15 +103,9 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
     const limited = renderProfile.fps < 60;
     const { states, theme } = useOcearoContext(); // Access global context
     const replaying = useReplay().active;
+    const [canvasBox, canvasKey] = useCanvasStart();
     // The tapped vessel: null, { kind: 'own' } or { kind: 'ais', mmsi }
     const [selection, setSelection] = useState(null);
-    // World scale around the boat: the 3D components read it from the config
-    // when they mount, so the scene is mounted again (key) when it changes
-    const [sceneScale, setSceneScale] = useState(() => configService.get('aisLengthScalingFactor') || DEFAULT_SCENE_SCALE);
-    const changeSceneScale = (scale) => {
-        configService.set('aisLengthScalingFactor', scale);
-        setSceneScale(scale);
-    };
     const [showAttitudeIndicator] = useState(() => configService.get('showAttitudeIndicator') !== false);
     // 'minimal' (FSD-like: speed + four values per mode) or 'classic' gauges
     const [hudStyle] = useState(() => configService.get('hudStyle') || 'minimal');
@@ -146,16 +141,19 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
     const card = selection && <InfoPanel content={selection} onClose={() => setSelection(null)} />;
     const showMeteo = globe ? globeLayers.wind || globeLayers.rain : states.showWind || states.showCurrent;
 
-    // What we must do first, then the forecast hour and its legends
+    const forecast = showMeteo && (
+        <div data-hud-solid className={`${rich ? 'w-[19rem]' : 'w-full max-w-[30rem]'} ${SOLID}`}>
+            <MeteoBar compact={short || stacked} narrow={rich} wind={globe ? !!globeLayers.wind : !!states.showWind} current={!globe && !!states.showCurrent} />
+        </div>
+    );
+
+    // What we must do first, then the forecast hour and its legends. A large
+    // screen has them over the tide, out of the way of the boat
     const notices = (
         <div className={`flex flex-col items-center gap-2 min-w-0 ${stacked ? 'shrink-0' : 'flex-1'}`}>
             {/* We must keep clear: unmistakable banner (the hull turns the same colour) */}
             {!replaying && <div className={`empty:hidden max-w-full ${SOLID}`} data-hud-solid><GiveWayBanner /></div>}
-            {showMeteo && (
-                <div data-hud-solid className={`w-full max-w-[30rem] ${SOLID}`}>
-                    <MeteoBar compact={short || stacked} wind={globe ? !!globeLayers.wind : !!states.showWind} current={!globe && !!states.showCurrent} />
-                </div>
-            )}
+            {!rich && forecast}
         </div>
     );
 
@@ -182,7 +180,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
             <PanelSwitcher side={side} panels={HUD_PANELS} defaults={HUD_PANEL_DEFAULTS} shown={hudPanels} onChange={setHudPanel} />
         </div>
     );
-    const corners = rich ? { left: panel('left'), right: panel('right') } : { left: gauges.depth, right: gauges.tide };
+    const corners = rich ? { left: panel('left'), right: <div className="flex flex-col items-end gap-2">{forecast}{panel('right')}</div> } : { left: gauges.depth, right: gauges.tide };
 
     return (
         <div className="w-full h-full relative overflow-hidden" data-scene={sceneTone} data-globe={globe || undefined}>
@@ -193,8 +191,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
                 the taps through to the scene; `data-hud-solid` marks what the
                 labels of the scene must keep clear of. */}
             {phoneHud ? (
-                <PhoneHud onApps={onApps} card={card} replaying={replaying} showMeteo={showMeteo} showAdvice={showAdvice}
-                    sceneScale={sceneScale} onSceneScale={changeSceneScale} />
+                <PhoneHud onApps={onApps} card={card} replaying={replaying} showMeteo={showMeteo} showAdvice={showAdvice} />
             ) : <div className="absolute inset-0 z-20 flex flex-col gap-1 p-2 pointer-events-none">
                 {/* Above the rest: its menus (layers) open over the values */}
                 <div className={`relative z-40 flex items-center justify-between shrink-0 ${SOLID}`} data-hud-solid>
@@ -233,7 +230,7 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
                             {classic && showAttitudeIndicator && <div className={SOLID} data-hud-solid><ThreeDBoatAttitudeIndicator /></div>}
                             {/* Phones: no room over the boat, but the globe needs its way back */}
                             <div className={`shrink-0 max-h-full overflow-hidden gap-2 ${short ? 'flex-row-reverse items-start' : 'flex-col items-end'} ${globe ? 'flex' : 'hidden sm:flex'} ${SOLID}`} data-hud-solid>
-                                {globe ? <GlobeZoom /> : <SceneScaleControl value={sceneScale} onChange={changeSceneScale} />}
+                                <ViewZoom />
                                 <ViewButtons row={short} canPlace={!states.parkingMode && !states.anchorWatch} />
                             </div>
                         </div>
@@ -275,8 +272,9 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
             <div className="hud-scrim absolute inset-0 z-10 pointer-events-none" />
 
             {/* 3D Canvas — always visible; chart/meteo rendered as 3D planes inside the scene */}
-            <div className="absolute left-1/2 transform -translate-x-1/2 w-full h-full">
+            <div ref={canvasBox} className="absolute left-1/2 transform -translate-x-1/2 w-full h-full">
                 <Canvas
+                key={canvasKey}
                 style={{ width: '100%', height: '100%' }}
                 shadows={false}
                 frameloop={active ? (limited ? 'demand' : 'always') : 'never'}
@@ -294,11 +292,11 @@ const ThreeDMainView = ({ active = true, fullscreen = false, phoneHud = false, o
                     <RendererExposer />
                     {active && limited && <FrameLimiter fps={renderProfile.fps} />}
                     {states.parkingMode ? (
-                        <ThreeDParkAssistBoat key={sceneScale} onUpdateInfoPanel={setSelection} />
+                        <ThreeDParkAssistBoat onUpdateInfoPanel={setSelection} />
                     ) : states.anchorWatch ? (
-                        <ThreeDAnchoredBoat key={sceneScale} onUpdateInfoPanel={setSelection} />
+                        <ThreeDAnchoredBoat onUpdateInfoPanel={setSelection} />
                     ) : (
-                        <ThreeDBoatView key={sceneScale} onUpdateInfoPanel={setSelection} selection={selection} />
+                        <ThreeDBoatView onUpdateInfoPanel={setSelection} selection={selection} />
                     )}
                 </Canvas>
             </div>

@@ -22,6 +22,26 @@ export const FLEET = `(async () => {
     return fleet;
 })()`;
 
+/** Scene units per metre a vessel of `metres` is drawn at, and our own boat */
+export const scales = (mmsi, metres) => `(async () => {
+    const gl = window.__OCEARO_RENDERER;
+    const render = gl.render.bind(gl);
+    const scene = await new Promise((resolve) => { gl.render = (s, c) => { resolve(s); render(s, c); }; setTimeout(resolve, 3000); });
+    gl.render = render;
+    const found = {};
+    scene?.traverse((o) => {
+        if (o.name === 'own-boat') found.own = o.matrixWorld.getMaxScaleOnAxis();
+        if (!o.userData.mmsi?.endsWith('${mmsi}')) return;
+        o.traverse((m) => {
+            if (!m.userData.full) return;
+            m.geometry.computeBoundingBox();
+            const { min, max } = m.geometry.boundingBox;
+            found.vessel = (max.z - min.z) * m.parent.scale.z * o.scale.z / ${metres};
+        });
+    });
+    return found;
+})()`;
+
 // Never right on a screen: a code name, a missing value, a key without its text
 const BROKEN = [/\bunknown\b/i, /\bundefined\b/, /\bNaN\b/, /\[object/, /^[a-z]+[A-Z][a-zA-Z]*$/, /^[a-z]\w*(\.[a-z]\w*)+$/, /\{\{/];
 // English left in French or German ("wind" is German too)

@@ -1,3 +1,28 @@
+## [2.4.0] - 2027-01-02
+
+### Added
+
+- **My boat**: model, type, dimensions, keel, draft and polar are entered once, for all the screens and the voice of ocearo-core (its next version is needed; otherwise each screen keeps its own). By hand, from Signal K or from the Bomea catalogue (experimental), which is never needed: without an answer, or without this boat in it, everything can be entered by hand. The boat drawn in 3D is a separate choice.
+- **Your own polar**: import a polar file (table or Expedition format). A polar calculated by Bomea is marked "estimated".
+- **Complete Bomea**: the data it does not have can be given to it, only when the crew asks, after seeing what is sent.
+- **AIS vessels once zoomed out**: bigger marks, coloured by right of way, with their names. A tap on one opens her card, as in the boat view.
+- **Courses and collisions on the zoomed out map**: where every vessel and our boat will be in the next minutes (6 to 60, by the height of the view) and, for a collision course, the closest point.
+- **A page for a second screen** (`/ocearo-ui/panel.html`): a still picture of the boat with the time, position, depth, speed, heading, wind, pressure, battery, tide and alarms. No 3D nor animation: the computer stays free for the main screen. `?lang=fr&theme=auto` sets its language and theme.
+
+### Changed
+
+- **The chart at the scale of the boat**: − and + moved the vessels and the chart closer without their size, and boats looked up to 2.8 times too big for their berths. They now move the view away or closer, up to the globe, and everything stays true. The setting "AIS length scaling" is gone. Far away, AIS vessels are still drawn bigger.
+- **Nicer 3D view on a Raspberry Pi**: smooth masts, rigging and hulls, and the sand and light of the seabed, which only the other computers had. Depths written on the chart are easier to read.
+- **The forecast bar of a large screen** is smaller and over the tide, out of the way of the boat.
+- **The zoomed out view only shows what was chosen**: the forecast wind follows the wind layer of the boat view, the rain and the recorded voyages are off until asked for, and the AIS vessels follow the AIS layer.
+- **Distant AIS vessels are drawn bigger** in the boat view, to be seen and tapped.
+- **No boat by default**: every boat got the polar of a Dufour 310 and a draft of 2 m. Until yours is entered, laylines and performance are hidden, and the danger zones too when Signal K does not give the draft. A reminder says so. The Dufour 310 can be chosen in My boat; its lifting keel draws 2.10 m, not 1.90 m.
+
+### Fixed
+
+- **The 3D view that stayed empty** now and then on a Raspberry Pi, most often as its browser opened, comes by itself.
+- **Bomea that does not answer** no longer leaves the settings waiting.
+
 ## [2.3.1] - 2026-12-29
 
 ### Fixed

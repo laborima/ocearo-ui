@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { HERE, startBoat } from './boat.mjs';
 import { findBrowser, openBrowser } from './browser.mjs';
-import { brokenTexts, drawn, FLEET, OWN_BOAT, WRITTEN_IN_3D } from './reading.mjs';
+import { brokenTexts, drawn, FLEET, OWN_BOAT, scales, WRITTEN_IN_3D } from './reading.mjs';
 
 const PAGE = new URL('../out/index.html', import.meta.url);
 const command = findBrowser();
@@ -67,6 +67,81 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
         // Our own boat and the sea are there with them
         await screen.until('our boat and the sea in 3D', async () => await screen.run('window.__OCEARO_RENDERER.info.render.triangles') > 20000);
         assert.doesNotMatch(await screen.text(), /unknown/i);
+    });
+
+    test('zoomed out, the vessels stay to be seen and tapped, with nothing that was not chosen', async (t) => {
+        const { boat, screen } = await board(t);
+        await screen.sees(/SOG/, 30000);
+        // Six miles off, where her 3D model is not drawn, and coming at us
+        const send = () => {
+            boat.set({ 'navigation.speedOverGround': 3 });
+            boat.vessel('227000001', { name: 'CARGO', position: at(6000), speedOverGround: 6, courseOverGroundTrue: Math.PI, headingTrue: Math.PI, design: { type: 70, length: 120, beam: 20 } });
+        };
+        send();
+        const sending = setInterval(send, 2000);
+        t.after(() => clearInterval(sending));
+        const height = `parseFloat((document.body.innerText.match(/Height\\s+([\\d.,]+)/i)?.[1] ?? '0').replace(',', ''))`;
+        await screen.run(`(async () => {
+            const canvas = document.querySelector('canvas');
+            for (let i = 0; i < 200 && ${height} < 4; i++) {
+                canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true, clientX: 300, clientY: 300 }));
+                await new Promise((resolve) => setTimeout(resolve, 40));
+            }
+        })()`);
+        // Her name is over her mark, and the time ahead at the end of our course
+        const label = (text) => `[...document.querySelectorAll('.globe-label [data-rank]')].find((e) => e.textContent.includes('${text}') && e.getBoundingClientRect().width > 0)`;
+        await screen.until('her name on the map', () => screen.run(`!!${label('CARGO')}`));
+        assert.ok(await screen.run(`!!${label(' min')}`), 'the time ahead is written');
+        assert.doesNotMatch(await screen.text(), /Open-Meteo/, 'no forecast that was not asked for');
+        const tap = () => screen.run(`(() => {
+            const canvas = document.querySelector('canvas');
+            const box = ${label('CARGO')}.getBoundingClientRect();
+            const at = { bubbles: true, pointerId: 1, isPrimary: true, button: 0, clientX: box.x + box.width / 2, clientY: box.bottom + 26 };
+            canvas.dispatchEvent(new PointerEvent('pointerdown', { ...at, buttons: 1 }));
+            canvas.dispatchEvent(new PointerEvent('pointerup', at));
+        })()`);
+        await tap();
+        await screen.sees(/227000001/);
+    });
+
+    test('in a harbour, every boat at the size of the chart, ours included, from near or far', async (t) => {
+        const { boat, screen } = await board(t, { selectedBoat: 'Sailboat' });
+        await screen.sees(/SOG/, 30000);
+        const send = () => boat.vessel('227000001', { name: 'NEIGHBOUR', position: at(60, 20), speedOverGround: 0, design: { type: 36, length: 12, beam: 4 } });
+        send();
+        const timer = setInterval(send, 1000);
+        t.after(() => clearInterval(timer));
+        await drawn(screen, 1);
+        await screen.until('our boat in 3D', async () => (await screen.run(OWN_BOAT)).own > 1000, 30000);
+        const { own, vessel } = await screen.run(scales('227000001', 12));
+        // The positions are 0.7 scene units per metre
+        const near = (await screen.run(FLEET))['227000001'];
+        assert.ok(Math.abs(Math.hypot(...near) / Math.hypot(60, 20) - 0.7) < 0.05, `her position: ${near}`);
+        assert.ok(Math.abs(own - 0.7) < 0.01, `our boat drawn at ${own} units per metre`);
+        assert.ok(Math.abs(vessel - 0.7) < 0.05, `the neighbour drawn at ${vessel} units per metre`);
+        // Further away: the view moves, not the vessels
+        const press = (label) => screen.run(`document.querySelector('[aria-label="${label}"]').click()`);
+        await press('Zoom out');
+        await press('Zoom out');
+        await wait(1500);
+        assert.deepEqual(await screen.run(FLEET).then((fleet) => fleet['227000001'].map(Math.round)), near.map(Math.round));
+        const sized = await screen.run(scales('227000001', 12));
+        assert.ok(Math.abs(sized.own - 0.7) < 0.01, `our boat drawn at ${sized.own} units per metre`);
+    });
+
+    test('the second screen: what the chart table wants to know, without any 3D, alarms included', async (t) => {
+        const boat = await startBoat();
+        t.after(boat.stop);
+        boat.set({ ...MOORED, 'navigation.headingTrue': 0.2443, 'environment.outside.pressure': 100650, 'electrical.batteries.1.voltage': 13.3 });
+        const screen = await browser.open(`${boat.url}panel.html?lang=fr&theme=day`, undefined, { width: 1067, height: 600 });
+        t.after(screen.close);
+        for (const text of [/46°06\.000' N/, /001°24\.000' W/, /12\.0/, /014°/, /100[67]/, /13\.3/]) await screen.sees(text);
+        assert.deepEqual((await brokenTexts(screen, 'fr')).filter((text) => text !== 'hPa'), []);
+        assert.equal(await screen.run('document.querySelectorAll("canvas").length'), 0);
+        assert.ok(await screen.run('document.documentElement.scrollHeight <= innerHeight'), 'nothing cut at the bottom');
+        boat.set({ 'notifications.bilge': { state: 'alarm', method: ['visual', 'sound'], message: 'Water in the bilge' } });
+        await screen.sees(/Water in the bilge/);
+        assert.deepEqual(screen.crashes(), []);
     });
 
     test('a feed five minutes late neither sends the vessels across the screen nor back', async (t) => {
@@ -144,6 +219,27 @@ describe('display trials', { skip, timeout: 170000, concurrency: 3 }, () => {
     // The page itself has come: what it asks for next is lost
     const FIRST = existsSync(PAGE) ? readFileSync(PAGE, 'utf8') : '';
     const later = (path) => /\.(js|wasm|glb)$/.test(path) && !FIRST.includes(path.split('/').pop());
+    test('the 3D library does not start, as now and then on a Raspberry Pi: the view is made again', async (t) => {
+        const boat = await startBoat();
+        t.after(boat.stop);
+        boat.set(MOORED);
+        // The first canvas never learns its size, which the library waits for
+        const screen = await browser.open(boat.url, { language: 'en', viewMode: 'boat', selectedBoat: 'Sailboat', uiStates: LAYERS }, undefined, `
+            window.__missed = 0;
+            let first = null;
+            const { observe } = ResizeObserver.prototype;
+            ResizeObserver.prototype.observe = function (box, ...options) {
+                const canvas = box.querySelector?.('canvas');
+                first ??= canvas;
+                if (canvas && canvas === first) window.__missed += 1;
+                else observe.call(this, box, ...options);
+            };`);
+        t.after(screen.close);
+        await screen.sees(/SOG/, 30000);
+        await screen.until('a 3D view that did not start', () => screen.run('window.__missed > 0'));
+        await screen.until('our boat in 3D', async () => (await screen.run(OWN_BOAT)).own > 1000, 30000);
+    });
+
     test('a network cut while the 3D view loads: it comes by itself once the network is back', async (t) => {
         let down = true;
         const lost = new Set();

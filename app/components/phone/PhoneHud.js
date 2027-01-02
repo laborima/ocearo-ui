@@ -18,9 +18,9 @@ import { useHudItems } from '../3dview/ModeHud';
 import useWrites from '../3dview/useTextDetail';
 import { useSceneControls } from '../3dview/ThreeDBoatToolbar';
 import ViewButtons from '../3dview/hud/ViewButtons';
-import { useGlobe, useGlobeLayers } from '../3dview/hud/GlobeHud';
-import { requestGlobe, toggleGlobeLayer } from '../3dview/hud/viewStore';
 import { ATTRIBUTION } from '../3dview/globe/globeSources';
+import { useGlobe, useGlobeLayers, useToggleGlobeLayer } from '../3dview/hud/GlobeHud';
+import { requestGlobe } from '../3dview/hud/viewStore';
 import { formatAdvice } from '../3dview/fsd/adviceText';
 import { ForecastChip, ForecastStrip } from './PhoneForecast';
 import { Chip, IconButton } from './PhoneParts';
@@ -117,12 +117,13 @@ const GlobeHeight = () => {
  * are a column on the right (phone on its side) or a bar at the bottom.
  * Tablets and computers keep the layout of ThreeDMainView.
  */
-const PhoneHud = ({ onApps, card, replaying, showMeteo, showAdvice, sceneScale, onSceneScale }) => {
+const PhoneHud = ({ onApps, card, replaying, showMeteo, showAdvice }) => {
     const { t } = useTranslation();
     const { states } = useOcearoContext();
     const landscape = useMediaQuery('(orientation: landscape)');
     const globe = useGlobe();
     const globeLayers = useGlobeLayers();
+    const toggleGlobeLayer = useToggleGlobeLayer();
     const isFullscreen = useFullscreen();
     const [installed] = useState(isInstalled);
     const { modes } = useSceneControls();
@@ -210,7 +211,7 @@ const PhoneHud = ({ onApps, card, replaying, showMeteo, showAdvice, sceneScale, 
                             {landscape && <div className="ml-auto empty:hidden max-w-[13rem]">{advice}</div>}
                         </div>
                     )}
-                    {globe.active && <div className="text-caption text-hud-secondary">{globe.satellite ? ATTRIBUTION.satellite : ATTRIBUTION.chart} · Open-Meteo</div>}
+                    {globe.active && <div className="text-caption text-hud-secondary">{globe.satellite ? ATTRIBUTION.satellite : ATTRIBUTION.chart}{(globeLayers.wind || globeLayers.rain) && ' · Open-Meteo'}</div>}
                 </div>
             </div>
 
@@ -226,7 +227,7 @@ const PhoneHud = ({ onApps, card, replaying, showMeteo, showAdvice, sceneScale, 
                     <div data-hud-solid role={menu === 'install' ? 'dialog' : 'menu'}
                         className={`${SOLID} absolute z-10 bg-hud-menu border border-hud rounded-2xl shadow-2xl p-2 overflow-y-auto ${landscape ? `right-[4.25rem] top-1/2 -translate-y-1/2 max-h-[calc(100%-1.5rem)] ${menu === 'layers' ? 'w-[30rem]' : 'w-72'}` : 'inset-x-3 bottom-[4.25rem] max-h-[70%]'}`}>
                         {menu === 'mode' && <ModeMenu onClose={() => setMenu(null)} />}
-                        {menu === 'layers' && <LayersMenu onClose={() => setMenu(null)} onLegend={() => { setMenu(null); setOpen('legend'); }} canPlace={sailing} sceneScale={sceneScale} onSceneScale={onSceneScale} />}
+                        {menu === 'layers' && <LayersMenu onClose={() => setMenu(null)} onLegend={() => { setMenu(null); setOpen('legend'); }} canPlace={sailing} />}
                         {menu === 'install' && <InstallSteps onClose={() => setMenu(null)} />}
                     </div>
                 </>

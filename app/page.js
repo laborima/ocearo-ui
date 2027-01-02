@@ -27,6 +27,8 @@ const BottomNavigation = dynamic(() => patiently(() => import('./components/Bott
 
 const AppMenu = dynamic(() => patiently(() => import('./components/AppMenu')));
 
+const BoatReminder = dynamic(() => patiently(() => import('./components/boat/BoatReminder')));
+
 const AlertStack = dynamic(() => patiently(() => import('./components/alarms/AlertStack')));
 
 // Keep ThreeDMainView import dynamic with custom loading component
@@ -316,6 +318,7 @@ export default function Home() {
                             />
                         </div>}
 
+                        <BoatReminder phone={phoneBoat} />
                         <AlertStack phone={phoneBoat} />
 
                         {showAppMenu && (

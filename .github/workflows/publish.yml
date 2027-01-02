@@ -37,7 +37,7 @@ jobs:
 
       # Nothing is published when an alarm stays silent or a page is broken
       - name: Trials in a real browser
-        run: node --test --test-concurrency=1 e2e/alarms.mjs e2e/display.mjs e2e/profiles.mjs
+        run: node --test --test-concurrency=1 e2e/alarms.mjs e2e/display.mjs e2e/profiles.mjs e2e/my-boat.mjs
 
       # READMEs for the Signal K App Store and npm: no raw HTML, images and
       # links to GitHub (docs/ is not published)

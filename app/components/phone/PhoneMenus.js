@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpFromBracket, faCheck, faCircleInfo, faLocationDot, faSailboat, faSquarePlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useSceneControls } from '../3dview/ThreeDBoatToolbar';
-import SceneScaleControl from '../3dview/hud/SceneScaleControl';
+import ViewZoom from '../3dview/hud/ViewZoom';
 import TextDetailControl from '../3dview/hud/TextDetailControl';
 import { setPlacingWaypoint } from '../3dview/hud/viewStore';
 
@@ -26,7 +26,7 @@ export const ModeMenu = ({ onClose }) => {
 };
 
 /** The base of the scene, its layers, the theme and what else the view offers */
-export const LayersMenu = ({ onClose, onLegend, canPlace, sceneScale, onSceneScale }) => {
+export const LayersMenu = ({ onClose, onLegend, canPlace }) => {
     const { t } = useTranslation();
     const { themeButton, cycleTheme, oceanConfig, cycleOceanMode, layers, toggleLayer } = useSceneControls();
     return (
@@ -48,7 +48,7 @@ export const LayersMenu = ({ onClose, onLegend, canPlace, sceneScale, onSceneSca
             {canPlace && <Row icon={faLocationDot} label={t('waypointPicker.button')} onClick={() => { setPlacingWaypoint(true); onClose(); }} />}
             <Row icon={faCircleInfo} label={t('legend.title')} color="text-hud-main" onClick={onLegend} />
             </div>
-            <div className="flex justify-center pt-1"><SceneScaleControl value={sceneScale} onChange={onSceneScale} /></div>
+            <div className="flex justify-center pt-1"><ViewZoom /></div>
         </>
     );
 };

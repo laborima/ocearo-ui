@@ -3,16 +3,17 @@ import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } fro
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { useSignalKPaths } from '../../hooks/useSignalK';
 import { isPhone } from '../../utils/phone';
 import { getRenderProfile } from '../../utils/RenderProfile';
 import { sunPosition } from '../../utils/SunUtils';
 import { vesselNow } from '../../utils/VesselClock';
-import { useAIS } from '../ais/AISContext';
 import useOwnTrack from '../fsd/useOwnTrack';
 import { getGlobeState, onGlobeRequest, requestRecenter, setGlobeForecast, setGlobeState } from '../hud/viewStore';
 import GlobeTiles from './GlobeTiles';
+import GlobeVessels from './GlobeVessels';
+import { facingMatrix, markMatrix } from './markMatrix';
 import GlobeWeather, { windAt } from './GlobeWeather';
 import { fetchForecast, ownWindField } from './globeForecast';
 import { getForecastHour, getSeries, setSeries, subscribeForecast } from '../meteo/forecastStore';
@@ -33,11 +34,13 @@ const FLIGHT_S = 2.6;
 const RETRY_MS = 3 * 60 * 1000;
 // Once the boat view has loaded
 const PRELOAD_MS = 5000;
+// A tap longer or wider (pixels) than this turns the globe
+const MAX_TAP_MS = 700;
+const MAX_TAP_DRAG = 8;
 
 // Home camera of the boat view ([0, 5, 20] scene units)
 const HOME_RANGE = Math.hypot(5, 20);
 const HOME_TILT = Math.atan2(20, 5);
-const MAX_AIS = 200;
 // Points kept of a recorded voyage: its shape, not every sample
 const VOYAGE_POINTS = 400;
 const MIN_VOYAGE_M = 300;
@@ -69,20 +72,6 @@ const sceneFromEcef = (out, boat, heading, scale, y) => {
         .multiply(_basis.makeScale(scale, scale, scale))
         .multiply(_basis.makeTranslation(-p[0], -p[1], -p[2]));
     return out;
-};
-
-/** Matrix of a flat mark on the ground (x right, y ahead), `size` metres wide */
-const markMatrix = (out, { lat, lon }, course, size, lift) => {
-    const { east, north, up } = enuBasis(lat, lon);
-    const p = toEcef(lat, lon, EARTH_RADIUS + lift);
-    const s = Math.sin(course) * size;
-    const c = Math.cos(course) * size;
-    return out.set(
-        east[0] * c - north[0] * s, east[0] * s + north[0] * c, up[0] * size, p[0],
-        east[1] * c - north[1] * s, east[1] * s + north[1] * c, up[1] * size, p[1],
-        east[2] * c - north[2] * s, east[2] * s + north[2] * c, up[2] * size, p[2],
-        0, 0, 0, 1,
-    );
 };
 
 const overlay = (order, extra) => ({ transparent: true, depthTest: false, depthWrite: false, fog: false, precision: 'highp', ...extra, userData: { order } });
@@ -206,8 +195,6 @@ const createGlobe = ({ dark, scene, themeId, pi, phone, invalidate }) => {
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 48), flat(scene.route));
     const own = new THREE.Mesh(arrow, flat('#ffffff'));
     const goal = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.95, 32), flat(scene.target));
-    const fleet = new THREE.InstancedMesh(arrow, flat('#ffffff'), MAX_AIS);
-    fleet.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     const route = new THREE.Mesh(new THREE.BufferGeometry(), flat(scene.route, 0.9));
 
     const place = (object, order) => {
@@ -221,7 +208,6 @@ const createGlobe = ({ dark, scene, themeId, pi, phone, invalidate }) => {
     place(stars, ORDER.stars);
     place(air, ORDER.air);
     place(route, ORDER.marks);
-    place(fleet, ORDER.marks + 1);
     place(goal, ORDER.marks + 1);
     place(halo, ORDER.marks + 2);
     place(ring, ORDER.marks + 2);
@@ -234,9 +220,8 @@ const createGlobe = ({ dark, scene, themeId, pi, phone, invalidate }) => {
         satellite.dispose();
         chart.dispose();
         root.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
-        fleet.dispose();
     };
-    return { root, shared, sky, stars, air, satellite, chart, satelliteOpacity, chartOpacity, halo, ring, own, goal, fleet, route, weather, dispose };
+    return { root, shared, sky, stars, air, satellite, chart, satelliteOpacity, chartOpacity, halo, ring, own, goal, arrow, route, weather, dispose };
 };
 
 /** Flat ribbon along positions, `width` metres wide, relative to the first one */
@@ -271,22 +256,25 @@ const ribbonGeometry = (geometry, line, width) => {
  * The globe is drawn in the boat's own frame and at the scene's scale, so the
  * coast, the boat and the traffic stay exactly where they are all the way up.
  *
- * @param {{ localRef: object, y: number, far: number }} props  localRef: the boat
+ * @param {{ localRef: object, y: number, far: number, selection: object, onSelect: function }} props  localRef: the boat
  *   scene's group, hidden (not drawn) once the map covers it; far: the far
- *   plane of the boat view, given back to it
+ *   plane of the boat view, given back to it; selection and onSelect: the
+ *   vessel whose card is open, chosen by a tap
  */
-const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
+const GlobeLayer = ({ localRef, y = -3.2, far = 6000, selection = null, onSelect }) => {
     const { scene: palette, id: themeId } = useTheme();
     const { heading } = useOwnTrack();
     const values = useSignalKPaths(POSITION_PATHS);
-    const { targetsRef } = useAIS();
+    const vesselsFrame = useRef(null);
+    const vesselAt = useRef(null);
+    const projection = useRef(new THREE.Matrix4());
     const three = useThree();
     const { gl, camera, invalidate } = three;
     // Often on a mobile network: fewer and lighter downloads
     const [phone] = useState(isPhone);
     const position = values['navigation.position'];
     const next = values['navigation.course.nextPoint']?.position ?? values['navigation.courseGreatCircle.nextPoint.position'];
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
 
     const live = useRef({});
     useEffect(() => {
@@ -372,11 +360,13 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
         const pointers = new Map();
         let pinch = 0;
         let last = 0;
+        let tap = null;
         const v = view.current;
 
         const onDown = (e) => {
             if (!v.active) return;
             pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            tap = pointers.size === 1 ? { x: e.clientX, y: e.clientY, at: performance.now() } : null;
             el.setPointerCapture?.(e.pointerId);
             v.spin = null;
             v.flight = null;
@@ -412,7 +402,13 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
             invalidate();
         };
         const onUp = (e) => {
-            pointers.delete(e.pointerId);
+            if (pointers.delete(e.pointerId) && tap && e.type === 'pointerup' && v.active
+                && performance.now() - tap.at < MAX_TAP_MS && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < MAX_TAP_DRAG) {
+                const { left, top, width, height } = el.getBoundingClientRect();
+                const mmsi = vesselAt.current?.(e.clientX - left, e.clientY - top, { projection: projection.current, width, height });
+                if (mmsi) onSelect?.((open) => (open?.kind === 'ais' && open.mmsi === mmsi ? null : { kind: 'ais', mmsi }));
+            }
+            tap = null;
             pinch = 0;
             // Held still before letting go: no throw
             if (v.spin && performance.now() - v.spin.at > 80) v.spin = null;
@@ -437,7 +433,7 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
             el.removeEventListener('pointercancel', onUp);
             el.removeEventListener('wheel', onWheel);
         };
-    }, [gl, camera, invalidate]);
+    }, [gl, camera, invalidate, onSelect]);
 
     // Starts from wherever the crew left the orbit camera
     const enter = useRef(null);
@@ -650,12 +646,13 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
         };
         const put = (mesh, p, course, px) => {
             mesh.visible = over(p);
-            mesh.matrixWorld.multiplyMatrices(worldFromEcef, markMatrix(_m, p, course, px * metresPerPx(p), 0));
+            mesh.matrixWorld.multiplyMatrices(worldFromEcef, markMatrix(_m, p, course, px * metresPerPx(p)));
             mesh.material.opacity = (mesh.userData.opacity ??= mesh.material.opacity) * shown;
         };
         put(globe.halo, boat, 0, 20);
         put(globe.ring, boat, 0, 20);
         put(globe.own, boat, h, 24);
+        globe.own.matrixWorld.multiplyMatrices(worldFromEcef, facingMatrix(_m, boat, h, 26 * metresPerPx(boat), pose));
 
         const { next: goal } = live.current;
         globe.route.visible = Boolean(goal);
@@ -674,24 +671,13 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
             globe.route.visible = over(boat) && over(goal);
         }
 
-        let n = 0;
-        const fleetFade = 1 - logStep(v.range, 150000, 600000);
-        if (fleetFade > 0) {
-            for (const id in targetsRef.current) {
-                const t = targetsRef.current[id];
-                if (n >= MAX_AIS || !Number.isFinite(t.latitude)) continue;
-                const p = { lat: t.latitude, lon: t.longitude };
-                globe.fleet.setMatrixAt(n, markMatrix(_m, p, t.heading ?? t.cog ?? 0, 15 * metresPerPx(p), 0));
-                globe.fleet.setColorAt(n, _color.set(t.risk === 'danger' ? palette.vesselDanger : palette.vesselClose));
-                n++;
-            }
-            globe.fleet.instanceMatrix.needsUpdate = true;
-            if (globe.fleet.instanceColor) globe.fleet.instanceColor.needsUpdate = true;
-            globe.fleet.matrixWorld.copy(worldFromEcef);
-            globe.fleet.material.opacity = fleetFade * shown;
-        }
-        globe.fleet.count = n;
-        globe.fleet.visible = n > 0;
+        // ── Vessels ──────────────────────────────────────────────────────
+        // Solid as soon as the maps come: the 3D models under them go only to 5 km
+        vesselsFrame.current?.({
+            worldFromEcef, boat, pose, focus: v.focus, range: v.range, metresPerPx, over,
+            opacity: (1 - logStep(v.range, 150000, 600000)) * Math.min(1, shown * 4),
+        });
+        projection.current.copy(_ecefView);
 
         // HUD: a couple of updates a second are enough, on real changes
         const g = getGlobeState();
@@ -704,9 +690,12 @@ const GlobeLayer = ({ localRef, y = -3.2, far = 6000 }) => {
         if (moving) invalidate();
     });
 
-    return <primitive object={globe.root} />;
+    return (
+        <>
+            <primitive object={globe.root} />
+            <GlobeVessels root={globe.root} arrow={globe.arrow} order={ORDER.marks + 1} frameRef={vesselsFrame} pickRef={vesselAt} selection={selection} />
+        </>
+    );
 };
-
-const _color = new THREE.Color();
 
 export default GlobeLayer;

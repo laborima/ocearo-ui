@@ -1,11 +1,11 @@
 import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import useOwnTrack from './useOwnTrack';
 
 // Scene units per metre, shared with the AIS layer
-const sceneScale = () => configService.get('aisLengthScalingFactor') || 0.7;
+const sceneScale = () => SCENE_SCALE;
 // Ground grid spacing: a faint 50 m mesh gives a sense of speed without noise
 const GRID_METERS = 50;
 const RADIUS = 2400;

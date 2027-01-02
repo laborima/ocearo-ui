@@ -40,6 +40,14 @@ export const onCameraRequest = (listener) => {
     return () => cameraListeners.delete(listener);
 };
 
+const zoomListeners = new Set();
+/** The boat view `factor` times further from what it looks at */
+export const requestZoom = (factor) => zoomListeners.forEach((l) => l(factor));
+export const onZoomRequest = (listener) => {
+    zoomListeners.add(listener);
+    return () => zoomListeners.delete(listener);
+};
+
 /** The globe the 3D view turns into when zoomed out: on screen or not, height (m), imagery */
 export const getGlobeState = () => state.globe;
 export const setGlobeState = (globe) => {
@@ -54,9 +62,12 @@ export const onGlobeRequest = (listener) => {
     return () => globeListeners.delete(listener);
 };
 
-/** What is drawn over the globe's maps, remembered on this display */
-const LAYERS_KEY = 'ocearoGlobeLayers';
-const DEFAULT_LAYERS = { wind: true, rain: true, voyages: true };
+/**
+ * What only the globe can draw over its maps, remembered on this display:
+ * nothing the crew has not asked for. The wind is the layer of the boat view.
+ */
+const LAYERS_KEY = 'ocearoGlobeExtras';
+const DEFAULT_LAYERS = { rain: false, voyages: false };
 let globeLayers = DEFAULT_LAYERS;
 let layersRead = false;
 export const getGlobeLayers = () => {

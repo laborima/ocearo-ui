@@ -1,6 +1,6 @@
 /**
  * 3D render profile. On a Raspberry Pi the GPU is fill-rate bound: drawing
- * fewer pixels (75 % resolution, no MSAA, no backdrop blur on the HUD) and
+ * fewer pixels (75 % resolution, no backdrop blur on the HUD) and
  * fewer frames (30 fps, enough for a scene that moves at boat speed) is what
  * keeps the UI responsive.
  *
@@ -56,8 +56,9 @@ export const getRenderProfile = () => {
     const pi = setting === 'pi' || (setting === 'auto' && isLowPowerDevice());
     if (pi) {
         // 3D at 75 % of the screen resolution, upscaled: a third more frames on
-        // the Pi 5 (measured 9 -> 12 fps with the HUD and KIP running)
-        return { id: 'pi', fps: 30, dpr: 0.75, antialias: false };
+        // the Pi 5. Smoothed edges: masts and rigging break up without them, which
+        // a higher resolution does not mend for the same price (15 and 16 fps)
+        return { id: 'pi', fps: 30, dpr: 0.75, antialias: true };
     }
     // Up to 2.5 pixels per CSS pixel: a phone's screen is 3x, and 1.5 left the
     // 3D blurry there; its GPU draws 2.5x at ease (a 4K desktop stays at 2.5)

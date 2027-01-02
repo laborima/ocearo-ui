@@ -7,7 +7,7 @@ import { getCollisionThresholds } from '../utils/Collision';
 import { findAvoidance } from '../utils/avoidance';
 import { courseOf } from '../utils/collision.cjs';
 import { wrapPi } from '../utils/Polar';
-import configService from '../settings/ConfigService';
+import { SCENE_SCALE } from '../utils/sceneScale';
 import useColregs from './useColregs';
 
 // Rule 17(b): even the stand-on vessel acts when the give-way one has not and
@@ -49,7 +49,7 @@ const useCourseAdvice = () => {
     const v = useSignalKPaths(PATHS);
     const thresholds = useMemo(() => getCollisionThresholds(), []);
     const colregs = useColregs();
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
 
     return useMemo(() => {
         const sog = v['navigation.speedOverGround'];

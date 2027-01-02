@@ -13,6 +13,7 @@ import AISBoat, { AIS_MATERIALS, aisTargetSceneLength } from './AISBoat';
 import useTheme from '../../theme/useTheme';
 import ColregMarkers from './ColregMarkers';
 import DistressMarkers from './DistressMarkers';
+import { getGlobeState } from '../hud/viewStore';
 import { isDistressBeacon } from '../../utils/Colregs';
 
 // Hard cap on simultaneously rendered AIS vessels. Each vessel is a full GLTF
@@ -30,9 +31,10 @@ const MAX_CPA_LINES = 5;
 // Names on the closest vessels
 const MAX_LABELS = 10;
 // Drawn at least this long, as a share of the distance to the camera: a yacht
-// half a mile away was a few pixels. Never more than MAX_GROWTH times its size
+// half a mile away was a few pixels, not to be seen nor tapped. In a harbour the
+// neighbours keep their true size. Never longer than MAX_GROWN scene units
 const MIN_APPARENT = 0.03;
-const MAX_GROWTH = 5;
+const MAX_GROWN = 125;
 // Under this share of the distance to the camera (some 60 px on a 1000 px high
 // screen) a vessel is drawn with its light model. Back to the full one a little
 // above, so that it does not flicker between the two
@@ -166,8 +168,9 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
             }
             boat.visible = true;
             updateBoatTransform(boat, data, alpha, motion, now);
-            const apparent = aisTargetSceneLength(data.length) / Math.max(1, boat.getWorldPosition(_scratchVec).distanceTo(camera.position));
-            const growth = Math.min(MAX_GROWTH, Math.max(1, MIN_APPARENT / apparent));
+            const sceneLength = aisTargetSceneLength(data.length);
+            const apparent = sceneLength / Math.max(1, boat.getWorldPosition(_scratchVec).distanceTo(camera.position));
+            const growth = Math.max(1, Math.min(MAX_GROWN / sceneLength, MIN_APPARENT / apparent));
             boat.scale.setScalar(growth);
 
             // Colour by what the target means for us: red we must keep clear,
@@ -199,6 +202,8 @@ const AISView = ({ onUpdateInfoPanel, selectedMmsi = null }) => {
     });
 
     const handleBoatClick = useCallback((mmsi) => {
+        // Under the maps she can still be hit: they have their own marks
+        if (getGlobeState().active) return;
         onUpdateInfoPanel?.(prev => (prev?.kind === 'ais' && prev.mmsi === mmsi ? null : { kind: 'ais', mmsi }));
     }, [onUpdateInfoPanel]);
 

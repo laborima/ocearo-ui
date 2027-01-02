@@ -8,6 +8,7 @@ import { useWeather } from "../../context/WeatherContext";
 import { useSignalKPath } from "../../hooks/useSignalK";
 import { useTexture, Stars } from "@react-three/drei";
 import configService from "../../settings/ConfigService";
+import { SCENE_SCALE } from "../../utils/sceneScale";
 import { vesselNow } from '../../utils/VesselClock';
 import { sunPosition } from '../../utils/SunUtils';
 
@@ -300,7 +301,7 @@ function Ocean3D({ lite = false, fogDensity = 0.00035, water: showWater = true, 
 
       // Geometric swell: significant wave height for a fully developed sea
       // Hs ≈ 0.21·U²/g, capped at 6 m; amplitude = Hs/2 in scene units
-      const sceneScale = configService.get('aisLengthScalingFactor') || 0.7;
+      const sceneScale = SCENE_SCALE;
       const hs = Math.min((0.21 * smoothedWindSpeedRef.current ** 2) / 9.81, 6);
       waveUniformsRef.current.waveAmp.value = (hs / 2) * sceneScale;
 

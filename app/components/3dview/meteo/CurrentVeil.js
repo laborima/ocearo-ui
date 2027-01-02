@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import useTheme from '../../theme/useTheme';
 import useGroundMotion from '../fsd/useGroundMotion';
 import { colorMapTexture } from './colorMaps';
@@ -22,7 +23,7 @@ const LIGHT = { day: '#ffffff', dark: '#d8f0f5', night: '#ff9a80' };
 const CurrentVeil = ({ field, hour, top, lat, lon, z = 0, mass = true }) => {
     const { id: themeId } = useTheme();
     const { step } = useGroundMotion();
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
+    const scale = SCENE_SCALE;
     const mapName = configService.get('currentColorMap') || DEFAULT_CURRENT_MAP;
     const map = useMemo(() => colorMapTexture(mapName), [mapName]);
     useEffect(() => () => map.dispose(), [map]);

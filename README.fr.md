@@ -192,7 +192,7 @@ Matériel : un Raspberry Pi 4 ou 5 fait tourner sans peine le serveur et un écr
 
 ## Configuration
 
-Tout se règle dans l’application (**Réglages**) : adresse et authentification du serveur Signal K, modèle de bateau, tirant d’eau et polaires, unités, langue, thème (manuel ou selon le soleil), qualité 3D, échelle AIS et seuils de collision (CPA, TCPA), et données hors-ligne. Les réglages sont propres à chaque écran.
+Tout se règle dans l’application (**Réglages**) : adresse et authentification du serveur Signal K, Mon bateau (dimensions, tirant d’eau et polaire), le bateau dessiné en 3D, unités, langue, thème (manuel ou selon le soleil), qualité 3D, échelle AIS et seuils de collision (CPA, TCPA), et données hors-ligne. Les réglages sont propres à chaque écran ; Mon bateau est partagé entre tous par Ocearo Core.
 
 Pour installer l’application en plein écran sur une tablette ou un téléphone (PWA), servez Signal K en HTTPS sur le réseau du bord : voir [docs/ssl.md](docs/ssl.md) (en anglais).
 

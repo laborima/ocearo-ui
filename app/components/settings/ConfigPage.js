@@ -1,6 +1,7 @@
 import OfflineSection from './OfflineSection';
 import SignInForm from './SignInForm';
 import { SIGNED_OUT } from '../services/signalkSession';
+import BoatSection from '../boat/BoatSection';
 import BomeaSection from './BomeaSection';
 import Bomea from '../services/BomeaService';
 import React, { useState, useEffect } from 'react';
@@ -261,16 +262,18 @@ const ConfigPage = ({ onSave }) => {
                             )}
                         </section>
 
-                        {/* Vessel Settings */}
+                        <BoatSection />
+
+                        {/* The boat drawn in the 3D view */}
                         <section className="tesla-card space-y-4">
                             <div className="flex items-center justify-between mb-2">
-                                <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('settings.vessel')}</h2>
+                                <h2 className="text-label font-semibold uppercase tracking-widest text-hud-main/90">{t('boat.shown3d')}</h2>
                                 <div className="h-[1px] flex-grow bg-hud-border mx-4" />
                             </div>
 
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('settings.activeProfile')}</label>
+                                    <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">{t('boat.shown3dDesc')}</label>
                                     <select
                                         className="w-full bg-hud-bg border border-hud rounded-xl px-4 py-3 text-hud-main focus:outline-none focus:border-oBlue/50 transition-colors appearance-none cursor-pointer"
                                         value={config.selectedBoat || ''}
@@ -678,29 +681,6 @@ const ConfigPage = ({ onSave }) => {
                                         <div className="relative w-11 h-6 bg-hud-track peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-hud-main after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-hud-main after:border-hud-main after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-oBlue"></div>
                                     </label>
                                 </div>
-                            </div>
-
-                            <div className="space-y-4 pt-2">
-                                <div className="flex justify-between items-end">
-                                    <label className="text-caption font-semibold uppercase tracking-widest text-hud-secondary ml-1">
-                                        {t('settings.aisLengthScaling')}
-                                        <span className="block text-caption text-hud-muted font-medium mt-1 uppercase">{t('settings.mapTargetVisibility')}</span>
-                                    </label>
-                                    <span className="text-value font-semibold text-oBlue bg-oBlue/10 px-3 py-1 rounded-lg">
-                                        {config.aisLengthScalingFactor || 0.7}
-                                    </span>
-                                </div>
-                                <input
-                                    type="range"
-                                    className="w-full h-1.5 bg-hud-track rounded-lg appearance-none cursor-pointer accent-oBlue"
-                                    min="0.1"
-                                    max="2.0"
-                                    step="0.1"
-                                    value={config.aisLengthScalingFactor || 0.7}
-                                    onChange={(e) => updateConfig({
-                                        aisLengthScalingFactor: parseFloat(e.target.value)
-                                    })}
-                                />
                             </div>
                         </section>
 

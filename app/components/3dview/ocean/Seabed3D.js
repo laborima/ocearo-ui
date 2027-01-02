@@ -4,8 +4,9 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import Line from '../Line';
 import useTheme from '../../theme/useTheme';
-import configService from '../../settings/ConfigService';
+import { SCENE_SCALE } from '../../utils/sceneScale';
 import { useSignalKPaths } from '../../hooks/useSignalK';
+import { useBoat } from '../../boat/boatStore';
 import useOwnTrack from '../fsd/useOwnTrack';
 import { cachedImage } from '../../utils/offlineCache';
 import { bathymetryTileTemplate } from '../../utils/OcearoCoreUtils';
@@ -14,7 +15,6 @@ import CurrentVolume from './CurrentVolume';
 import { crowd, sampleGrid, soundingSpots } from './gridSample';
 import useGroundMotion from '../fsd/useGroundMotion';
 import useHudClearance from '../hud/useHudClearance';
-import { getRenderProfile } from '../../utils/RenderProfile';
 import { loadRegionalSeabed, regionalHeightAt } from './regionalBathymetry';
 
 /**
@@ -57,7 +57,6 @@ const HALF = 3000;          // metres each side of the boat
 // exposed ground lower than that dries at low water (estran)
 const DRYING_LIMIT_CD = 6.5;
 const SAFETY_MARGIN = 1.0;  // metres under the keel
-const DEFAULT_DRAFT = 2.0;
 // Ground above the water now (banks uncovered by the tide, land), capped: a
 // relief, not cliffs over the chart
 const EXAGGERATION_ABOVE = 1;
@@ -285,7 +284,6 @@ const fragmentShader = `
         c *= 0.42 + 0.78 * light;
         c = mix(c, uShallow, 0.16 * smoothstep(0.82, 1.0, light) * step(0.0, vDepth));
         float dist = length(vWorld.xz);
-    #ifdef BED_TEXTURE
         // Sand under the boat: a texture that shows the ground going by, not a
         // measured relief. Gone before it could be taken for one
         float near = 1.0 - smoothstep(70.0, 320.0, dist);
@@ -302,7 +300,6 @@ const fragmentShader = `
                 c += uShallow * pow(1.0 - net, 7.0) * 0.2 * near * fine * exp(-vDepth / 9.0);
             }
         }
-    #endif
         // Too shallow for us: orange hatching (not a fill, which reads as land)
         if (vDepth > 0.0 && vDepth < uDanger) {
             float hatch = step(0.55, fract((vGround.x + vGround.y) / 14.0));
@@ -373,7 +370,7 @@ const soundingVertex = `
         // Far fewer than the screen could hold: a hint of the depth, the
         // isobaths say the rest
         vFade *= smoothstep(0.15, 0.22, aRank.x / d * mix(0.5, 1.0, clamp(grazing * 1.4, 0.0, 1.0)));
-        vFade *= mix(0.6, 1.0, aRank.y);
+        vFade *= mix(0.85, 1.0, aRank.y);
         gl_Position = projectionMatrix * mv;
         // None under the column of values, at the left of the view
         vec4 at = projectionMatrix * modelViewMatrix * vec4(aCenter, 1.0);
@@ -503,9 +500,13 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     const { heading, offset } = useOwnTrack();
     const { step } = useGroundMotion();
     const [data, setData] = useState(null);
-    const scale = configService.get('aisLengthScalingFactor') || 0.7;
-    const draft = Number.isFinite(v['design.draft']?.maximum) ? v['design.draft'].maximum
-        : Number(configService.get('boatDraft')) || DEFAULT_DRAFT;
+    const scale = SCENE_SCALE;
+    // Keel down for a lifting one: the most cautious. Null while nobody gave it:
+    // the seabed is drawn, without danger zones
+    const { boat } = useBoat();
+    const maximum = v['design.draft']?.maximum;
+    const draft = boat?.draft ?? (Number.isFinite(maximum) && maximum > 0 ? maximum : null);
+    const danger = draft === null ? 0 : draft + SAFETY_MARGIN;
     // Water depth under the boat from the sounder (surface, keel + draft, or
     // transducer + its depth when the offset is known)
     const belowSurface = v['environment.depth.belowSurface'];
@@ -513,7 +514,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     const belowTransducer = v['environment.depth.belowTransducer'];
     const surfaceToTransducer = v['environment.depth.surfaceToTransducer'];
     const measured = Number.isFinite(belowSurface) ? belowSurface
-        : Number.isFinite(belowKeel) ? belowKeel + draft
+        : Number.isFinite(belowKeel) && draft !== null ? belowKeel + draft
             : Number.isFinite(belowTransducer) ? belowTransducer + (Number.isFinite(surfaceToTransducer) ? surfaceToTransducer : 0)
                 : null;
     const palette = PALETTES[themeId] || PALETTES.light;
@@ -613,7 +614,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     }, [data, regional, levelCd, levelMsl]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Same, with the ground under the boat lowered to the water it floats in
-    const neededKey = Math.round((Number.isFinite(measured) ? measured : draft + SAFETY_MARGIN) * 2) / 2;
+    const neededKey = Math.round((Number.isFinite(measured) ? measured : danger || SAFETY_MARGIN) * 2) / 2;
     const sample = useMemo(() => {
         if (!chartSample || !Number.isFinite(lat)) return chartSample;
         const surveyHere = (data?.shom && Number.isFinite(heightAt(data?.shom, lat, lon))) || (fineRegional && Number.isFinite(regionalAt(lat, lon)));
@@ -667,7 +668,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
             const d = -s.h;
             items.push({
                 text: formatDepth(d),
-                danger: d < draft + SAFETY_MARGIN,
+                danger: d < danger,
                 spacing: step * scale,
                 // Group frame (y up, north towards -z), just above the bottom
                 position: [east * scale, s.h * exaggeration * scale + 2, -north * scale],
@@ -675,12 +676,12 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
         });
         return { geometry: g, items, exaggeration, around, at: { east: offset.x, north: offset.y } };
         // Rebuilt when the tile data changes or the boat has moved ~200 m
-    }, [sample, scale, draft, lat && Math.round(lat * 500), lon && Math.round(lon * 500)]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [sample, scale, danger, lat && Math.round(lat * 500), lon && Math.round(lon * 500)]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => () => built?.geometry.dispose(), [built]);
 
     const material = useMemo(() => new THREE.ShaderMaterial({
         uniforms: {
-            uDanger: { value: DEFAULT_DRAFT + SAFETY_MARGIN },
+            uDanger: { value: 0 },
             uGrid: { value: 1 },
             uShallow: { value: new THREE.Color() },
             uMid: { value: new THREE.Color() },
@@ -695,14 +696,12 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
             uTime: { value: 0 },
             uAround: { value: new THREE.Vector2(0, 50) },
         },
-        // One fill of the screen with noise is too much for a Pi
-        defines: getRenderProfile().id === 'pi' ? {} : { BED_TEXTURE: 1 },
         vertexShader,
         fragmentShader,
     }), []);
     useEffect(() => {
         const u = material.uniforms;
-        u.uDanger.value = draft + SAFETY_MARGIN;
+        u.uDanger.value = danger;
         u.uGrid.value = palette.grid;
         u.uShallow.value.set(palette.shallow);
         u.uMid.value.set(palette.mid);
@@ -712,7 +711,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
         u.uLine.value.set(palette.line);
         u.uDangerColor.value.set(palette.danger);
         u.uFade.value.set(palette.fade);
-    }, [material, draft, palette]);
+    }, [material, danger, palette]);
     useEffect(() => () => material.dispose(), [material]);
 
     // The water surface: a barely tinted sheet at the hull's waterline,
@@ -779,7 +778,7 @@ const Seabed3D = ({ y = -0.1, current = false }) => {
     const sounderBottom = measuredBottom ?? bottom;
     const showGap = gap !== null && Math.abs(gap) >= GAP_SHOWN;
     const depthLabel = Number.isFinite(measured) ? measured : chartDepth;
-    const keel = -draft * scale;
+    const keel = -(draft ?? 0) * scale;
     return (
         <group rotation={[0, heading, 0]} position={[0, y, 0]}>
             <group ref={ground}>
